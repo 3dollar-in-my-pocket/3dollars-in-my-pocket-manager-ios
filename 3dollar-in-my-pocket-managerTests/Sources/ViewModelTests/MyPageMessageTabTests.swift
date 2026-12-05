@@ -3,7 +3,7 @@ import XCTest
 
 @testable import _dollar_in_my_pocket_manager
 
-final class MyPageViewModelTests: XCTestCase {
+final class MyPageMessageTabTests: XCTestCase {
     private var cancellables = Set<AnyCancellable>()
 
     override func tearDown() {
