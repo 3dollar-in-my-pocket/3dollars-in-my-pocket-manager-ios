@@ -5,6 +5,8 @@ import Kingfisher
 final class MyStoreInfoOverviewCell: BaseCollectionViewCell {
     enum Layout {
         static let height: CGFloat = 477
+        static let customerStoreViewButtonHeight: CGFloat = 48
+        static let customerStoreViewButtonSpacing: CGFloat = 8
         static let categorySpacing: CGFloat = 4
         static let categoryFont: UIFont = .systemFont(ofSize: 17)
         static var categoryRowHeight: CGFloat {
@@ -16,7 +18,17 @@ final class MyStoreInfoOverviewCell: BaseCollectionViewCell {
 
         static func calculateHeight(store: BossStoreResponse) -> CGFloat {
             let lineCount = max(splitCategoriesIntoLines(store.categories).count, 1)
-            return height + CGFloat(lineCount - 1) * (categoryRowHeight + categorySpacing)
+            let categoryHeight = CGFloat(lineCount - 1) * (categoryRowHeight + categorySpacing)
+            return height + categoryHeight + customerStoreViewHeight(store: store)
+        }
+        
+        static func isCustomerStoreViewVisible(store: BossStoreResponse) -> Bool {
+            return store.bossStoreId.isNotEmpty
+        }
+        
+        private static func customerStoreViewHeight(store: BossStoreResponse) -> CGFloat {
+            guard isCustomerStoreViewVisible(store: store) else { return 0 }
+            return customerStoreViewButtonSpacing + customerStoreViewButtonHeight
         }
 
         static func splitCategoriesIntoLines(_ categories: [StoreFoodCategoryResponse]) -> [[StoreFoodCategoryResponse]] {
@@ -136,6 +148,23 @@ final class MyStoreInfoOverviewCell: BaseCollectionViewCell {
         return button
     }()
     
+    let customerStoreViewButton: UIButton = {
+        var configuration = UIButton.Configuration.plain()
+        var title = AttributedString(Strings.MyStoreInfo.customerStoreView)
+        title.uiKit.font = UIFont.bold(size: 14)
+        configuration.attributedTitle = title
+        configuration.image = UIImage(systemName: "arrow.up.right")?
+            .withConfiguration(UIImage.SymbolConfiguration(pointSize: 12, weight: .bold))
+        configuration.imagePlacement = .trailing
+        configuration.imagePadding = 4
+        configuration.baseForegroundColor = .green
+        configuration.background.backgroundColor = .white
+        configuration.background.strokeColor = .green
+        configuration.background.strokeWidth = 1
+        configuration.background.cornerRadius = 8
+        return UIButton(configuration: configuration)
+    }()
+    
     private var datasource: [BossStoreImage] = []
     
     override func prepareForReuse() {
@@ -193,7 +222,8 @@ final class MyStoreInfoOverviewCell: BaseCollectionViewCell {
         }
         
         snsValueLabel.text = store.snsUrl ?? Strings.EditStoreInfo.notExist
-        contactNumberValueLabel.text = store.contactsNumbers.first?.number ?? Strings.EditStoreInfo.notExist
+        contactNumberValueLabel.text = store.contactsNumbers.first.map { ContactNumberFormatter.format($0.number) } ?? Strings.EditStoreInfo.notExist
+        customerStoreViewButton.isHidden = Layout.isCustomerStoreViewVisible(store: store).isNot
     }
     
     private func createLayout() -> UICollectionViewLayout {
@@ -217,7 +247,8 @@ final class MyStoreInfoOverviewCell: BaseCollectionViewCell {
             snsValueLabel,
             contactNumberLabel,
             contactNumberValueLabel,
-            editButton
+            editButton,
+            customerStoreViewButton
         ])
         
         photoCollectionView.snp.makeConstraints {
@@ -284,6 +315,13 @@ final class MyStoreInfoOverviewCell: BaseCollectionViewCell {
             make.right.equalTo(containerView).offset(-16)
             make.top.equalTo(contactContainerView.snp.bottom).offset(16)
             make.height.equalTo(48)
+        }
+        
+        customerStoreViewButton.snp.makeConstraints { make in
+            make.leading.equalTo(editButton)
+            make.trailing.equalTo(editButton)
+            make.top.equalTo(editButton.snp.bottom).offset(Layout.customerStoreViewButtonSpacing)
+            make.height.equalTo(Layout.customerStoreViewButtonHeight)
         }
     }
 }

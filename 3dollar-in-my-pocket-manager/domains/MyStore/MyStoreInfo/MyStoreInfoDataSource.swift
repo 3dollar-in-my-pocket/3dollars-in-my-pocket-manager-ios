@@ -43,6 +43,10 @@ final class MyStoreInfoDataSource: UICollectionViewDiffableDataSource<MyStoreInf
                     .map { _ in MyStoreInfoSection.SectionType.overview }
                     .subscribe(viewModel.input.didTapHeaderRightButton)
                     .store(in: &cell.cancellables)
+                cell.customerStoreViewButton.tapPublisher
+                    .mapVoid
+                    .subscribe(viewModel.input.didTapCustomerStoreView)
+                    .store(in: &cell.cancellables)
                 return cell
             case .introduction(let introduction):
                 let cell: MyStoreInfoIntroductionCell = collectionView.dequeueReusableCell(indexPath: indexPath)
