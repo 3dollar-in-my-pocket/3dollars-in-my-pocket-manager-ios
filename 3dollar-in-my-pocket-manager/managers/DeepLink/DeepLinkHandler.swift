@@ -22,19 +22,30 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
         mainTabController.isNotNil
     }
     
-    private var reservedDeepLink: String?
+    private var reservedDestination: DeepLinkDestination?
     
     func handle(_ urlString: String) {
-        guard canHandleDeepLink else {
-            reservedDeepLink = urlString
-            return
-        }
-        
         guard let destination = DeepLinkDestination(urlString: urlString, scheme: Bundle.deeplinkScheme) else {
             os_log(.debug, "🔴알 수 없는 형태의 딥링크입니다. %{PUBLIC}@", urlString)
             return
         }
         
+        guard canHandleDeepLink else {
+            reservedDestination = destination
+            return
+        }
+        
+        move(to: destination)
+    }
+    
+    func handleReservedDeepLink() {
+        guard let reservedDestination, canHandleDeepLink else { return }
+        
+        self.reservedDestination = nil
+        move(to: reservedDestination)
+    }
+    
+    private func move(to destination: DeepLinkDestination) {
         switch destination {
         case .reviewList:
             let viewModel = ReviewListViewModel()
@@ -55,13 +66,6 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
                 myPageViewController?.select(subTab: subTab)
             }
         }
-    }
-    
-    func handleReservedDeepLink() {
-        guard let reservedDeepLink, canHandleDeepLink else { return }
-        
-        handle(reservedDeepLink)
-        self.reservedDeepLink = nil
     }
     
     private func moveToTab(

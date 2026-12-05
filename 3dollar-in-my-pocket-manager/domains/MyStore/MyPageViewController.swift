@@ -56,9 +56,6 @@ final class MyPageViewController: BaseViewController {
     func select(subTab: MyPageSubTabType) {
         loadViewIfNeeded()
         viewModel.input.selectSubTabFromDeepLink.send(subTab)
-        
-        let selectedPage = pageViewControllers[safe: viewModel.output.pageViewControllerIndex.value]
-        (selectedPage as? UINavigationController)?.popToRootViewController(animated: false)
     }
     
     private func setupUI() {
