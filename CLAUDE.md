@@ -89,8 +89,8 @@ make lint-baseline
 - **R6** (기존 또는 R7 예외로 만드는) VC는 `BaseViewController`, UIKit Cell은 `BaseCollectionViewCell`/`BaseTableViewCell` 상속. `registerId` 같은 static 식별자 금지
 - **R7** 새 화면·뷰는 **SwiftUI**, 새 화면 사이 전환은 **`NavigationStack`·`.sheet`·`.fullScreenCover`**. 새 VC·UIKit 뷰 클래스는 `// swiftlint:disable:next no_new_view_controller|no_new_uikit_view - {사유}`가 있을 때만. 기존 UIKit 화면에서 진입할 때는 `UIHostingController(rootView:)` 인스턴스로 충분(UIKit 컴포넌트는 `UIViewRepresentable`로 감싸기 우선). 색은 토큰(`Color.gray100`/`UIColor.gray100`), 폰트는 `Font.bold(size:)`/`UIFont.bold(size:)`, 이미지·문자열은 SwiftGen `Assets`/`Strings`. UIKit 코드는 SnapKit `leading/trailing`, `then` 금지
 - **R8** 타입은 책임 하나. 타입 500줄·파일 800줄을 넘으면 분리하거나 `// swiftlint:disable:next type_body_length - {사유}`
-- **R9** `print`·`as!`·`try!` 금지. 이벤트는 `LogManager`, 디버그 출력은 OSLog `Logger`
-- **R10** ViewModel은 `Input / Output / Route / Config / Dependency / State` 구조. SwiftUI 화면은 `private(set) var state`를 View가 그리고, `Output`엔 route 같은 일회성 이벤트만 두어 View가 `.onReceive`로 전환. 레거시 UIKit 화면의 Route 처리는 VC의 `// MARK: Route` extension
+- **R9** `print`·`as!`·`try!`·주석 금지. 이벤트는 `LogManager`, 디버그 출력은 OSLog `Logger`. 주석(`//`·`///`·`/* */`·`// MARK:`·테스트 Given/When/Then) 대신 이름·함수 분리·타입으로 설명한다(린트 `no_comment`)
+- **R10** ViewModel은 `Input / Output / Route / Config / Dependency / State` 구조. SwiftUI 화면은 `private(set) var state`를 View가 그리고, `Output`엔 route 같은 일회성 이벤트만 두어 View가 `.onReceive`로 전환. 레거시 UIKit 화면의 Route 처리는 VC extension 의 `handleRoute(_:)`
 
 규칙을 바꿀 때는 RULES.md·`.swiftlint.yml`·이 파일을 함께 수정합니다.
 
@@ -121,24 +121,31 @@ make lint-baseline
 새 기능은 **플로우** 단위로 만듭니다: **FlowView**(`NavigationStack` 소유, UIKit에서 들어오는 유일한 지점) → **화면 View**(`struct XxxView: View`) ↔ **ViewModel**(`@Observable`, 로직·상태).
 새 화면 사이의 전환은 `NavigationStack` push, `.sheet`, `.fullScreenCover`로 합니다. **VC는 만들지 않습니다**(R7, 린트 `no_new_view_controller`). VC·UIKit 전환은 기존 UIKit 코드와 맞닿는 경계에서만 씁니다.
 
+아래 템플릿을 읽을 때 알아둘 것 (코드에는 주석을 쓰지 않으므로 여기 적습니다):
+- `XxxViewModel.swift` 는 `import Observation` 만 한다 (UIKit·SwiftUI 금지, R5)
+- `Input` 은 View → ViewModel, `Output` 은 일회성 이벤트만(화면 상태는 `State`), `State` 는 View 가 그리는 값. 새 `screenName` 은 `managers/log/ScreenName.swift` 에 case 를 추가한다
+- state 를 바꾸는 메서드는 `@MainActor` — View 가 관찰하므로 메인 스레드에서만 바꾼다
+- 전환 대상 ViewModel 은 path·sheet 에 넣기 위해 `NavigationDestinationViewModel` 을 따른다
+- 전환은 View(`XxxFlowView` / `XxxView`)가 route 를 받아 path·sheet 로 한다. `onClose` 는 UIKit 에 push 로 진입했을 때만 넘긴다(루트에서 dismiss·스와이프가 동작하지 않으므로). present 진입이면 nil 이고 `dismiss()` 로 닫는다
+- `@Observable` ViewModel 은 View 의 일반 프로퍼티로 받아도 추적된다. `dismiss()` 는 `NavigationStack` 안에서는 pop, sheet 안에서는 닫기다
+
 ```swift
-// XxxViewModel.swift — import Observation 만 (UIKit·SwiftUI 금지, R5)
 import Combine
 import Observation
 
 extension CommentPresetListViewModel {
-    struct Input {                       // View → ViewModel
+    struct Input {
         let onAppear = PassthroughSubject<Void, Never>()
         let didTapPreset = PassthroughSubject<CommentPresetResponse, Never>()
         let didTapClose = PassthroughSubject<Void, Never>()
     }
 
-    struct Output {                      // 일회성 이벤트만 (화면 상태는 State)
-        let screenName: ScreenName = .commentPresetList   // managers/log/ScreenName.swift 에 case 추가
+    struct Output {
+        let screenName: ScreenName = .commentPresetList
         let route = PassthroughSubject<Route, Never>()
     }
 
-    struct State {                       // View 가 그리는 값
+    struct State {
         var presets: [CommentPresetResponse] = []
         var isLoading = false
     }
@@ -209,7 +216,7 @@ final class CommentPresetListViewModel: BaseViewModel {
             .store(in: &cancellables)
     }
 
-    @MainActor   // state 는 View 가 관찰하므로 메인 스레드에서만 바꾼다
+    @MainActor
     private func fetchPresets() async {
         guard !state.isLoading else { return }
         state.isLoading = true
@@ -228,24 +235,20 @@ final class CommentPresetListViewModel: BaseViewModel {
 ```
 
 ```swift
-// 전환 대상 ViewModel 은 NavigationDestinationViewModel 을 따른다 (path·sheet 에 넣기 위해)
 @Observable
 final class CommentPresetEditViewModel: BaseViewModel, NavigationDestinationViewModel { ... }
 ```
 
 ```swift
-// XxxFlowView.swift / XxxView.swift — 전환은 View 가 route 를 받아 path·sheet 로 한다
 import SwiftUI
 
 enum CommentPresetDestination: Hashable {
     case edit(CommentPresetEditViewModel)
 }
 
-/// 플로우 루트: NavigationStack 을 소유한다. UIKit 에서 진입하는 유일한 지점.
 struct CommentPresetFlowView: View {
     @State private var path: [CommentPresetDestination] = []
     @State private var listViewModel: CommentPresetListViewModel
-    /// UIKit 에 push 로 진입했을 때만 넘긴다 (루트에서 dismiss·스와이프가 동작하지 않으므로). present 진입이면 nil → dismiss()
     private let onClose: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
 
@@ -276,7 +279,7 @@ struct CommentPresetFlowView: View {
 }
 
 struct CommentPresetListView: View {
-    let viewModel: CommentPresetListViewModel   // @Observable 은 프로퍼티로 받아도 추적된다
+    let viewModel: CommentPresetListViewModel
     @Binding var path: [CommentPresetDestination]
     let close: () -> Void
     @State private var error: Error?
@@ -328,7 +331,7 @@ struct CommentPresetEditView: View {
             .onReceive(viewModel.output.route) { route in
                 switch route {
                 case .back:
-                    dismiss()   // NavigationStack 안에서는 pop, sheet 안에서는 닫기
+                    dismiss()
                 }
             }
     }
@@ -339,15 +342,13 @@ struct CommentPresetEditView: View {
 }
 ```
 
-**UIKit 경계 — 기존 UIKit 화면에서 새 플로우로 들어갈 때** (VC 서브클래스를 만들지 않고 인스턴스만 만든다)
+**UIKit 경계 — 기존 UIKit 화면에서 새 플로우로 들어갈 때** (VC 서브클래스를 만들지 않고 인스턴스만 만든다). 권장은 present(루트에서 `dismiss()` 로 닫힌다). push 로 넣어야 하면 `onClose` 필수 — 루트에서 `dismiss()`·가장자리 스와이프가 UIKit 으로 돌아가지 않는다(시뮬레이터 실측).
 
 ```swift
-// 권장: present. 루트에서 dismiss() 로 닫힌다
 let hostingController = UIHostingController(rootView: CommentPresetFlowView(storeId: storeId))
 hostingController.modalPresentationStyle = .fullScreen
 present(hostingController, animated: true)
 
-// push 로 넣어야 하면 onClose 필수 — 루트에서 dismiss()·가장자리 스와이프가 UIKit 으로 돌아가지 않는다 (시뮬레이터 실측)
 let flow = CommentPresetFlowView(storeId: storeId, onClose: { [weak self] in
     self?.navigationController?.popViewController(animated: true)
 })
@@ -372,8 +373,6 @@ navigationController?.pushViewController(UIHostingController(rootView: flow), an
   ```swift
 import Foundation
 
-/// NavigationStack path·sheet 에 ViewModel 을 그대로 넣기 위한 identity 기반 Hashable/Identifiable.
-/// BaseViewModel 전체에 붙이면 기존 셀 ViewModel 들의 Hashable 구현과 충돌하므로, 전환 대상 ViewModel 에만 붙인다.
 protocol NavigationDestinationViewModel: AnyObject, Hashable, Identifiable {}
 
 extension NavigationDestinationViewModel {
@@ -414,15 +413,14 @@ UIKit 코드를 고칠 때의 규칙:
 - Repository는 Protocol + Impl 구조로 분리합니다. 파일은 `repository/`에 둡니다
 - API/Repository/Model 네이밍은 서버에서 정의한 네이밍과 동일하게 정의합니다. 요청 DTO는 `models/dto/request`, 응답은 `models/dto/response`
 - 레거시 Rx `XxxService`는 새로 만들지 않습니다
+- 순서: API enum → `ApiRequest` 확장(`baseUrl` 기본값은 `Bundle.apiURL + "/boss"`) → Repository Protocol → Repository Impl
 
 ```swift
-// 1. API enum 정의
 enum ReviewApi {
     case fetchReview(storeId: String, reviewId: String)
     case reportReview(storeId: String, reviewId: String, input: ReportCreateRequest)
 }
 
-// 2. ApiRequest 확장 (baseUrl 은 기본 Bundle.apiURL + "/boss")
 extension ReviewApi: ApiRequest {
     var path: String {
         switch self {
@@ -452,12 +450,10 @@ extension ReviewApi: ApiRequest {
     }
 }
 
-// 3. Repository Protocol
 protocol ReviewRepository {
     func fetchReview(storeId: String, reviewId: String) async -> ApiResult<StoreReviewResponse>
 }
 
-// 4. Repository Impl
 final class ReviewRepositoryImpl: ReviewRepository {
     func fetchReview(storeId: String, reviewId: String) async -> ApiResult<StoreReviewResponse> {
         return await ReviewApi.fetchReview(storeId: storeId, reviewId: reviewId).asyncRequest()
@@ -477,7 +473,7 @@ final class ReviewRepositoryImpl: ReviewRepository {
 - 클래스/구조체/enum: PascalCase, 변수/함수/상수: camelCase
 - Combine 구독은 `cancellables`에 저장합니다
 - 파일 이름: SwiftUI 플로우는 `XxxFlowView.swift`(NavigationStack) · `XxxView.swift`(화면) · `XxxViewModel.swift`. `XxxViewController.swift`는 새로 만들지 않음
-- 주석은 "왜"에 집중(코드 네이밍이 길거나 코드가 어려운 경우에 주로 사용), 문서화 주석은 Swift 표준 사용
+- **주석을 쓰지 않는다** (`//`, `///`, `/* */`, `// MARK:`, 테스트의 Given/When/Then 포함). 설명이 필요하면 이름·함수 분리·타입으로 코드가 스스로 설명되게 고친다. `.swiftlint.yml` 의 `no_comment` 룰이 CI에서 막는다. 예외는 린트 지시(`// swiftlint:disable…`)뿐
 - Git-flow 브랜치 전략. 브랜치는 `feature/TH-xxxx-설명`, `fix/TH-xxxx-설명`, 커밋 메시지는 `TH-xxxx : 내용`
 
 ## 빌드 설정
