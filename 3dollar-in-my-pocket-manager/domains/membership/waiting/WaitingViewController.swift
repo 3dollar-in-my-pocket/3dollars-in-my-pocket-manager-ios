@@ -6,6 +6,7 @@ import ReactorKit
 final class WaitingViewController: BaseViewController, View, WaitingCoordinator {
     private let waitingView = WaitingView()
     private let waitingReactor = WaitingReactor(logManager: LogManager.shared)
+    private let registrationViewModel: WaitingRegistrationViewModel
     private weak var coordinator: WaitingCoordinator?
     override var screenName: ScreenName {
         return .waiting
@@ -15,8 +16,17 @@ final class WaitingViewController: BaseViewController, View, WaitingCoordinator 
         return .lightContent
     }
     
+    init(registrationViewModel: WaitingRegistrationViewModel = WaitingRegistrationViewModel()) {
+        self.registrationViewModel = registrationViewModel
+        super.init(nibName: nil, bundle: nil)
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
     static func instance() -> WaitingViewController {
-        return WaitingViewController(nibName: nil, bundle: nil)
+        return WaitingViewController()
     }
     
     override func loadView() {
@@ -28,6 +38,17 @@ final class WaitingViewController: BaseViewController, View, WaitingCoordinator 
         
         self.coordinator = self
         self.reactor = self.waitingReactor
+        bindRegistration()
+    }
+    
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        registrationViewModel.input.startChecking.send(())
+    }
+    
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        registrationViewModel.input.stopChecking.send(())
     }
     
     override func bindEvent() {
@@ -73,6 +94,75 @@ final class WaitingViewController: BaseViewController, View, WaitingCoordinator 
             .map { Reactor.Action.tapLogout }
             .bind(to: reactor.action)
             .disposed(by: self.disposeBag)
+    }
+}
+
+extension WaitingViewController {
+    private func bindRegistration() {
+        NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)
+            .mapVoid
+            .subscribe(registrationViewModel.input.startChecking)
+            .store(in: &cancellables)
+        
+        NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)
+            .mapVoid
+            .subscribe(registrationViewModel.input.stopChecking)
+            .store(in: &cancellables)
+        
+        registrationViewModel.output.route
+            .main
+            .withUnretained(self)
+            .sink { (owner: WaitingViewController, route: WaitingRegistrationViewModel.Route) in
+                owner.handleRegistrationRoute(route)
+            }
+            .store(in: &cancellables)
+    }
+    
+    private func handleRegistrationRoute(_ route: WaitingRegistrationViewModel.Route) {
+        switch route {
+        case .showApprovedAlert:
+            showApprovedAlert()
+        case .showRejectedAlert:
+            showRejectedAlert()
+        case .goToMain:
+            goToMain()
+        case .openKakaoChannel:
+            guard let url = URL(string: Bundle.kakaoChannelUrl) else { return }
+            UIApplication.shared.open(url)
+        case .goToSignin:
+            coordinator?.goToSignin()
+        }
+    }
+    
+    private func showApprovedAlert() {
+        AlertUtils.showWithAction(
+            viewController: self,
+            title: Strings.waitingApprovedTitle,
+            message: Strings.waitingApprovedMessage,
+            okbuttonTitle: Strings.commonOk
+        ) { [weak self] in
+            self?.registrationViewModel.input.didConfirmApproved.send(())
+        }
+    }
+    
+    private func showRejectedAlert() {
+        let alert = UIAlertController(
+            title: Strings.waitingRejectedTitle,
+            message: Strings.waitingRejectedMessage,
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: Strings.commonOk, style: .cancel) { [weak self] _ in
+            self?.registrationViewModel.input.didConfirmRejected.send(.confirm)
+        })
+        alert.addAction(UIAlertAction(title: Strings.waitingDialogContact, style: .default) { [weak self] _ in
+            self?.registrationViewModel.input.didConfirmRejected.send(.contact)
+        })
+        present(alert, animated: true)
+    }
+    
+    private func goToMain() {
+        guard let sceneDelegate = UIApplication.shared.connectedScenes.first?.delegate as? SceneDelegate else { return }
+        sceneDelegate.goToMain()
     }
 }
 

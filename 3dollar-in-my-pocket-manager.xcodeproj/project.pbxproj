@@ -107,6 +107,7 @@
 		6E37A2E82860AFE4008C046F /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 6E37A2E72860AFE4008C046F /* FirebaseMessaging */; };
 		6E37A2EA2860AFE4008C046F /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = 6E37A2E92860AFE4008C046F /* FirebaseRemoteConfig */; };
 		6E37AF6C27E7057F004FBE25 /* WaitingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E37AF6B27E7057F004FBE25 /* WaitingViewController.swift */; };
+		CABB7348E1A04794B6295803 /* WaitingRegistrationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B512A02207F249AE95007C3A /* WaitingRegistrationViewModel.swift */; };
 		6E37AF6F27E7069C004FBE25 /* WaitingReactor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E37AF6E27E7069C004FBE25 /* WaitingReactor.swift */; };
 		6E37AF7127E707FC004FBE25 /* WaitingCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E37AF7027E707FC004FBE25 /* WaitingCoordinator.swift */; };
 		6E37AF7427E71455004FBE25 /* LoadingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E37AF7327E71455004FBE25 /* LoadingManager.swift */; };
@@ -511,6 +512,7 @@
 		6E360F262C2810BF008A4868 /* Encodable+.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Encodable+.swift"; sourceTree = "<group>"; };
 		6E360F312C281310008A4868 /* UploadPostModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadPostModel.swift; sourceTree = "<group>"; };
 		6E37AF6B27E7057F004FBE25 /* WaitingViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaitingViewController.swift; sourceTree = "<group>"; };
+		B512A02207F249AE95007C3A /* WaitingRegistrationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaitingRegistrationViewModel.swift; sourceTree = "<group>"; };
 		6E37AF6E27E7069C004FBE25 /* WaitingReactor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaitingReactor.swift; sourceTree = "<group>"; };
 		6E37AF7027E707FC004FBE25 /* WaitingCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaitingCoordinator.swift; sourceTree = "<group>"; };
 		6E37AF7327E71455004FBE25 /* LoadingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingManager.swift; sourceTree = "<group>"; };
@@ -1419,6 +1421,7 @@
 				6E9F995327E7019700C95C41 /* WaitingView.swift */,
 				6E37AF6B27E7057F004FBE25 /* WaitingViewController.swift */,
 				6E37AF6E27E7069C004FBE25 /* WaitingReactor.swift */,
+				B512A02207F249AE95007C3A /* WaitingRegistrationViewModel.swift */,
 				6E37AF7027E707FC004FBE25 /* WaitingCoordinator.swift */,
 			);
 			path = waiting;
@@ -2328,6 +2331,7 @@
 				6E2BD52D2CF8A0B100EA89A8 /* NonceCreateRequest.swift in Sources */,
 				6EC5E434282BDDDA00AD571C /* StatisticsFilterButton.swift in Sources */,
 				6E37AF6F27E7069C004FBE25 /* WaitingReactor.swift in Sources */,
+				CABB7348E1A04794B6295803 /* WaitingRegistrationViewModel.swift in Sources */,
 				6E0AA5DF2C776773009117AF /* FeedbackRepository.swift in Sources */,
 				6E479462280AE42000A3D96C /* PaddingLabel.swift in Sources */,
 				6E1C896A2C626DC8003288BE /* PreferenceViewModel.swift in Sources */,
@@ -2596,7 +2600,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.15.0;
-				PRIVACY_URL = "https://www.notion.so/3-3d0a9c55ddd74086b63582c308ca285e";
+				PRIVACY_URL = "https://massive-iguana-121.notion.site/3e97ad52990e807496f6d50d66b97c14";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.macgongmon.-dollar-in-my-pocket-manager-dev";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -2643,7 +2647,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.15.0;
-				PRIVACY_URL = "https://www.notion.so/3-3d0a9c55ddd74086b63582c308ca285e";
+				PRIVACY_URL = "https://massive-iguana-121.notion.site/3e97ad52990e807496f6d50d66b97c14";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.macgongmon.-dollar-in-my-pocket-manager";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";

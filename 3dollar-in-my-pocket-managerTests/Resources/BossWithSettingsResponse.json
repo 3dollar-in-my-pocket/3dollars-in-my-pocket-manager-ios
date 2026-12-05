@@ -1,0 +1,9 @@
+{
+  "bossId": "boss-1",
+  "socialType": "KAKAO",
+  "name": "사장님",
+  "businessNumber": "000-00-00000",
+  "settings": { "enableActivitiesPush": true, "enableSalesAIRecommendation": true },
+  "createdAt": "2026-12-01T10:00:00",
+  "updatedAt": "2026-12-01T10:00:00"
+}

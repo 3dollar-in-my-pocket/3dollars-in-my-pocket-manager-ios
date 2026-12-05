@@ -241,16 +241,28 @@ internal enum Strings {
   internal static let thursdayFull = Strings.tr("Localizations", "thursday_full", fallback: "목요일")
   /// 화요일
   internal static let tuesdayFull = Strings.tr("Localizations", "tuesday_full", fallback: "화요일")
+  /// 이제 가슴속 3천원 사장님 앱을 사용할 수 있어요.
+  internal static let waitingApprovedMessage = Strings.tr("Localizations", "waiting_approved_message", fallback: "이제 가슴속 3천원 사장님 앱을 사용할 수 있어요.")
+  /// 가입이 승인됐어요
+  internal static let waitingApprovedTitle = Strings.tr("Localizations", "waiting_approved_title", fallback: "가입이 승인됐어요")
   /// 사장님이 영업 시작 버튼을 누르면
   /// 근처 고객들에게 홍보 돼요!
   internal static let waitingBottomDescription1 = Strings.tr("Localizations", "waiting_bottom_description_1", fallback: "사장님이 영업 시작 버튼을 누르면\n근처 고객들에게 홍보 돼요!")
   /// 사장님! 소중한 정보를 입력해주셔서 감사합니다.
   /// 심사는 지원한 날로부터 주말을 제외한 평일 기준 약 2-5일 소요될 수 있어요. 최대한 빠르게 처리하여 사장님의 영업을 도와드릴 테니 조금만 기다려주세요 :)
   internal static let waitingDescription = Strings.tr("Localizations", "waiting_description", fallback: "사장님! 소중한 정보를 입력해주셔서 감사합니다.\n심사는 지원한 날로부터 주말을 제외한 평일 기준 약 2-5일 소요될 수 있어요. 최대한 빠르게 처리하여 사장님의 영업을 도와드릴 테니 조금만 기다려주세요 :)")
+  /// 문의하기
+  internal static let waitingDialogContact = Strings.tr("Localizations", "waiting_dialog_contact", fallback: "문의하기")
   /// 로그아웃
   internal static let waitingLogout = Strings.tr("Localizations", "waiting_logout", fallback: "로그아웃")
+  /// 로그아웃하면 심사 결과 알림을 받을 수 없어요.
+  internal static let waitingLogoutNotice = Strings.tr("Localizations", "waiting_logout_notice", fallback: "로그아웃하면 심사 결과 알림을 받을 수 없어요.")
   /// 문의하기
   internal static let waitingQuestionButton = Strings.tr("Localizations", "waiting_question_button", fallback: "문의하기")
+  /// 자세한 내용은 카카오톡 채널로 문의해 주세요.
+  internal static let waitingRejectedMessage = Strings.tr("Localizations", "waiting_rejected_message", fallback: "자세한 내용은 카카오톡 채널로 문의해 주세요.")
+  /// 가입 신청이 반려됐어요
+  internal static let waitingRejectedTitle = Strings.tr("Localizations", "waiting_rejected_title", fallback: "가입 신청이 반려됐어요")
   /// 신청 완료!
   internal static let waitingTitle = Strings.tr("Localizations", "waiting_title", fallback: "신청 완료!")
   /// 수요일
@@ -515,16 +527,17 @@ internal enum Strings {
     /// 영업 설정
     internal static let title = Strings.tr("Localizations", "preference.title", fallback: "영업 설정")
     internal enum AutoOpenCloseControl {
-      /// 설정한 영업 일정에 따라 자동으로 영업 상태가 변경됩니다.
-      internal static let description = Strings.tr("Localizations", "preference.auto_open_close_control.description", fallback: "설정한 영업 일정에 따라 자동으로 영업 상태가 변경됩니다.")
+      /// 설정한 영업시간에 맞춰 자동으로 영업을 시작하고 종료해요.
+      /// ※ 영업시간 설정이 필요해요.
+      internal static let description = Strings.tr("Localizations", "preference.auto_open_close_control.description", fallback: "설정한 영업시간에 맞춰 자동으로 영업을 시작하고 종료해요.\n※ 영업시간 설정이 필요해요.")
       /// 영업 상태 자동 변경
       internal static let title = Strings.tr("Localizations", "preference.auto_open_close_control.title", fallback: "영업 상태 자동 변경")
     }
     internal enum RemoveLocationOnClose {
-      /// 엽업 종료 시에도 위치가 손님들에게 공개됩니다.
-      internal static let description = Strings.tr("Localizations", "preference.remove_location_on_close.description", fallback: "엽업 종료 시에도 위치가 손님들에게 공개됩니다.")
-      /// 영업 종료 시 위치 노출
-      internal static let title = Strings.tr("Localizations", "preference.remove_location_on_close.title", fallback: "영업 종료 시 위치 노출")
+      /// 영업이 끝나도 마지막 영업 위치가 손님들에게 표시돼요.
+      internal static let description = Strings.tr("Localizations", "preference.remove_location_on_close.description", fallback: "영업이 끝나도 마지막 영업 위치가 손님들에게 표시돼요.")
+      /// 영업 종료 후에도 위치 표시
+      internal static let title = Strings.tr("Localizations", "preference.remove_location_on_close.title", fallback: "영업 종료 후에도 위치 표시")
     }
   }
   internal enum ReviewDetail {
