@@ -27,6 +27,7 @@ final class SalesToggleView: BaseView {
         label.font = .regular(size: 14)
         label.textColor = .gray100
         label.text = "home_off_description".localized
+        label.numberOfLines = 0
         label.isHidden = true
         return label
     }()
@@ -146,6 +147,7 @@ final class SalesToggleView: BaseView {
         
         offDescriptionLabel.snp.makeConstraints { make in
             make.left.equalTo(backgroundView).offset(26)
+            make.trailing.lessThanOrEqualTo(backgroundView).offset(-24)
             make.bottom.equalTo(toggleButton.snp.top).offset(-28)
         }
         
