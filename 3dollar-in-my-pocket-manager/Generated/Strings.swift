@@ -82,10 +82,10 @@ internal enum Strings {
   internal static let homeAutoAlertTitle = Strings.tr("Localizations", "home_auto_alert_title", fallback: "영업 상태 자동 변경이\n설정되어 있습니다!")
   /// 빨간 원(현재 위치의 반경 100m 이내) 안에서 장사를 시작해주세요.
   internal static let homeInvalidPosition = Strings.tr("Localizations", "home_invalid_position", fallback: "빨간 원(현재 위치의 반경 100m 이내) 안에서 장사를 시작해주세요.")
-  /// 영업을 시작하면 위치가 손님들에게 공개됩니다.
-  internal static let homeOffDescription = Strings.tr("Localizations", "home_off_description", fallback: "영업을 시작하면 위치가 손님들에게 공개됩니다.")
-  /// 지금 계신 위치에서 영업을 시작할까요?
-  internal static let homeOffTitle = Strings.tr("Localizations", "home_off_title", fallback: "지금 계신 위치에서 영업을 시작할까요?")
+  /// 영업을 시작하면 가게 위치와 영업 상태가 손님들에게 표시돼요.
+  internal static let homeOffDescription = Strings.tr("Localizations", "home_off_description", fallback: "영업을 시작하면 가게 위치와 영업 상태가 손님들에게 표시돼요.")
+  /// 현재 위치에서 영업을 시작할까요?
+  internal static let homeOffTitle = Strings.tr("Localizations", "home_off_title", fallback: "현재 위치에서 영업을 시작할까요?")
   /// 오늘의 영업 시작하기
   internal static let homeOffToggle = Strings.tr("Localizations", "home_off_toggle", fallback: "오늘의 영업 시작하기")
   /// 동안 영업중이시네요! 오늘도 대박나세요!
@@ -94,8 +94,8 @@ internal enum Strings {
   internal static let homeOnTitle = Strings.tr("Localizations", "home_on_title", fallback: "오늘은")
   /// 셔텨 내리기
   internal static let homeOnToggle = Strings.tr("Localizations", "home_on_toggle", fallback: "셔텨 내리기")
-  /// 다른 푸드트럭 보기
-  internal static let homeShowOther = Strings.tr("Localizations", "home_show_other", fallback: "다른 푸드트럭 보기")
+  /// 다른 가게 보기
+  internal static let homeShowOther = Strings.tr("Localizations", "home_show_other", fallback: "다른 가게 보기")
   /// 일시적인 오류가 발생했어요..ㅠㅠ
   /// 잠시 후 다시 시도해주세요!
   internal static let httpErrorBadGateway = Strings.tr("Localizations", "http_error_bad_gateway", fallback: "일시적인 오류가 발생했어요..ㅠㅠ\n잠시 후 다시 시도해주세요!")
@@ -394,6 +394,28 @@ internal enum Strings {
   internal enum FeedbackDetail {
     /// 피드백 평가
     internal static let title = Strings.tr("Localizations", "feedback_detail.title", fallback: "피드백 평가")
+  }
+  internal enum Home {
+    internal enum AutoOpenCloseGuide {
+      /// 영업 상태 자동 변경 설정하기
+      internal static let action = Strings.tr("Localizations", "home.auto_open_close_guide.action", fallback: "영업 상태 자동 변경 설정하기")
+      /// 매번 영업 시작하기가 번거로우신가요?
+      internal static let description = Strings.tr("Localizations", "home.auto_open_close_guide.description", fallback: "매번 영업 시작하기가 번거로우신가요?")
+    }
+    internal enum OtherStore {
+      /// %.1fkm
+      internal static func distanceKilometer(_ p1: Float) -> String {
+        return Strings.tr("Localizations", "home.other_store.distance_kilometer", p1, fallback: "%.1fkm")
+      }
+      /// %dm
+      internal static func distanceMeter(_ p1: Int) -> String {
+        return Strings.tr("Localizations", "home.other_store.distance_meter", p1, fallback: "%dm")
+      }
+      /// 영업 중
+      internal static let `open` = Strings.tr("Localizations", "home.other_store.open", fallback: "영업 중")
+      /// 준비 중
+      internal static let preparing = Strings.tr("Localizations", "home.other_store.preparing", fallback: "준비 중")
+    }
   }
   internal enum Location {
     internal enum Deny {
