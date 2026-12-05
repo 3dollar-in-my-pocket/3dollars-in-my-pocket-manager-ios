@@ -140,8 +140,12 @@ extension EditMenuViewController {
         
         menuItemView.menuCountTextField.textPublisher
             .compactMap { $0 }
-            .map { count in
-                return (index: index, count: Int(count))
+            .map { [weak menuItemView] text in
+                let sanitizedText = EditMenuViewModel.sanitizedCountText(text)
+                if sanitizedText != text {
+                    menuItemView?.menuCountTextField.text = sanitizedText
+                }
+                return (index: index, count: Int(sanitizedText))
             }
             .subscribe(viewModel.input.inputMenuCount)
             .store(in: &menuItemView.cancellables)
@@ -153,25 +157,25 @@ extension EditMenuViewController {
         
         viewModel.output.showWarning
             .main
-            .sink { (warningIndex: Int) in
+            .sink { [weak menuItemView] (warningIndex: Int) in
                 let isShow = index == warningIndex
-                menuItemView.showWarning(isShow)
+                menuItemView?.showWarning(isShow)
             }
             .store(in: &menuItemView.cancellables)
         
         viewModel.output.isDeleteMode
             .first()
             .main
-            .sink { (isDeleteMode: Bool) in
-                menuItemView.setDeleteMode(isDeleteMode, animated: false)
+            .sink { [weak menuItemView] (isDeleteMode: Bool) in
+                menuItemView?.setDeleteMode(isDeleteMode, animated: false)
             }
             .store(in: &menuItemView.cancellables)
         
         viewModel.output.isDeleteMode
             .dropFirst()
             .main
-            .sink { (isDeleteMode: Bool) in
-                menuItemView.setDeleteMode(isDeleteMode, animated: true)
+            .sink { [weak menuItemView] (isDeleteMode: Bool) in
+                menuItemView?.setDeleteMode(isDeleteMode, animated: true)
             }
             .store(in: &menuItemView.cancellables)
         

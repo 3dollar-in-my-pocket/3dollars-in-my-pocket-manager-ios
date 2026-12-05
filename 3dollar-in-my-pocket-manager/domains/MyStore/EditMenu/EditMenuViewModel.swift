@@ -323,6 +323,11 @@ final class EditMenuViewModel: BaseViewModel {
             
             switch imageUploadResult {
             case .success(let imageResponses):
+                guard imageResponses.count == newImageMenuIndices.count else {
+                    output.showLoading.send(false)
+                    output.route.send(.showErrorAlert(ApiError.emptyData))
+                    return
+                }
                 for (menuIndex, imageResponse) in zip(newImageMenuIndices, imageResponses) {
                     state.store.menus[menuIndex].image = imageResponse
                 }
@@ -336,6 +341,13 @@ final class EditMenuViewModel: BaseViewModel {
 }
 
 extension EditMenuViewModel {
+    static let maxMenuCountDigits = 4
+    
+    static func sanitizedCountText(_ text: String) -> String {
+        let digits = text.filter { $0.isASCII && $0.isNumber }.drop(while: { $0 == "0" })
+        return String(digits.prefix(maxMenuCountDigits))
+    }
+    
     func sendWarningLog() {
         dependency.logManager.sendEvent(.init(
             screen: output.screenName,

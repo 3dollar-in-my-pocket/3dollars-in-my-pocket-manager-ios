@@ -71,7 +71,7 @@ final class EditMenuItemView: BaseView {
     let menuCountTextField: UITextField = {
         let textField = UITextField()
         textField.attributedPlaceholder = NSAttributedString(
-            string: "edit_menu_count_placeholder".localized,
+            string: Strings.editMenuCountPlaceholder,
             attributes: [.foregroundColor: UIColor.gray30]
         )
         textField.font = .medium(size: 14)
@@ -81,7 +81,7 @@ final class EditMenuItemView: BaseView {
     }()
     
     let reorderHandleView: UIImageView = {
-        let imageView = UIImageView(image: UIImage(systemName: "line.3.horizontal"))
+        let imageView = UIImageView(image: Assets.icReorder.image.withRenderingMode(.alwaysTemplate))
         imageView.tintColor = .gray40
         imageView.contentMode = .center
         imageView.isUserInteractionEnabled = true
