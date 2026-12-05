@@ -189,7 +189,7 @@ final class SigninReactor: BaseReactor, Reactor {
             .catch { error in
                 if let httpError = error as? HTTPError {
                     switch httpError {
-                    case .forbidden: // 신청 대기중
+                    case .forbidden:
                         return .just(.goToWaiting)
                         
                     default:

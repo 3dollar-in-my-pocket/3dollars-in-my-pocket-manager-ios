@@ -9,14 +9,7 @@ extension String {
     var localizable: String {
         return NSLocalizedString(self, tableName: "Localizable", comment: "")
     }
-    
-    /**
-     - 1분 미만인 경우 -> 방금 전
-     - 60분 미만인 경우 -> n분 전
-     - 24시간 미만인 경우 -> n시간 전
-     - 48시간 미만인 경우 -> n일 전
-     - 나머지 -> yyyy년MM월dd일 포맷
-     */
+
     var createdAtFormatted: String {
         let date = DateUtils.toDate(dateString: self)
         let timeDiff = abs(date.timeIntervalSinceNow)
@@ -53,15 +46,13 @@ extension String {
     }
     
     var camelCase: String {
-        // Step 1: Snake case를 단어 배열로 나누기
         let components = self.split(separator: "_")
-        
-        // Step 2: 첫 단어는 소문자로 유지하고, 나머지 단어는 첫 글자를 대문자로 변환
+
         let camelCase = components.enumerated().map { index, word in
             if index == 0 {
-                return word.lowercased() // 첫 단어는 소문자
+                return word.lowercased()
             } else {
-                return word.capitalized // 나머지는 첫 글자 대문자
+                return word.capitalized
             }
         }.joined()
         

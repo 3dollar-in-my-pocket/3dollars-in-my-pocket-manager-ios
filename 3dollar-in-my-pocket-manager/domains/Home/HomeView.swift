@@ -4,8 +4,7 @@ import NMapsMap
 
 final class HomeView: BaseView {
     enum Constant {
-        /// 강남역 좌표
-        static let defaultLocation = CLLocation(latitude: 127.027681, longitude: 37.497970)
+        static let gangnamStationFallbackLocation = CLLocation(latitude: 127.027681, longitude: 37.497970)
     }
     
     let mapView: NMFMapView = {
@@ -172,8 +171,8 @@ final class HomeView: BaseView {
         guard isOpen else { return }
         if store.location != nil {
             let position = NMGLatLng(
-                lat: store.location?.latitude ?? Constant.defaultLocation.coordinate.latitude,
-                lng: store.location?.longitude ?? Constant.defaultLocation.coordinate.longitude
+                lat: store.location?.latitude ?? Constant.gangnamStationFallbackLocation.coordinate.latitude,
+                lng: store.location?.longitude ?? Constant.gangnamStationFallbackLocation.coordinate.longitude
             )
             
             marker.position = position

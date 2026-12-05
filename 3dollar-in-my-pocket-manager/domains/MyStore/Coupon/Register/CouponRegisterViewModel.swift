@@ -182,7 +182,6 @@ final class CouponRegisterViewModel: BaseViewModel {
     }
 }
 
-// MARK: - Log
 extension CouponRegisterViewModel {
     
 }

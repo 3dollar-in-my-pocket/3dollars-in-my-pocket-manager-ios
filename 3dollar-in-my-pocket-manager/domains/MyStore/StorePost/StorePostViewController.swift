@@ -101,13 +101,11 @@ final class StorePostViewController: BaseViewController {
     }
     
     private func bind() {
-        // Intput
         uploadButton.tapPublisher
             .mapVoid
             .subscribe(viewModel.input.didTapWrite)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.postCellViewModelList
             .main
             .withUnretained(self)

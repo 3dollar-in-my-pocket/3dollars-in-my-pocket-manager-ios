@@ -63,7 +63,6 @@ final class WaitingViewController: BaseViewController, View, WaitingCoordinator 
     }
     
     func bind(reactor: WaitingReactor) {
-        // Bind action
         self.waitingView.questionButton.rx.tap
             .map { Reactor.Action.tapQuestionButton }
             .bind(to: reactor.action)

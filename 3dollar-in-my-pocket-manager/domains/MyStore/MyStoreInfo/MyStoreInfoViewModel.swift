@@ -217,7 +217,6 @@ final class MyStoreInfoViewModel: BaseViewModel {
     }
 }
 
-// MARK: Rotue
 extension MyStoreInfoViewModel {
     private func pushEditStoreInfo() {
         guard let store = state.store else { return }
@@ -265,7 +264,6 @@ extension MyStoreInfoViewModel {
     }
 }
 
-// MARK: Log
 extension MyStoreInfoViewModel {
     func sendClickRightButtonLog(sectionType: MyStoreInfoSection.SectionType) {
         guard let storeId = state.store?.bossStoreId else { return }

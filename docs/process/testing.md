@@ -85,8 +85,7 @@ ReactorKit 기반 레거시 화면(`XxxReactor`)은 테스트 대상이 아니�
   - 한 TC를 ViewModel·Decoding 등 여러 클래스에서 검증해도 번호는 하나다. 클래스는 커버리지 표에서 구분된다.
   - 테크스펙에 없는 케이스를 테스트로 만들고 싶으면 **테크스펙에 TC를 먼저 추가**하고 그 번호를 쓴다. 코드가 스펙보다 앞서가지 않는다.
   - 테크스펙이 없는 티켓(버그·태스크)은 티켓 안에서 1부터 순서대로 붙인다. 이때 번호의 원본은 PR 본문이다.
-- `// MARK: {티켓} TC{n}` 으로 묶는다 (`// MARK: TH-1384 TC2`).
-- Given / When / Then 주석 3개를 반드시 쓴다.
+- 주석을 쓰지 않는다 (`// MARK: TH-1384 TC2` 묶음, Given / When / Then 표시 포함). 티켓·TC는 메서드명이 담고, 준비·실행·검증 단계는 빈 줄로 나눈다. 준비가 길면 이름 있는 헬퍼로 뺀다. 린트 `no_comment`가 막는다.
 
 ### 실행
 
@@ -121,7 +120,7 @@ UI 회귀는 스냅샷 테스트를 쓰지 않는다. 2번 계층(자동화 테�
 import Combine
 import XCTest
 
-@testable import _dollar_in_my_pocket_manager   // Input/Output/Route/Dependency 가 internal 이라 @testable
+@testable import _dollar_in_my_pocket_manager
 
 final class ReviewReportBottomSheetViewModelTests: XCTestCase {
     private var cancellables = Set<AnyCancellable>()
@@ -131,10 +130,7 @@ final class ReviewReportBottomSheetViewModelTests: XCTestCase {
         super.tearDown()
     }
 
-    // MARK: TH-1384 TC2
-
     func test_TH1384_TC2_신고에성공하면_토스트와dismissRoute가발행된다() async {
-        // Given
         let repository = MockReviewRepository()
         repository.reportReviewResult = .success("OK")
         let viewModel = ReviewReportBottomSheetViewModel(
@@ -148,17 +144,16 @@ final class ReviewReportBottomSheetViewModelTests: XCTestCase {
             }
             .store(in: &cancellables)
 
-        // When
         viewModel.input.inputText.send("열글자이상인신고사유입니다")
         viewModel.input.didTapReport.send(())
 
-        // Then
         await fulfillment(of: [routeExpectation], timeout: 1)
         XCTAssertEqual(repository.reportReviewCalls.count, 1)
     }
 }
 ```
 
+- `@testable import` 는 ViewModel 의 Input/Output/Route/Dependency 가 internal 이라 필요하다.
 - **Dependency는 목으로 주입**한다. Repository는 `Support/Mock{Repository}.swift`, 로그는 `MockLogManager`.
 - **비동기 판단**: ViewModel에서 `Task { }`로 감싼 Input(보통 `firstLoad`, `didTapSave`류)은 `expectation` + `await fulfillment`. 동기 Input은 `send` 후 바로 단언.
 - **Route 검증**: `if case .presentXxx = route { fulfill }` 패턴. SwiftUI 화면도 전환은 ViewModel의 `Route`로 나오므로(View가 받아 `NavigationStack` path에 넣음) 같은 방식으로 "어느 화면으로 가는지"를 검증한다. `NavigationStack`·`.sheet` 자체의 동작은 자동화 TC가 본다.
@@ -168,15 +163,12 @@ final class ReviewReportBottomSheetViewModelTests: XCTestCase {
   ```swift
   @MainActor
   func test_TH1234_TC1_로드하면_자주쓰는문구가_state에담긴다() async throws {
-      // Given
       let repository = MockReviewRepository()
       repository.fetchCommentPresetsResult = .success(try FixtureLoader.decode(ContentListWithCursorAndCount<CommentPresetResponse>.self, from: "CommentPresets"))
       let viewModel = CommentPresetListViewModel(config: .init(storeId: "1"), dependency: .init(reviewRepository: repository))
 
-      // When
       viewModel.input.onAppear.send(())
 
-      // Then
       try await waitUntil { !viewModel.state.presets.isEmpty }
       XCTAssertEqual(viewModel.state.presets.count, 2)
   }

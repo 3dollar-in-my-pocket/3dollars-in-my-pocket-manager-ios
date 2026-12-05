@@ -2,8 +2,7 @@ struct BossStoreAppearanceDayResponse: Decodable, Hashable {
     let dayOfTheWeek: DayOfTheWeek
     var locationDescription: String
     var openingHours: OperatingHours
-    
-    /// UI 에서만 사용하는 필드
+
     var isClosedDay: Bool
     
     enum CodingKeys: String, CodingKey {

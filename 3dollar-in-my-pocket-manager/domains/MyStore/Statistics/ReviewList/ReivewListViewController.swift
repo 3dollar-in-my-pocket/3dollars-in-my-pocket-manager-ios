@@ -73,8 +73,7 @@ final class ReviewListViewController: BaseViewController {
                 owner.isRefreshing = true
             }
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.dataSource
             .main
             .withUnretained(self)

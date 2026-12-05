@@ -6,10 +6,8 @@ final class PreferenceItemView: BaseView {
     }
     
     enum ViewType {
-        /// 영업 종료시 위치 노출
         case location
-        
-        /// 영업 상태 자동 변경
+
         case status
         
         var title: String {

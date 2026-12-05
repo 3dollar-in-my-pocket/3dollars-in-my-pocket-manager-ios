@@ -144,7 +144,6 @@ final class FeedbackDetailViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension FeedbackDetailViewModel {
     func sendClickFilterLog(filterType: StatisticsFilterButton.FilterType) {
         dependency.logManager.sendEvent(.init(

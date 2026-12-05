@@ -270,8 +270,8 @@ final class EditMenuViewModel: BaseViewModel {
     private func uploadImagesIfNeeded(completion: @escaping (() -> ())) {
         Task { [weak self] in
             guard let self else { return }
-            let urlImageMenus = state.store.menus.filter { $0.image?.imageUrl != nil } // 이미 업로드된 이미지
-            var imageMenus = state.store.menus.filter { $0.image?.image != nil } // 업로드 필요한 이미지
+            let urlImageMenus = state.store.menus.filter { $0.image?.imageUrl != nil }
+            var imageMenus = state.store.menus.filter { $0.image?.image != nil }
             
             guard imageMenus.isNotEmpty else {
                 completion()
@@ -301,7 +301,6 @@ final class EditMenuViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension EditMenuViewModel {
     func sendWarningLog() {
         dependency.logManager.sendEvent(.init(

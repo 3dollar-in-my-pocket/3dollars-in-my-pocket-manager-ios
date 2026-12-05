@@ -95,12 +95,10 @@ final class MyPageViewController: BaseViewController {
     }
     
     private func bind() {
-        // Input
         subTabView.didTapPublisher
             .subscribe(viewModel.input.didTapSubTab)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.showNewBadge
             .main
             .withUnretained(self)

@@ -123,7 +123,8 @@ final class CategorySelectView: BaseView {
                 .width
             let cellWidth = stringWidth + 36
             
-            if currentWidth + cellWidth >= maxWidth { // 셀 포함해서 한줄 넘어가는 경우
+            let overflowsLineWithThisCell = currentWidth + cellWidth >= maxWidth
+            if overflowsLineWithThisCell {
                 currentWidth = cellWidth + spaceBetweenCells
                 totalHeight += CategoryViewCell.Layout.height + Layout.lineSpacing
             } else {
@@ -148,7 +149,8 @@ final class CategorySelectView: BaseView {
                 .width
             let cellWidth = stringWidth + 36
             
-            if currentWidth + cellWidth >= maxWidth { // 셀 포함해서 한줄 넘어가는 경우
+            let overflowsLineWithThisCell = currentWidth + cellWidth >= maxWidth
+            if overflowsLineWithThisCell {
                 currentWidth = cellWidth + spaceBetweenCells
                 totalHeight += CategoryViewCell.Layout.height + Layout.lineSpacing
             } else {

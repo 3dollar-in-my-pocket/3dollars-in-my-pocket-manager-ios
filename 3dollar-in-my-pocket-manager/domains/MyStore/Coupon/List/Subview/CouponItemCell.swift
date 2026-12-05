@@ -19,8 +19,7 @@ final class CouponItemCell: BaseCollectionViewCell {
             return cellSize
         }
     }
-    
-    // MARK: - UI
+
     private let container = UIView()
     
     private let badgeLabel: PaddingLabel = {
@@ -112,7 +111,6 @@ final class CouponItemCell: BaseCollectionViewCell {
         container.addSubview(periodLabel)
         container.addSubview(dashed)
 
-        // Grid (3 columns)
         grid.axis = .horizontal
         grid.distribution = .fillEqually
         grid.alignment = .fill
@@ -127,7 +125,6 @@ final class CouponItemCell: BaseCollectionViewCell {
         gridContainer.addSubview(grid)
         contentView.addSubview(footerTipLabel)
 
-        // Constraints
         topRow.snp.makeConstraints { make in
             make.top.leading.trailing.equalToSuperview().inset(14)
             make.height.greaterThanOrEqualTo(24)
@@ -215,7 +212,6 @@ final class CouponItemCell: BaseCollectionViewCell {
         closeCouponButton.isHidden = true
     }
 
-    // MARK: - Styles
     private func applyBaseAppearance(borderColor: UIColor, shadow: Bool, badgeText: String, badgeBG: UIColor, badgeFG: UIColor) {
         container.backgroundColor = .white
         container.layer.cornerRadius = 16
@@ -235,7 +231,6 @@ final class CouponItemCell: BaseCollectionViewCell {
         badgeLabel.backgroundColor = badgeBG
         badgeLabel.textColor = badgeFG
 
-        // dashed divider
         drawDashed()
     }
 
@@ -333,14 +328,12 @@ final class CouponItemCell: BaseCollectionViewCell {
     }
 }
 
-// MARK: - Helpers
 private extension CouponItemCell {
     @objc func didTapCloseCouponButton() {
         viewModel?.input.didTapClose.send()
     }
 
     func formatDay(_ iso: String) -> String {
-        // Try ISO8601 first, fallback to common server formats
         let f1 = ISO8601DateFormatter()
         f1.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         if let d = f1.date(from: iso) ?? ISO8601DateFormatter().date(from: iso) {

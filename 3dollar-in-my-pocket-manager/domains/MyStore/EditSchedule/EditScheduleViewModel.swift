@@ -138,7 +138,6 @@ final class EditScheduleViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension EditScheduleViewModel {
     func sendEditScheduleLog() {
         dependency.logManager.sendEvent(.init(

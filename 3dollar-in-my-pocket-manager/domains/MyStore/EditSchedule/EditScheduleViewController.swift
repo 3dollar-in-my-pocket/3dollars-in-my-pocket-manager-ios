@@ -35,7 +35,6 @@ final class EditScheduleViewController: BaseViewController {
     }
     
     private func bind() {
-        // Event
         editScheduleView.backButton.tapPublisher
             .throttleClick()
             .main
@@ -44,8 +43,7 @@ final class EditScheduleViewController: BaseViewController {
                 owner.navigationController?.popViewController(animated: true)
             }
             .store(in: &cancellables)
-        
-        // Input
+
         editScheduleView.weekDayStackView.tapPublisher
             .subscribe(viewModel.input.didTapDayOfTheWeek)
             .store(in: &cancellables)
@@ -53,8 +51,7 @@ final class EditScheduleViewController: BaseViewController {
         editScheduleView.saveButton.tapPublisher
             .subscribe(viewModel.input.didTapSaveButton)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.store
             .main
             .withUnretained(self)
@@ -118,42 +115,8 @@ final class EditScheduleViewController: BaseViewController {
             editScheduleView.stackView.setCustomSpacing(16, after: itemView)
         }
     }
-    
-//    func bind(reactor: EditScheduleReactor) {
-//        reactor.state
-//            .map { $0.store.appearanceDays }
-//            .distinctUntilChanged()
-//            .asDriver(onErrorJustReturn: [])
-//            .drive(self.editScheduleView.tableView.rx.items(
-//                cellIdentifier: EditScheduleTableViewCell.registerId,
-//                cellType: EditScheduleTableViewCell.self
-//            )) { row, appearanceDay, cell in
-//                cell.bind(appearanceDay: appearanceDay)
-//                cell.startTimeField.rx.date
-//                    .map {
-//                        Reactor.Action.inputStartTime(day: appearanceDay.dayOfTheWeek, time: $0)
-//                    }
-//                    .bind(to: reactor.action)
-//                    .disposed(by: cell.disposeBag)
-//                cell.endTimeField.rx.date
-//                    .map {
-//                        Reactor.Action.inputEndTime(day: appearanceDay.dayOfTheWeek, time: $0)
-//                    }
-//                    .bind(to: reactor.action)
-//                    .disposed(by: cell.disposeBag)
-//                cell.locationField.rx.text
-//                    .map {
-//                        Reactor.Action.inputLocation(day: appearanceDay.dayOfTheWeek, location: $0)
-//                    }
-//                    .bind(to: reactor.action)
-//                    .disposed(by: cell.disposeBag)
-//            }
-//            .disposed(by: self.disposeBag)
-//    }
 }
 
-
-// MARK: Route
 extension EditScheduleViewController {
     private func handleRoute(_ route: EditScheduleViewModel.Route) {
         switch route {

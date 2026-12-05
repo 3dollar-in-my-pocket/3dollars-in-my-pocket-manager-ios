@@ -96,7 +96,6 @@ final class MyPageViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension MyPageViewModel {
     private func sendClickSubTabLog(_ subTab: MyPageSubTabType) {
         dependency.logManager.sendEvent(.init(

@@ -107,7 +107,6 @@ final class CommentPresetBottomSheet: BaseViewController {
     }
     
     private func bind() {
-        // Input
         addPresetButton.tapPublisher
             .throttleClick()
             .subscribe(viewModel.input.didTapAddPreset)
@@ -121,8 +120,7 @@ final class CommentPresetBottomSheet: BaseViewController {
                 owner.dismiss(animated: true)
             }
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.reload
             .main
             .withUnretained(self)
@@ -185,7 +183,6 @@ final class CommentPresetBottomSheet: BaseViewController {
     }
 }
 
-// MARK: Route
 extension CommentPresetBottomSheet {
     private func handleRoute(_ route: CommentPresetBottomSheetViewModel.Route) {
         switch route {

@@ -67,19 +67,17 @@ final class TextField: BaseView {
     fileprivate func format(with mask: String, text: String) -> String {
         let numbers = text.replacingOccurrences(of: "[^0-9]", with: "", options: .regularExpression)
         var result = ""
-        var index = numbers.startIndex // numbers iterator
+        var numberIndex = numbers.startIndex
 
-        // iterate over the mask characters until the iterator of numbers ends
-        for ch in mask where index < numbers.endIndex {
-            if ch == "X" {
-                // mask requires a number in this place, so take the next one
-                result.append(numbers[index])
+        for maskCharacter in mask where numberIndex < numbers.endIndex {
+            let requiresNumber = maskCharacter == "X"
+            if requiresNumber {
+                result.append(numbers[numberIndex])
 
-                // move numbers iterator to the next index
-                index = numbers.index(after: index)
+                numberIndex = numbers.index(after: numberIndex)
 
             } else {
-                result.append(ch) // just append a mask character
+                result.append(maskCharacter)
             }
         }
         return result

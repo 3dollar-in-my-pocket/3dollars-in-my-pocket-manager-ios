@@ -151,17 +151,7 @@ final class EditMenuView: BaseView {
             $0.removeFromSuperview()
         }
     }
-    
-//    func setPhotoInCell(index: Int, photo: UIImage) {
-//        guard let cell = menuTableView.cellForRow(
-//            at: IndexPath(row: index, section: 0)
-//        ) as? EditMenuTableViewCell else { return }
-//        
-//        cell.cameraButton.setImage(photo, for: .normal)
-//    }
-    
-    
-    
+
     private func setupKeyboardEvent() {
         NotificationCenter.default.addObserver(
             self,

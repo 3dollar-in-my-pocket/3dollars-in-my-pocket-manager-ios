@@ -14,8 +14,7 @@ extension ConfirmMessageViewModel {
         let route = PassthroughSubject<Route, Never>()
         let showErrorAlert = PassthroughSubject<Error, Never>()
         let toast = PassthroughSubject<String, Never>()
-        
-        // 이벤트 전달용
+
         let didSendedMessage = PassthroughSubject<StoreMessageCreateResponse, Never>()
         let didTapRewrite = PassthroughSubject<String, Never>()
     }

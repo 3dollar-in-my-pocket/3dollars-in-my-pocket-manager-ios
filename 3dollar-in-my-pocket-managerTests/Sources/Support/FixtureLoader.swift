@@ -1,7 +1,5 @@
 import Foundation
 
-/// 테스트 번들의 `Resources/{name}.json` 픽스처를 읽는다.
-/// 픽스처는 실서버 응답에서 `{ok, data}` 래퍼를 벗긴 `data` 만 저장한다 (docs/process/testing.md "픽스처 규칙").
 enum FixtureLoader {
     private final class BundleToken {}
 

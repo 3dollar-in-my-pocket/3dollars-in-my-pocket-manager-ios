@@ -7,28 +7,35 @@ final class ReviewListItemCell: BaseCollectionViewCell {
         static let imageHeight: CGFloat = 96
         static func calculateHeight(review: StoreReviewResponse) -> CGFloat {
             var height: CGFloat = 0
-            let headerHeight: CGFloat = ReviewItemView.HeaderView.Layout.height + 32 // (상단 간격 20 + 하단 간격 12)
+            let headerTopSpacing: CGFloat = 20
+            let headerBottomSpacing: CGFloat = 12
+            let headerHeight: CGFloat = ReviewItemView.HeaderView.Layout.height + headerTopSpacing + headerBottomSpacing
             height += headerHeight
             
             if review.images.isNotEmpty {
                 height += imageHeight
-                height += 12 // 이미지 하단 간격 12
+                let imageBottomSpacing: CGFloat = 12
+                height += imageBottomSpacing
             }
             
             let reviewHeight = contentsHeight(text: review.contents, horizontalPadding: 24)
-            height += (reviewHeight + 12) // 리뷰 하단 간격 12
+            let reviewBottomSpacing: CGFloat = 12
+            height += (reviewHeight + reviewBottomSpacing)
             
             let liveButtonHeight: CGFloat = 16
             height += liveButtonHeight
             
             if let comment = review.comments.contents.first {
-                height += 12 // 댓글 상단 간격 12
+                let commentTopSpacing: CGFloat = 12
+                height += commentTopSpacing
                 let commentHeight = contentsHeight(text: comment.content, horizontalPadding: 40)
                 height += commentHeight
-                height += 50 // 대댓글 내용 제외한 높이
+                let commentChromeHeightExcludingContent: CGFloat = 50
+                height += commentChromeHeightExcludingContent
             }
             
-            height += 20 // 대댓글 없는 경우, 좋아요 버튼 하단 간격, 대댓글 있는 경우, 대댓글 하단 간격
+            let lastElementBottomSpacing: CGFloat = 20
+            height += lastElementBottomSpacing
             return height
         }
         

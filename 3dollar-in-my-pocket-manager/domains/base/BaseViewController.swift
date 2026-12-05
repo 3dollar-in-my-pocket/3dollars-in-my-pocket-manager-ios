@@ -22,8 +22,7 @@ class BaseViewController: UIViewController {
         
         sendPageView()
     }
-    
-    /// Reactor를 거치지 않고 바로 바인딩 되는 단순 이벤트를 정의합니다.
+
     func bindEvent() { }
     
     func showErrorAlert(error: Error) {
@@ -65,7 +64,7 @@ class BaseViewController: UIViewController {
         guard let navigationController = navigationController else { return }
         
         navigationController.isNavigationBarHidden = false
-        navigationController.navigationBar.shadowImage = UIImage() // 스크롤 시 나타나는 그림자 제거
+        navigationController.navigationBar.shadowImage = UIImage()
         navigationController.navigationBar.barTintColor = .white
         navigationController.navigationBar.tintColor = .gray100
         addBackButtonIfNeeded()

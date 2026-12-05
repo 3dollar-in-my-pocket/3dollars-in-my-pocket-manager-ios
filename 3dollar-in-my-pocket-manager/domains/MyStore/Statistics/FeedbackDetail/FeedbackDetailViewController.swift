@@ -109,7 +109,6 @@ final class FeedbackDetailViewController: BaseViewController {
     }
     
     private func bind() {
-        // Input
         refreshControl.isRefreshingPublisher
             .filter { $0 }
             .withUnretained(self)
@@ -122,8 +121,7 @@ final class FeedbackDetailViewController: BaseViewController {
             .removeDuplicates()
             .subscribe(viewModel.input.didTapFilter)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.totalReviewCount
             .main
             .withUnretained(self)

@@ -166,7 +166,6 @@ final class AddCommentPresetBottomSheet: BaseViewController {
     }
     
     private func bind() {
-        // Input
         addButton.tapPublisher
             .throttleClick()
             .subscribe(viewModel.input.didTapAdd)
@@ -176,8 +175,7 @@ final class AddCommentPresetBottomSheet: BaseViewController {
             .throttleClick()
             .subscribe(viewModel.input.didTapClose)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.isEnableAddButton
             .main
             .withUnretained(self)
@@ -297,7 +295,6 @@ extension AddCommentPresetBottomSheet: UITextViewDelegate {
     }
 }
 
-// MARK: Route
 extension AddCommentPresetBottomSheet {
     private func handleRoute(_ route: AddCommentPresetBottomSheetViewModel.Route) {
         switch route {

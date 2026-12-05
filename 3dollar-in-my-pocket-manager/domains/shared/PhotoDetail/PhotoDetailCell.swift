@@ -11,8 +11,8 @@ final class PhotoDetailCell: BaseCollectionViewCell {
     private lazy var scrollView: UIScrollView = {
         let scrollView = UIScrollView()
         scrollView.delegate = self
-        scrollView.minimumZoomScale = 1.0  // 최소 줌 배율
-        scrollView.maximumZoomScale = 4.0  // 최대 줌 배율
+        scrollView.minimumZoomScale = 1.0
+        scrollView.maximumZoomScale = 4.0
         scrollView.bounces = false
         scrollView.backgroundColor = .clear
         return scrollView

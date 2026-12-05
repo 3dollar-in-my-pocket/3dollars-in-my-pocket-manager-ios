@@ -95,7 +95,6 @@ final class ReviewDetailViewController: BaseViewController {
     }
     
     private func bind() {
-        // Input
         commentButton.tapPublisher
             .throttleClick()
             .subscribe(viewModel.input.didTapComment)
@@ -113,8 +112,7 @@ final class ReviewDetailViewController: BaseViewController {
             .throttleClick()
             .subscribe(viewModel.input.didTapCommentPreset)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.review
             .main
             .withUnretained(self)
@@ -291,8 +289,6 @@ final class ReviewDetailViewController: BaseViewController {
     }
 }
 
-
-// MARK: Route
 extension ReviewDetailViewController {
     private func handleRoute(_ route: ReviewDetailViewModel.Route) {
         switch route {

@@ -102,7 +102,6 @@ final class SplashViewController: BaseViewController {
     }
 }
 
-// MARK: Route
 extension SplashViewController {
     private func handleRoute(_ route: SplashViewModel.Route) {
         switch route {

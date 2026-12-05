@@ -2,7 +2,6 @@ import Foundation
 
 @testable import _dollar_in_my_pocket_manager
 
-/// ReviewRepository 목. 메서드마다 `{메서드}Result` 를 스텁하고, 필요한 호출은 `{메서드}Calls` 로 기록한다.
 final class MockReviewRepository: ReviewRepository {
     var fetchReviewsResult: ApiResult<ContentListWithCursor<StoreReviewResponse>> = .failure(MockError.notStubbed())
     var toggleLikeReviewResult: ApiResult<String> = .failure(MockError.notStubbed())

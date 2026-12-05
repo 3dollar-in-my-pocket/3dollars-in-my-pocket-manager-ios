@@ -274,7 +274,6 @@ final class EditStoreInfoViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension EditStoreInfoViewModel {
     func sendEditStoreLog() {
         dependency.logManager.sendEvent(.init(

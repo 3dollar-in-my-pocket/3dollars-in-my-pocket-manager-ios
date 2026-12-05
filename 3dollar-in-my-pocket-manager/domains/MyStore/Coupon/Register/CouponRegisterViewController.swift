@@ -46,8 +46,7 @@ final class CouponRegisterViewController: BaseViewController {
                 owner.navigationController?.popViewController(animated: true)
             }
             .store(in: &cancellables)
-        
-        // Input
+
         registerView.couponTitleField.textField.textField.textPublisher
             .compactMap { $0 }
             .dropFirst()
