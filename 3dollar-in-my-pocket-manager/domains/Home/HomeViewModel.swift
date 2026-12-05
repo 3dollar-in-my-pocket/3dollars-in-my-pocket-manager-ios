@@ -34,7 +34,7 @@ extension HomeViewModel {
     }
     
     struct Dependency {
-        let mapRepository: MapRepository
+        let addressRepository: AddressRepository
         let storeRepository: StoreRepository
         let preferenceRepository: PreferenceRepository
         let locationManager: CLLocationManager
@@ -43,7 +43,7 @@ extension HomeViewModel {
         let globalEventService: GlobalEventServiceType
         
         init(
-            mapRepository: MapRepository = MapRepositoryImpl(),
+            addressRepository: AddressRepository = AddressRepositoryImpl(),
             storeRepository: StoreRepository = StoreRepositoryImpl(),
             preferenceRepository: PreferenceRepository = PreferenceRepositoryImpl(),
             locationManager: CLLocationManager = CLLocationManager(),
@@ -51,7 +51,7 @@ extension HomeViewModel {
             logManager: LogManagerProtocol = LogManager.shared,
             globalEventService: GlobalEventServiceType = GlobalEventService.shared
         ) {
-            self.mapRepository = mapRepository
+            self.addressRepository = addressRepository
             self.storeRepository = storeRepository
             self.preferenceRepository = preferenceRepository
             self.locationManager = locationManager
@@ -168,18 +168,22 @@ final class HomeViewModel: BaseViewModel {
     
     private func fetchAddress(location: CLLocation) {
         Task {
-            let result = await dependency.mapRepository.searchAddress(
-                latitude: location.coordinate.latitude,
-                longitude: location.coordinate.longitude
-            )
+            let result = await dependency.addressRepository.getAddressByLocation(location: location)
             
             switch result {
-            case .success(let address):
-                output.address.send(address)
+            case .success(let response):
+                output.address.send(displayAddress(of: response))
             case .failure(let error):
                 output.route.send(.showErrorAlert(error))
             }
         }
+    }
+    
+    private func displayAddress(of response: AddressResponse) -> String {
+        guard let fullAddress = response.fullAddress, fullAddress.isEmpty.isNot else {
+            return Strings.locationAddressUnknown
+        }
+        return fullAddress
     }
     
     private func fetchMyStoreInfo() {
