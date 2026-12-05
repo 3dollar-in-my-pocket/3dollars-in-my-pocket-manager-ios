@@ -1,0 +1,22 @@
+{
+  "contents": [
+    {
+      "reviewId": "review-1",
+      "rating": 5,
+      "contents": "맛있어요",
+      "images": [],
+      "status": "POSTED",
+      "writer": {
+        "userId": 1,
+        "name": "손님",
+        "socialType": "KAKAO",
+        "medal": { "medalId": 1, "name": "붕어빵 챌린저", "iconUrl": null, "disableIconUrl": null, "createdAt": null, "updatedAt": null }
+      },
+      "stickers": [{ "stickerId": "LIKE", "emoji": "❤️", "count": 0, "reactedByMe": false }],
+      "comments": { "contents": [] },
+      "createdAt": "2026-12-01T10:00:00",
+      "updatedAt": "2026-12-01T10:00:00"
+    }
+  ],
+  "cursor": { "hasMore": false, "nextCursor": null }
+}

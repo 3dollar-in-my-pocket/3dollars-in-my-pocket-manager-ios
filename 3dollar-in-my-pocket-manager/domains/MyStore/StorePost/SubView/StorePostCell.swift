@@ -113,21 +113,7 @@ final class StorePostCell: BaseCollectionViewCell {
         return stackView
     }()
     
-    private let likeImage: UIImageView = {
-        let imageView = UIImageView()
-        imageView.image = UIImage(named: "ic_heart_fill")?
-            .resizeImage(scaledTo: 16)
-            .withRenderingMode(.alwaysTemplate)
-        imageView.tintColor = .gray50
-        return imageView
-    }()
-    
-    private let likeCountLabel: UILabel = {
-        let label = UILabel()
-        label.font = .medium(size: 10)
-        label.textColor = .gray60
-        return label
-    }()
+    let likeButton = ReviewItemView.LikeButton()
     
     private var viewModel: StorePostCellViewModel?
     private var dataSource: [PostSectionApiResponse] = []
@@ -172,11 +158,7 @@ final class StorePostCell: BaseCollectionViewCell {
             $0.top.equalTo(categoryImage.snp.bottom).offset(12)
         }
         
-        likeStackView.addArrangedSubview(likeImage)
-        likeImage.snp.makeConstraints {
-            $0.size.equalTo(16)
-        }
-        likeStackView.addArrangedSubview(likeCountLabel)
+        likeStackView.addArrangedSubview(likeButton)
         
         moreButton.menu = createMenu()
         moreButton.showsMenuAsPrimaryAction = true
@@ -219,9 +201,32 @@ final class StorePostCell: BaseCollectionViewCell {
         likeStackView.snp.makeConstraints {
             $0.leading.equalToSuperview().offset(24)
         }
-        likeCountLabel.text = "좋아요 \(viewModel.output.storePost.likeCount)"
+        bindLike(viewModel)
         
         self.viewModel = viewModel
+    }
+    
+    private func bindLike(_ viewModel: StorePostCellViewModel) {
+        likeButton.tapPublisher
+            .throttleClick()
+            .subscribe(viewModel.input.didTapLike)
+            .store(in: &cancellables)
+        
+        viewModel.output.isLiked
+            .main
+            .withUnretained(self)
+            .sink { (owner: StorePostCell, isLiked: Bool) in
+                owner.likeButton.bind(isLiked: isLiked)
+            }
+            .store(in: &cancellables)
+        
+        viewModel.output.likeCount
+            .main
+            .withUnretained(self)
+            .sink { (owner: StorePostCell, likeCount: Int) in
+                owner.likeButton.bind(count: likeCount)
+            }
+            .store(in: &cancellables)
     }
     
     private func createLayout() -> UICollectionViewLayout {
