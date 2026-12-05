@@ -21,6 +21,8 @@ internal enum Strings {
   internal static let commonOk = Strings.tr("Localizations", "common_ok", fallback: "확인")
   /// 메뉴 추가하기
   internal static let editMenuAdd = Strings.tr("Localizations", "edit_menu_add", fallback: "메뉴 추가하기")
+  /// 개수를 입력해 주세요. (선택)
+  internal static let editMenuCountPlaceholder = Strings.tr("Localizations", "edit_menu_count_placeholder", fallback: "개수를 입력해 주세요. (선택)")
   /// 삭제
   internal static let editMenuDelete = Strings.tr("Localizations", "edit_menu_delete", fallback: "삭제")
   /// 전체 삭제
@@ -159,6 +161,10 @@ internal enum Strings {
   /// 손님들에게 하고 싶은 말을 적어주세요!
   /// ex) 오전에 오시면 서비스가 있습니다!
   internal static let myStoreInfoIntroductionPlaceholder = Strings.tr("Localizations", "my_store_info_introduction_placeholder", fallback: "손님들에게 하고 싶은 말을 적어주세요!\nex) 오전에 오시면 서비스가 있습니다!")
+  /// %d개 %@원
+  internal static func myStoreInfoMenuCountPriceFormat(_ p1: Int, _ p2: Any) -> String {
+    return Strings.tr("Localizations", "my_store_info_menu_count_price_format", p1, String(describing: p2), fallback: "%d개 %@원")
+  }
   /// 가게의 메뉴를 등록해 주세요!
   internal static let myStoreInfoMenuEmpty = Strings.tr("Localizations", "my_store_info_menu_empty", fallback: "가게의 메뉴를 등록해 주세요!")
   /// %d개의 메뉴가 더 있습니다.

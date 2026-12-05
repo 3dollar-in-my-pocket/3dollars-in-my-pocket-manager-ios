@@ -61,6 +61,33 @@ final class EditMenuItemView: BaseView {
         return textField
     }()
     
+    private let menuCountBackground: UIView = {
+        let view = UIView()
+        view.layer.cornerRadius = 8
+        view.backgroundColor = .gray5
+        return view
+    }()
+    
+    let menuCountTextField: UITextField = {
+        let textField = UITextField()
+        textField.attributedPlaceholder = NSAttributedString(
+            string: "edit_menu_count_placeholder".localized,
+            attributes: [.foregroundColor: UIColor.gray30]
+        )
+        textField.font = .medium(size: 14)
+        textField.textColor = .gray100
+        textField.keyboardType = .numberPad
+        return textField
+    }()
+    
+    let reorderHandleView: UIImageView = {
+        let imageView = UIImageView(image: UIImage(systemName: "line.3.horizontal"))
+        imageView.tintColor = .gray40
+        imageView.contentMode = .center
+        imageView.isUserInteractionEnabled = true
+        return imageView
+    }()
+    
     let deleteButon: UIButton = {
         let button = UIButton()
         button.setImage(UIImage(named: "ic_delete"), for: .normal)
@@ -89,6 +116,9 @@ final class EditMenuItemView: BaseView {
             menuNameTextField,
             menuPriceBackground,
             menuPriceTextField,
+            menuCountBackground,
+            menuCountTextField,
+            reorderHandleView,
             warningLabel
         ])
         addSubViews([
@@ -111,10 +141,17 @@ final class EditMenuItemView: BaseView {
             make.height.equalTo(104)
         }
         
+        reorderHandleView.snp.makeConstraints { make in
+            make.trailing.equalToSuperview().offset(-4)
+            make.centerY.equalTo(menuPriceBackground)
+            make.width.equalTo(36)
+            make.height.equalTo(48)
+        }
+        
         menuNameBackground.snp.makeConstraints { make in
             make.leading.equalTo(cameraButton.snp.trailing).offset(12)
             make.top.equalTo(cameraButton)
-            make.trailing.equalToSuperview().offset(-12)
+            make.trailing.equalTo(reorderHandleView.snp.leading).offset(-4)
             make.height.equalTo(48)
         }
         
@@ -139,9 +176,23 @@ final class EditMenuItemView: BaseView {
             make.trailing.equalTo(menuPriceBackground).offset(-12)
         }
         
+        menuCountBackground.snp.makeConstraints { make in
+            make.leading.equalTo(menuNameBackground)
+            make.trailing.equalTo(menuNameBackground)
+            make.top.equalTo(menuPriceBackground.snp.bottom).offset(8)
+            make.height.equalTo(menuNameBackground)
+        }
+        
+        menuCountTextField.snp.makeConstraints { make in
+            make.leading.equalTo(menuCountBackground).offset(12)
+            make.top.equalTo(menuCountBackground).offset(15)
+            make.bottom.equalTo(menuCountBackground).offset(-15)
+            make.trailing.equalTo(menuCountBackground).offset(-12)
+        }
+        
         warningLabel.snp.makeConstraints { make in
             make.leading.equalTo(containerView).offset(12)
-            make.top.equalTo(cameraButton.snp.bottom).offset(8)
+            make.top.equalTo(menuCountBackground.snp.bottom).offset(8)
             make.height.equalTo(0)
         }
         
@@ -162,10 +213,12 @@ final class EditMenuItemView: BaseView {
         
         menuNameTextField.text = menu.name
         menuPriceTextField.text = menu.price == 0 ? "" : "\(menu.price)"
+        menuCountTextField.text = menu.count.map { "\($0)" }
     }
     
     func setDeleteMode(_ isDeleteMode: Bool, animated: Bool) {
         containerView.isUserInteractionEnabled = !isDeleteMode
+        reorderHandleView.isHidden = isDeleteMode
         
         if animated {
             UIView.transition(with: self, duration: 0.3) { [weak self] in

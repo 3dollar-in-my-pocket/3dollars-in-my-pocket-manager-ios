@@ -76,11 +76,14 @@ final class MyStoreInfoMenuCell: BaseCollectionViewCell {
     func bind(menu: BossStoreMenu) {
         let numberFormatter = NumberFormatter()
         numberFormatter.numberStyle = .decimal
-        let price = numberFormatter.string(for: menu.price)
-
+        let price = numberFormatter.string(for: menu.price) ?? "\(menu.price)"
         
         nameLabel.text = menu.name
-        priceLabel.text = price
+        if let count = menu.count {
+            priceLabel.text = String(format: "my_store_info_menu_count_price_format".localized, count, price)
+        } else {
+            priceLabel.text = price
+        }
         if let image = menu.image {
             photoView.setImage(image)
         }

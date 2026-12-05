@@ -42,6 +42,12 @@ final class EditMenuView: BaseView {
     
     let buttonBackground = UIView()
     
+    lazy var menuReorderController = MenuReorderController(
+        containerView: self,
+        scrollView: scrollView,
+        stackView: stackView
+    )
+    
     deinit {
         NotificationCenter.default.removeObserver(self)
     }
@@ -128,6 +134,7 @@ final class EditMenuView: BaseView {
         }
         
         stackView.addArrangedSubview(addMenuButton)
+        menuReorderController.attach(to: menuItemViews)
     }
     
     func setSaveButtonEnable(_ isEnable: Bool) {
