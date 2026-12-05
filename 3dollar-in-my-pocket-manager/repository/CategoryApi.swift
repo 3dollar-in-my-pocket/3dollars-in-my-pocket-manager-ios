@@ -8,7 +8,7 @@ extension CategoryApi: ApiRequest {
     var path: String {
         switch self {
         case .fetchCategories:
-            return "/v1/boss/store/categories"
+            return "/v2/store-categories"
         }
     }
     
