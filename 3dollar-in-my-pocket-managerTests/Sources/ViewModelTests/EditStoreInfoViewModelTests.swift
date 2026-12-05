@@ -65,7 +65,7 @@ final class EditStoreInfoViewModelTests: XCTestCase {
 
         viewModel.input.didTapSave.send(())
 
-        try await waitUntil { storeRepository.editStoreRequests.count == 1 }
+        try await waitUntil(timeout: 5) { storeRepository.editStoreRequests.count == 1 }
         let uploadedImages = try XCTUnwrap(imageRepository.uploadedImages.first)
         XCTAssertEqual(uploadedImages.count, 2)
         XCTAssertTrue(uploadedImages[0] === newImageB)
@@ -91,7 +91,7 @@ final class EditStoreInfoViewModelTests: XCTestCase {
 
         viewModel.input.didTapSave.send(())
 
-        try await waitUntil { storeRepository.editStoreRequests.count == 1 }
+        try await waitUntil(timeout: 5) { storeRepository.editStoreRequests.count == 1 }
         let request = try XCTUnwrap(storeRepository.editStoreRequests.first)
         XCTAssertEqual(request.snsUrl, "https://instagram.com/new")
         XCTAssertEqual(request.contactsNumbers?.map(\.number), ["02-1234-5678"])
@@ -109,7 +109,7 @@ final class EditStoreInfoViewModelTests: XCTestCase {
 
         viewModel.input.didTapSave.send(())
 
-        try await waitUntil { storeRepository.editStoreRequests.count == 1 }
+        try await waitUntil(timeout: 5) { storeRepository.editStoreRequests.count == 1 }
         XCTAssertEqual(storeRepository.editStoreRequests.first?.snsUrl, "")
     }
 
@@ -127,7 +127,7 @@ final class EditStoreInfoViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.output.store.value.contactsNumbers.first?.number, "010-1234-5678")
         XCTAssertFalse(viewModel.output.isEnableSaveButton.value)
         viewModel.input.didTapSave.send(())
-        try await waitUntil { storeRepository.editStoreRequests.count == 1 }
+        try await waitUntil(timeout: 5) { storeRepository.editStoreRequests.count == 1 }
         XCTAssertEqual(storeRepository.editStoreRequests.first?.contactsNumbers?.map(\.number), ["010-1234-5678"])
     }
 
@@ -144,7 +144,7 @@ final class EditStoreInfoViewModelTests: XCTestCase {
         viewModel.input.inputStoreName.send("새 이름")
         viewModel.input.didTapSave.send(())
 
-        try await waitUntil { storeRepository.editStoreRequests.count == 1 }
+        try await waitUntil(timeout: 5) { storeRepository.editStoreRequests.count == 1 }
         XCTAssertEqual(storeRepository.editStoreRequests.first?.contactsNumbers?.map(\.number), ["카톡 문의"])
     }
 

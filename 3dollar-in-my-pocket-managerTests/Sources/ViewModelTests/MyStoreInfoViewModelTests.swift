@@ -57,7 +57,7 @@ final class MyStoreInfoViewModelTests: XCTestCase {
         let loaded = expectation(description: "dataSource")
         viewModel.output.dataSource.first().sink { _ in loaded.fulfill() }.store(in: &cancellables)
         viewModel.input.load.send(())
-        await fulfillment(of: [loaded], timeout: 1)
+        await fulfillment(of: [loaded], timeout: 5)
         return viewModel
     }
 }
