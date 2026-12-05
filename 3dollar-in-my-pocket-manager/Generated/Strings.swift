@@ -245,8 +245,10 @@ internal enum Strings {
   /// 근처 고객들에게 홍보 돼요!
   internal static let waitingBottomDescription1 = Strings.tr("Localizations", "waiting_bottom_description_1", fallback: "사장님이 영업 시작 버튼을 누르면\n근처 고객들에게 홍보 돼요!")
   /// 사장님! 소중한 정보를 입력해주셔서 감사합니다.
-  /// 심사는 지원한 날로부터 주말을 제외한 평일 기준 약 2-5일 소요될 수 있어요. 최대한 빠르게 처리하여 사장님의 영업을 도와드릴 테니 조금만 기다려주세요 :)
-  internal static let waitingDescription = Strings.tr("Localizations", "waiting_description", fallback: "사장님! 소중한 정보를 입력해주셔서 감사합니다.\n심사는 지원한 날로부터 주말을 제외한 평일 기준 약 2-5일 소요될 수 있어요. 최대한 빠르게 처리하여 사장님의 영업을 도와드릴 테니 조금만 기다려주세요 :)")
+  /// 심사는 지원한 날로부터 영업일 기준 1일 안에 완료돼요. 최대한 빠르게 처리하여 사장님의 영업을 도와드릴 테니 조금만 기다려주세요 :)
+  internal static let waitingDescription = Strings.tr("Localizations", "waiting_description", fallback: "사장님! 소중한 정보를 입력해주셔서 감사합니다.\n심사는 지원한 날로부터 영업일 기준 1일 안에 완료돼요. 최대한 빠르게 처리하여 사장님의 영업을 도와드릴 테니 조금만 기다려주세요 :)")
+  /// 영업일 기준 1일 안
+  internal static let waitingDescriptionHighlight = Strings.tr("Localizations", "waiting_description_highlight", fallback: "영업일 기준 1일 안")
   /// 로그아웃
   internal static let waitingLogout = Strings.tr("Localizations", "waiting_logout", fallback: "로그아웃")
   /// 문의하기
