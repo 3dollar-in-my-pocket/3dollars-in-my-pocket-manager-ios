@@ -20,7 +20,7 @@ final class HomeViewModelBubbleAddressTests: XCTestCase {
 
         viewModel.input.load.send(())
 
-        try await waitUntil { viewModel.output.isShowAutoOpenCloseGuide.value }
+        try await waitUntil(timeout: 5) { viewModel.output.isShowAutoOpenCloseGuide.value }
     }
 
     @MainActor
@@ -32,7 +32,7 @@ final class HomeViewModelBubbleAddressTests: XCTestCase {
 
         viewModel.input.load.send(())
 
-        try await waitUntil { preferenceRepository.fetchPreferenceCallCount == 1 }
+        try await waitUntil(timeout: 5) { preferenceRepository.fetchPreferenceCallCount == 1 }
         try await Task.sleep(nanoseconds: 100_000_000)
         XCTAssertFalse(guideValues.values.contains(true))
     }
@@ -46,7 +46,7 @@ final class HomeViewModelBubbleAddressTests: XCTestCase {
 
         viewModel.input.load.send(())
 
-        try await waitUntil { preferenceRepository.fetchPreferenceCallCount == 1 }
+        try await waitUntil(timeout: 5) { preferenceRepository.fetchPreferenceCallCount == 1 }
         try await Task.sleep(nanoseconds: 100_000_000)
         XCTAssertFalse(guideValues.values.contains(true))
     }
@@ -73,12 +73,12 @@ final class HomeViewModelBubbleAddressTests: XCTestCase {
         preferenceRepository.fetchPreferenceResult = .success(.init(retainLocationOnClose: false, autoOpenCloseControl: false))
         let viewModel = try makeViewModel(isOpen: false, preferenceRepository: preferenceRepository)
         viewModel.input.load.send(())
-        try await waitUntil { viewModel.output.isShowAutoOpenCloseGuide.value }
+        try await waitUntil(timeout: 5) { viewModel.output.isShowAutoOpenCloseGuide.value }
 
         preferenceRepository.fetchPreferenceResult = .success(.init(retainLocationOnClose: false, autoOpenCloseControl: true))
         viewModel.input.load.send(())
 
-        try await waitUntil { !viewModel.output.isShowAutoOpenCloseGuide.value }
+        try await waitUntil(timeout: 5) { !viewModel.output.isShowAutoOpenCloseGuide.value }
     }
 
     @MainActor
@@ -122,7 +122,7 @@ final class HomeViewModelBubbleAddressTests: XCTestCase {
         viewModel.input.cameraIdle.send(yeoksam)
 
         XCTAssertTrue(addressRepository.requestedCoordinates.isEmpty)
-        try await waitUntil { viewModel.output.address.value == "서울특별시 강남구 역삼동" }
+        try await waitUntil(timeout: 5) { viewModel.output.address.value == "서울특별시 강남구 역삼동" }
         XCTAssertEqual(addressRepository.requestedCoordinates.count, 1)
         XCTAssertEqual(addressRepository.requestedCoordinates.first?.latitude ?? 0, yeoksam.coordinate.latitude, accuracy: 0.000001)
     }
@@ -161,11 +161,11 @@ final class HomeViewModelBubbleAddressTests: XCTestCase {
         let nearGangnam = CLLocation(latitude: gangnam.coordinate.latitude + 0.0002, longitude: gangnam.coordinate.longitude)
 
         viewModel.input.cameraIdle.send(gangnam)
-        try await waitUntil { addressRepository.requestedCoordinates.count == 1 }
+        try await waitUntil(timeout: 5) { addressRepository.requestedCoordinates.count == 1 }
         viewModel.input.cameraIdle.send(nearGangnam)
         try await Task.sleep(nanoseconds: 200_000_000)
         viewModel.input.cameraIdle.send(yeoksam)
-        try await waitUntil { addressRepository.requestedCoordinates.count == 2 }
+        try await waitUntil(timeout: 5) { addressRepository.requestedCoordinates.count == 2 }
 
         XCTAssertLessThan(gangnam.distance(from: nearGangnam), 30)
         XCTAssertEqual(addressRepository.requestedCoordinates.last?.latitude ?? 0, yeoksam.coordinate.latitude, accuracy: 0.000001)
@@ -180,7 +180,7 @@ final class HomeViewModelBubbleAddressTests: XCTestCase {
 
         viewModel.input.cameraIdle.send(yeoksam)
 
-        try await waitUntil { addressRepository.requestedCoordinates.count == 1 }
+        try await waitUntil(timeout: 5) { addressRepository.requestedCoordinates.count == 1 }
         let requested = try XCTUnwrap(addressRepository.requestedCoordinates.first)
         XCTAssertEqual(requested.latitude, 37.4979, accuracy: 0.000001)
         XCTAssertEqual(requested.longitude, 127.0276, accuracy: 0.000001)
@@ -196,9 +196,9 @@ final class HomeViewModelBubbleAddressTests: XCTestCase {
         let viewModel = try makeViewModel(isOpen: false, addressRepository: addressRepository, debounceMilliseconds: 10)
 
         viewModel.input.cameraIdle.send(gangnam)
-        try await waitUntil { addressRepository.requestedCoordinates.count == 1 }
+        try await waitUntil(timeout: 5) { addressRepository.requestedCoordinates.count == 1 }
         viewModel.input.cameraIdle.send(yeoksam)
-        try await waitUntil { viewModel.output.address.value == "두 번째 주소" }
+        try await waitUntil(timeout: 5) { viewModel.output.address.value == "두 번째 주소" }
         try await Task.sleep(nanoseconds: 500_000_000)
 
         XCTAssertEqual(viewModel.output.address.value, "두 번째 주소")
