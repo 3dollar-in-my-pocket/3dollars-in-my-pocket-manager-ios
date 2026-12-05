@@ -53,6 +53,14 @@ final class MyPageViewController: BaseViewController {
         viewModel.input.willAppear.send(())
     }
     
+    func select(subTab: MyPageSubTabType) {
+        loadViewIfNeeded()
+        viewModel.input.selectSubTabFromDeepLink.send(subTab)
+        
+        let selectedPage = pageViewControllers[safe: viewModel.output.pageViewControllerIndex.value]
+        (selectedPage as? UINavigationController)?.popToRootViewController(animated: false)
+    }
+    
     private func setupUI() {
         view.backgroundColor = .gray0
         view.addSubview(subTabView)
