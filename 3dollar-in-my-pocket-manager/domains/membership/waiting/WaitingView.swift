@@ -28,11 +28,10 @@ final class WaitingView: BaseView {
         
         let text = Strings.waitingDescription
         let attributedString = NSMutableAttributedString(string: text)
-        attributedString.addAttribute(
-            .foregroundColor,
-            value: UIColor.green,
-            range: (text as NSString).range(of: Strings.waitingDescriptionHighlight)
-        )
+        let highlightRange = (text as NSString).range(of: Strings.waitingDescriptionHighlight)
+        if highlightRange.location != NSNotFound {
+            attributedString.addAttribute(.foregroundColor, value: UIColor.green, range: highlightRange)
+        }
         
         $0.attributedText = attributedString
     }
