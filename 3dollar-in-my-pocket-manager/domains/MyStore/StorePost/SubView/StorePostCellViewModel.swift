@@ -45,7 +45,7 @@ final class StorePostCellViewModel {
     private let dependency: Dependency
 
     init(storePost: StorePostApiResponse, dependency: Dependency = Dependency()) {
-        let likeSticker = storePost.stickers.first
+        let likeSticker = Self.likeSticker(in: storePost)
         self.output = Output(
             storePost: storePost,
             isLiked: .init(likeSticker?.reactedByMe ?? false),
@@ -54,6 +54,17 @@ final class StorePostCellViewModel {
         self.dependency = dependency
 
         bind()
+    }
+
+    func update(storePost: StorePostApiResponse) {
+        output.storePost = storePost
+        guard let likeSticker = Self.likeSticker(in: storePost) else { return }
+        output.isLiked.send(likeSticker.reactedByMe)
+        output.likeCount.send(likeSticker.count)
+    }
+
+    private static func likeSticker(in storePost: StorePostApiResponse) -> StickerResponse? {
+        storePost.stickers.first { $0.stickerId == likeStickerId } ?? storePost.stickers.first
     }
 
     private func bind() {
@@ -89,7 +100,7 @@ final class StorePostCellViewModel {
         state.isUpdatingLike = true
         defer { state.isUpdatingLike = false }
 
-        let stickerId = output.storePost.stickers.first?.stickerId ?? Self.likeStickerId
+        let stickerId = Self.likeSticker(in: output.storePost)?.stickerId ?? Self.likeStickerId
         let willLike = !output.isLiked.value
         let input = StickersReplaceRequest(stickers: willLike ? [.init(stickerId: stickerId)] : [])
         let result = await dependency.storePostRepository.replaceNewsPostStickers(
@@ -109,13 +120,13 @@ final class StorePostCellViewModel {
     private func applyLike(_ isLiked: Bool, stickerId: String) {
         let likeCount = max(0, output.likeCount.value + (isLiked ? 1 : -1))
 
-        if output.storePost.stickers.isEmpty {
-            output.storePost.stickers = [
-                StickerResponse(stickerId: stickerId, emoji: "", count: likeCount, reactedByMe: isLiked)
-            ]
+        if let index = output.storePost.stickers.firstIndex(where: { $0.stickerId == stickerId }) {
+            output.storePost.stickers[index].count = likeCount
+            output.storePost.stickers[index].reactedByMe = isLiked
         } else {
-            output.storePost.stickers[0].count = likeCount
-            output.storePost.stickers[0].reactedByMe = isLiked
+            output.storePost.stickers.append(
+                StickerResponse(stickerId: stickerId, emoji: "", count: likeCount, reactedByMe: isLiked)
+            )
         }
 
         output.isLiked.send(isLiked)

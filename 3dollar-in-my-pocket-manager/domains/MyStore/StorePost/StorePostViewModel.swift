@@ -197,7 +197,7 @@ final class StorePostViewModel {
             .sink(receiveValue: { (owner: StorePostViewModel, post: StorePostApiResponse) in
                 if let targetIndex = owner.output.postCellViewModelList.value.firstIndex(where: { $0.output.storePost.postId == post.postId }) {
                     let postList = owner.output.postCellViewModelList.value
-                    postList[targetIndex].output.storePost = post
+                    postList[targetIndex].update(storePost: post)
                     owner.output.postCellViewModelList.send(postList)
                 }
             })

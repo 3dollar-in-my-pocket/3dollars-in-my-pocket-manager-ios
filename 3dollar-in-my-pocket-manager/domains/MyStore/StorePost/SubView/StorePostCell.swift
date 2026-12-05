@@ -113,7 +113,7 @@ final class StorePostCell: BaseCollectionViewCell {
         return stackView
     }()
     
-    let likeButton = ReviewItemView.LikeButton()
+    private let likeButton = ReviewItemView.LikeButton()
     
     private var viewModel: StorePostCellViewModel?
     private var dataSource: [PostSectionApiResponse] = []
@@ -159,6 +159,11 @@ final class StorePostCell: BaseCollectionViewCell {
         }
         
         likeStackView.addArrangedSubview(likeButton)
+        likeStackView.addArrangedSubview(UIView())
+        likeButton.setContentHuggingPriority(.required, for: .horizontal)
+        likeButton.snp.makeConstraints {
+            $0.height.equalTo(16)
+        }
         
         moreButton.menu = createMenu()
         moreButton.showsMenuAsPrimaryAction = true
@@ -207,6 +212,9 @@ final class StorePostCell: BaseCollectionViewCell {
     }
     
     private func bindLike(_ viewModel: StorePostCellViewModel) {
+        likeButton.bind(isLiked: viewModel.output.isLiked.value)
+        likeButton.bind(count: viewModel.output.likeCount.value)
+        
         likeButton.tapPublisher
             .throttleClick()
             .subscribe(viewModel.input.didTapLike)

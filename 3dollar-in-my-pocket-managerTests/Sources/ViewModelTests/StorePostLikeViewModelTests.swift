@@ -79,6 +79,64 @@ final class StorePostLikeViewModelTests: XCTestCase {
         try await waitUntil(timeout: 5) { didShowError }
         XCTAssertFalse(cellViewModel.output.isLiked.value)
         XCTAssertEqual(cellViewModel.output.likeCount.value, 2)
+        XCTAssertEqual(cellViewModel.output.storePost.stickers.first?.count, 2)
+        XCTAssertEqual(cellViewModel.output.storePost.stickers.first?.reactedByMe, false)
+        XCTAssertEqual(repository.replaceNewsPostStickersCalls.count, 1)
+    }
+
+    @MainActor
+    func test_TH1678_TC34_실패요청중연타는한번만보내고_실패뒤에는다시보낼수있다() async throws {
+        let repository = MockStorePostRepository()
+        repository.replaceNewsPostStickersResult = .failure(MockError.notStubbed())
+        repository.replaceNewsPostStickersDelayNanoseconds = 300_000_000
+        let cellViewModel = try await loadCellViewModels(repository: repository)[0]
+
+        cellViewModel.input.didTapLike.send(())
+        cellViewModel.input.didTapLike.send(())
+        try await Task.sleep(nanoseconds: 500_000_000)
+        XCTAssertEqual(repository.replaceNewsPostStickersCalls.count, 1)
+
+        repository.replaceNewsPostStickersResult = .success("OK")
+        repository.replaceNewsPostStickersDelayNanoseconds = 0
+        cellViewModel.input.didTapLike.send(())
+
+        try await waitUntil(timeout: 5) { cellViewModel.output.isLiked.value }
+        XCTAssertEqual(repository.replaceNewsPostStickersCalls.count, 2)
+        XCTAssertEqual(cellViewModel.output.likeCount.value, 3)
+    }
+
+    @MainActor
+    func test_TH1678_TC32_소식을수정하면_수정응답의좋아요상태로하트와개수를맞춘다() async throws {
+        let repository = MockStorePostRepository()
+        repository.replaceNewsPostStickersResult = .success("OK")
+        let viewModel = makeViewModel(repository: repository)
+        var uploadViewModel: UploadPostViewModel?
+        viewModel.output.route
+            .sink { route in
+                if case .pushEdit(let editViewModel) = route {
+                    uploadViewModel = editViewModel
+                }
+            }
+            .store(in: &cancellables)
+        let cellViewModel = try await loadCellViewModels(viewModel: viewModel, repository: repository)[0]
+        var editedPost = cellViewModel.output.storePost
+        editedPost.body = "수정한 소식"
+        editedPost.stickers[0].count = 7
+        editedPost.stickers[0].reactedByMe = true
+
+        cellViewModel.input.didTapEdit.send(())
+        try await waitUntil(timeout: 5) { uploadViewModel != nil }
+        uploadViewModel?.output.onEditedPost.send(editedPost)
+
+        try await waitUntil(timeout: 5) { cellViewModel.output.likeCount.value == 7 }
+        XCTAssertTrue(cellViewModel.output.isLiked.value)
+        XCTAssertEqual(cellViewModel.output.storePost.body, "수정한 소식")
+
+        cellViewModel.input.didTapLike.send(())
+
+        try await waitUntil(timeout: 5) { !cellViewModel.output.isLiked.value }
+        XCTAssertEqual(cellViewModel.output.likeCount.value, 6)
+        XCTAssertEqual(repository.replaceNewsPostStickersCalls.map(\.stickerIds), [[]])
     }
 
     @MainActor

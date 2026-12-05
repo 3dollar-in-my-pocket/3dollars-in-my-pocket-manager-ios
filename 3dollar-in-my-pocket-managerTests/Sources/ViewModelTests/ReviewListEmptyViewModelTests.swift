@@ -37,6 +37,26 @@ final class ReviewListEmptyViewModelTests: XCTestCase {
     }
 
     @MainActor
+    func test_TH1678_TC35_정렬을바꿔다시불러오는동안_빈상태항목이끼어들지않는다() async throws {
+        let reviews = try FixtureLoader.decode(ContentListWithCursor<StoreReviewResponse>.self, from: "StoreReviewListResponse")
+        let viewModel = try makeViewModel(reviews: reviews)
+        var emittedItems: [[ReviewListSectionItem]] = []
+        let cancellable = viewModel.output.dataSource
+            .sink { sections in
+                emittedItems.append(sections.last?.items ?? [])
+            }
+        viewModel.input.firstLoad.send(())
+        _ = try await reviewListItems(of: viewModel)
+
+        viewModel.input.didTapSortType.send(.highestRating)
+
+        try await waitUntil(timeout: 5) { emittedItems.count >= 3 }
+        XCTAssertFalse(emittedItems.contains { $0.contains(.empty) })
+        XCTAssertEqual(viewModel.output.dataSource.value.last?.items.count, 1)
+        cancellable.cancel()
+    }
+
+    @MainActor
     func test_TH1678_TC35_불러오기전에는_목록을그리지않는다() {
         let viewModel = ReviewListViewModel(dependency: .init(
             reviewRepository: MockReviewRepository(),
