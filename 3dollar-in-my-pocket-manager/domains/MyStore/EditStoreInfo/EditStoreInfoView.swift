@@ -42,17 +42,28 @@ final class EditStoreInfoView: BaseView {
     
     let photoView = EditStoreInfoPhotoView()
     
-    let snsField = InputField(
-        title: "edit_store_info.sns".localized,
-        isRequired: false,
-        placeholder: "edit_store_info.sns.placeholder".localized
-    )
+    let snsField: InputField = {
+        let field = InputField(
+            title: "edit_store_info.sns".localized,
+            isRequired: false,
+            placeholder: "edit_store_info.sns.placeholder".localized
+        )
+        field.keyboardType = .URL
+        field.textField.textField.autocapitalizationType = .none
+        field.textField.textField.autocorrectionType = .no
+        return field
+    }()
     
-    let contactNumberField = InputField(
-        title: Strings.EditStoreInfo.contactNumber,
-        isRequired: false,
-        placeholder: Strings.EditStoreInfo.ContactNumber.placeholder
-    )
+    let contactNumberField: InputField = {
+        let field = InputField(
+            title: Strings.EditStoreInfo.contactNumber,
+            isRequired: false,
+            placeholder: Strings.EditStoreInfo.ContactNumber.placeholder
+        )
+        field.keyboardType = .numberPad
+        field.textFormatter = ContactNumberFormatter.format
+        return field
+    }()
     
     let saveButton: UIButton = {
         var config = UIButton.Configuration.plain()
@@ -153,7 +164,7 @@ final class EditStoreInfoView: BaseView {
         categoryCollectionView.selectCategories(categories: store.categories)
         photoView.bind(images: store.representativeImages)
         snsField.setText(text: store.snsUrl)
-        contactNumberField.setText(text: store.contactsNumbers.first?.number)
+        contactNumberField.setText(text: store.contactsNumbers.first.map { ContactNumberFormatter.format($0.number) })
     }
     
     func setSaveButtonEnable(_ isEnable: Bool) {

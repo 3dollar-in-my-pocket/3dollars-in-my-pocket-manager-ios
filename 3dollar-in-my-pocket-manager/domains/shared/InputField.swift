@@ -16,6 +16,12 @@ final class InputField: BaseView {
         }
     }
     
+    var textFormatter: ((String) -> String)? {
+        didSet {
+            textField.textFormatter = textFormatter
+        }
+    }
+    
     var format: String? {
         willSet {
             textField.format = newValue

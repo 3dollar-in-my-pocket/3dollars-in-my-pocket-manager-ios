@@ -16,6 +16,8 @@ final class TextField: BaseView {
     
     var format: String?
     
+    var textFormatter: ((String) -> String)?
+    
     fileprivate lazy var datePicker: UIDatePicker = {
         let datePicker = UIDatePicker()
         datePicker.datePickerMode = .time
@@ -121,7 +123,12 @@ extension TextField: UITextFieldDelegate {
         shouldChangeCharactersIn range: NSRange,
         replacementString string: String
     ) -> Bool {
-        if let format = self.format {
+        if let textFormatter {
+            let currentText = textField.text ?? ""
+            let newString = (currentText as NSString).replacingCharacters(in: range, with: string)
+            applyFormattedText(textFormatter(newString), to: textField)
+            return false
+        } else if let format = self.format {
             guard let text = textField.text else { return false }
             let newString = (text as NSString).replacingCharacters(in: range, with: string)
             
@@ -134,6 +141,15 @@ extension TextField: UITextFieldDelegate {
             
             return newLength <= maxLength
         }
+    }
+}
+
+extension TextField {
+    fileprivate func applyFormattedText(_ formattedText: String, to textField: UITextField) {
+        textField.text = formattedText
+        let end = textField.endOfDocument
+        textField.selectedTextRange = textField.textRange(from: end, to: end)
+        textField.sendActions(for: .editingChanged)
     }
 }
 

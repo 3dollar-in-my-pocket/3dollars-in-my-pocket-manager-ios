@@ -7,6 +7,9 @@ final class EditStoreInfoPhotoView: BaseView {
     }
     
     let didTapDeletePhoto = PassthroughSubject<Int, Never>()
+    let didMovePhoto = PassthroughSubject<EditStoreInfoViewModel.PhotoMove, Never>()
+    
+    private let photoItemOffset = 1
     
     private let titleLabel: UILabel = {
         let label = UILabel()
@@ -53,6 +56,33 @@ final class EditStoreInfoPhotoView: BaseView {
             EditStoreInfoPhotoCountCell.self
         ])
         collectionView.dataSource = self
+        collectionView.addGestureRecognizer(UILongPressGestureRecognizer(
+            target: self,
+            action: #selector(handleReorderGesture(_:))
+        ))
+    }
+    
+    func targetIndexPathForMove(proposedIndexPath: IndexPath) -> IndexPath {
+        let firstPhotoItem = photoItemOffset
+        guard proposedIndexPath.item < firstPhotoItem else { return proposedIndexPath }
+        return IndexPath(item: firstPhotoItem, section: proposedIndexPath.section)
+    }
+    
+    @objc private func handleReorderGesture(_ gesture: UILongPressGestureRecognizer) {
+        let location = gesture.location(in: collectionView)
+        
+        switch gesture.state {
+        case .began:
+            guard let indexPath = collectionView.indexPathForItem(at: location),
+                  indexPath.item >= photoItemOffset else { return }
+            collectionView.beginInteractiveMovementForItem(at: indexPath)
+        case .changed:
+            collectionView.updateInteractiveMovementTargetPosition(location)
+        case .ended:
+            collectionView.endInteractiveMovement()
+        default:
+            collectionView.cancelInteractiveMovement()
+        }
     }
     
     func bind(images: [BossStoreImage]) {
@@ -134,10 +164,35 @@ extension EditStoreInfoPhotoView: UICollectionViewDataSource {
             let photoCell: EditStoreInfoPhotoCell = collectionView.dequeueReusableCell(indexPath: indexPath)
             photoCell.bind(image, isLastOne: datasource.count == 1)
             photoCell.deleteButton.tapPublisher
-                .map { _ in indexPath.item - 1 }
+                .map { [weak self, weak photoCell] _ in
+                    guard let self, let photoCell,
+                          let currentIndexPath = self.collectionView.indexPath(for: photoCell) else {
+                        return indexPath.item - 1
+                    }
+                    return currentIndexPath.item - photoItemOffset
+                }
                 .subscribe(didTapDeletePhoto)
                 .store(in: &photoCell.cancellables)
             return photoCell
         }
+    }
+    
+    func collectionView(_ collectionView: UICollectionView, canMoveItemAt indexPath: IndexPath) -> Bool {
+        return indexPath.item >= photoItemOffset
+    }
+    
+    func collectionView(
+        _ collectionView: UICollectionView,
+        moveItemAt sourceIndexPath: IndexPath,
+        to destinationIndexPath: IndexPath
+    ) {
+        let sourceIndex = sourceIndexPath.item - photoItemOffset
+        let destinationIndex = destinationIndexPath.item - photoItemOffset
+        guard datasource.indices.contains(sourceIndex),
+              datasource.indices.contains(destinationIndex) else { return }
+        
+        let image = datasource.remove(at: sourceIndex)
+        datasource.insert(image, at: destinationIndex)
+        didMovePhoto.send(.init(sourceIndex: sourceIndex, destinationIndex: destinationIndex))
     }
 }

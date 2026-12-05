@@ -271,6 +271,8 @@
 		6EB5CA8C2935CA5D00B6653C /* BaseTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EB5CA8B2935CA5D00B6653C /* BaseTableViewCell.swift */; };
 		6EB5CA8E2935CA7B00B6653C /* BaseCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EB5CA8D2935CA7B00B6653C /* BaseCollectionViewCell.swift */; };
 		6EB5CA902935CAC300B6653C /* AlertUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EB5CA8F2935CAC300B6653C /* AlertUtils.swift */; };
+		FF54A03AE209468A81888AF8 /* ContactNumberFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08E876D4D12848B18E821836 /* ContactNumberFormatter.swift */; };
+		D92D272A072C4179BE2CFB35 /* SnsUrlNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 966588F20C4343558525DA05 /* SnsUrlNormalizer.swift */; };
 		6EB5CA922935CAF300B6653C /* DateUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EB5CA912935CAF300B6653C /* DateUtils.swift */; };
 		6EB5CA942935CB0500B6653C /* JsonUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EB5CA932935CB0500B6653C /* JsonUtils.swift */; };
 		6EB5CA962935CB1D00B6653C /* UIViewExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EB5CA952935CB1D00B6653C /* UIViewExtensions.swift */; };
@@ -666,6 +668,8 @@
 		6EB5CA8B2935CA5D00B6653C /* BaseTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BaseTableViewCell.swift; sourceTree = "<group>"; };
 		6EB5CA8D2935CA7B00B6653C /* BaseCollectionViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BaseCollectionViewCell.swift; sourceTree = "<group>"; };
 		6EB5CA8F2935CAC300B6653C /* AlertUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertUtils.swift; sourceTree = "<group>"; };
+		08E876D4D12848B18E821836 /* ContactNumberFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactNumberFormatter.swift; sourceTree = "<group>"; };
+		966588F20C4343558525DA05 /* SnsUrlNormalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnsUrlNormalizer.swift; sourceTree = "<group>"; };
 		6EB5CA912935CAF300B6653C /* DateUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateUtils.swift; sourceTree = "<group>"; };
 		6EB5CA932935CB0500B6653C /* JsonUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JsonUtils.swift; sourceTree = "<group>"; };
 		6EB5CA952935CB1D00B6653C /* UIViewExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIViewExtensions.swift; sourceTree = "<group>"; };
@@ -1779,6 +1783,8 @@
 				6E142D5E27D77EA50084480C /* NetworkActivityLogger.swift */,
 				6EB5CA8F2935CAC300B6653C /* AlertUtils.swift */,
 				6EB5CA912935CAF300B6653C /* DateUtils.swift */,
+				966588F20C4343558525DA05 /* SnsUrlNormalizer.swift */,
+				08E876D4D12848B18E821836 /* ContactNumberFormatter.swift */,
 				6EB5CA932935CB0500B6653C /* JsonUtils.swift */,
 				6EC803242B2C8C2800DA4F5E /* UIUtils.swift */,
 				6E4E9D902C707D2A00C28ACD /* ImageUtil.swift */,
@@ -2270,6 +2276,8 @@
 				6E15C0F62C54889900888984 /* UIImageView+.swift in Sources */,
 				6E6C9C69280BD513009AFAE8 /* MyPageViewController.swift in Sources */,
 				6EB5CA922935CAF300B6653C /* DateUtils.swift in Sources */,
+				D92D272A072C4179BE2CFB35 /* SnsUrlNormalizer.swift in Sources */,
+				FF54A03AE209468A81888AF8 /* ContactNumberFormatter.swift in Sources */,
 				6E1F54B427CB99100050BBBA /* ResponseContainer.swift in Sources */,
 				6E6EDF2528A7E84200D1A6ED /* MyTopTabType.swift in Sources */,
 				6E5770DC2D5A3B5A00702115 /* ReviewItemView.swift in Sources */,
@@ -2604,6 +2612,7 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
+				USER_APP_STORE_URL = "https://app.dev.threedollars.co.kr/store";
 			};
 			name = Debug;
 		};
@@ -2651,6 +2660,7 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
+				USER_APP_STORE_URL = "https://app.threedollars.co.kr/store";
 			};
 			name = Release;
 		};
