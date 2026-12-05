@@ -53,8 +53,7 @@ final class MyStoreInfoViewController: BaseViewController {
                 owner.isRefreshing = true
             }
             .store(in: &cancellables)
-        
-        // Bind output
+
         viewModel.output.dataSource
             .main
             .withUnretained(self)

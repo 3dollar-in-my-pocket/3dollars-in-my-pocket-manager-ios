@@ -33,7 +33,6 @@ final class EditIntroductionViewController: BaseViewController {
     }
     
     private func bind() {
-        // Event
         editIntroductionView.backButton.tapPublisher
             .main
             .withUnretained(self)
@@ -41,8 +40,7 @@ final class EditIntroductionViewController: BaseViewController {
                 owner.navigationController?.popViewController(animated: true)
             }
             .store(in: &cancellables)
-        
-        // Input
+
         editIntroductionView.textView.textPublisher
             .subscribe(viewModel.input.inputText)
             .store(in: &cancellables)
@@ -50,8 +48,7 @@ final class EditIntroductionViewController: BaseViewController {
         editIntroductionView.editButton.tapPublisher
             .subscribe(viewModel.input.didTapEdit)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.store
             .main
             .withUnretained(self)

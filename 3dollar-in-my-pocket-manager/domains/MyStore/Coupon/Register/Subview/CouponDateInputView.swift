@@ -12,7 +12,6 @@ final class CouponDateInputView: UIView {
         endRow.setDateText(endDateText)
     }
 
-    // MARK: - UI
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.text = "쿠폰 사용 기간"
@@ -31,7 +30,6 @@ final class CouponDateInputView: UIView {
     private let startRow = DateInputRow(title: "사용 시작일")
     private let endRow = DateInputRow(title: "사용 종료일")
 
-    // MARK: - Init
     override init(frame: CGRect) {
         super.init(frame: frame)
         setup()
@@ -43,7 +41,6 @@ final class CouponDateInputView: UIView {
     }
 }
 
-// MARK: - Private
 private extension CouponDateInputView {
     func setup() {
         backgroundColor = .clear
@@ -76,7 +73,6 @@ private extension CouponDateInputView {
             make.height.greaterThanOrEqualTo(48)
         }
 
-        // Set default date texts
         startRow.setDateText(formatDate(Date()))
         if let endDate = Calendar.current.date(byAdding: .day, value: 30, to: Date()) {
             endRow.setDateText(formatDate(endDate))
@@ -92,7 +88,6 @@ private extension CouponDateInputView {
             endDatePublisher.send(endAPI)
         }
 
-        // Gestures
         let startTap = UITapGestureRecognizer(target: self, action: #selector(didTapStart))
         startRow.addGestureRecognizer(startTap)
         startRow.isUserInteractionEnabled = true
@@ -124,7 +119,6 @@ private extension CouponDateInputView {
         }
     }
 
-    /// Presents a date picker in a bottom sheet modal.
     private func presentDatePicker(title: String, initialDate: Date?, completion: @escaping (Date) -> Void) {
         guard let topVC = self.topViewController() else { return }
         let sheetVC = DatePickerSheetViewController(title: title, initialDate: initialDate) { selectedDate in
@@ -141,15 +135,13 @@ private extension CouponDateInputView {
         topVC.present(sheetVC, animated: true, completion: nil)
     }
 
-    /// Formats a date as "yyyy. M. d EEEE" in Korean locale.
     private func formatDate(_ date: Date) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "ko_KR")
         formatter.dateFormat = "yyyy. M. d EEEE"
         return formatter.string(from: date)
     }
-    
-    /// Formats a date as API string in "yyyy-MM-dd'T'HH:mm:ss" at start of the day.
+
     private func formatAPIDate(_ date: Date, isEndDate: Bool) -> String {
         
         var comps = Calendar.current.dateComponents([.year, .month, .day], from: date)
@@ -168,7 +160,6 @@ private extension CouponDateInputView {
         return f.string(from: endOfDay)
     }
 
-    /// Finds the top-most view controller in the window hierarchy.
     private func topViewController(base: UIViewController? = nil) -> UIViewController? {
         let baseVC: UIViewController?
         if let base = base {
@@ -210,7 +201,6 @@ private extension CouponDateInputView {
     }
 }
 
-// MARK: - Row View
 private final class DateInputRow: UIView {
     private let container = UIView()
     private let titleLabel: UILabel = {
@@ -258,7 +248,6 @@ private final class DateInputRow: UIView {
     }
 
     private func setup() {
-        // Background style as screenshot (light gray rounded box)
         container.backgroundColor = UIColor.gray5
         container.layer.cornerRadius = 8
 
@@ -298,7 +287,6 @@ private final class DateInputRow: UIView {
     }
 }
 
-// MARK: - DatePickerSheetViewController
 private final class DatePickerSheetViewController: UIViewController {
     private let onConfirm: (Date) -> Void
     private let titleText: String
@@ -417,7 +405,6 @@ private final class DatePickerSheetViewController: UIViewController {
     }
 }
 
-// MARK: - Helpers
 extension NSRange {
     func toOptional() -> NSRange? { self.location != NSNotFound ? self : nil }
 }

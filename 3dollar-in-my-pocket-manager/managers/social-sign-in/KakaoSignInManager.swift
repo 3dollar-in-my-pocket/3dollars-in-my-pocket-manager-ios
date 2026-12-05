@@ -8,8 +8,7 @@ protocol KakaoSignInManagerProtocol {
 
 final class KakaoSignInManager: KakaoSignInManagerProtocol {
     static let shared = KakaoSignInManager()
-    
-    /// 카카오톡으로 로그인을 하고 성공하면 token을 반환합니다.
+
     func signIn() -> Observable<String> {
         return .create { observer in
             if (KakaoSDKUser.UserApi.isKakaoTalkLoginAvailable()) {
@@ -21,8 +20,7 @@ final class KakaoSignInManager: KakaoSignInManagerProtocol {
             return Disposables.create()
         }
     }
-    
-    /// 카카오톡으로 로그인하기
+
     private func signInWithKakaoTalk(observer: AnyObserver<String>) {
         KakaoSDKUser.UserApi.shared.loginWithKakaoTalk {(oauthToken, error) in
             if let sdkError = error as? SdkError {
@@ -51,8 +49,7 @@ final class KakaoSignInManager: KakaoSignInManagerProtocol {
             }
         }
     }
-    
-    /// 카카오 웹뷰로 로그인하기
+
     private func signInWithKakaoAccount(observer: AnyObserver<String>) {
         KakaoSDKUser.UserApi.shared.loginWithKakaoAccount {(oauthToken, error) in
             if let error = error {

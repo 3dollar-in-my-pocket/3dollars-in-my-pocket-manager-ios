@@ -158,8 +158,6 @@ final class ConfirmMessageViewController: BaseViewController {
     }
 }
 
-
-// MARK: Route
 extension ConfirmMessageViewController {
     private func handleRoute(_ route: ConfirmMessageViewModel.Route) {
         switch route {

@@ -174,7 +174,6 @@ final class EditAccountViewController: BaseViewController {
     }
     
     private func bind() {
-        // Event
         backButton.tapPublisher
             .throttleClick()
             .main
@@ -183,8 +182,7 @@ final class EditAccountViewController: BaseViewController {
                 owner.navigationController?.popViewController(animated: true)
             }
             .store(in: &cancellables)
-        
-        // Input
+
         nameInputField.textField.textPublisher
             .dropFirst()
             .compactMap { $0 }
@@ -211,8 +209,7 @@ final class EditAccountViewController: BaseViewController {
             .throttleClick()
             .subscribe(viewModel.input.didTapDeleteAccountNumber)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.store
             .compactMap { $0.accountNumbers.first }
             .main
@@ -306,7 +303,6 @@ final class EditAccountViewController: BaseViewController {
     }
 }
 
-// MARK: Route
 extension EditAccountViewController {
     private func handleRoute(_ route: EditAccountViewModel.Route) {
         switch route {

@@ -29,7 +29,6 @@ final class BankListBottomSheetViewController: BaseViewController {
     }
     
     private func bind() {
-        // Event
         bankListBottomSheetView.closeButton.tapPublisher
             .throttleClick()
             .main
@@ -38,14 +37,12 @@ final class BankListBottomSheetViewController: BaseViewController {
                 owner.dismiss(animated: true)
             }
             .store(in: &cancellables)
-        
-        // Input
+
         bankListBottomSheetView.collectionView.didSelectItemPublisher
             .map { $0.item }
             .subscribe(viewModel.input.didSelectItem)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.bankList
             .combineLatest(viewModel.output.selectedIndex)
             .main
@@ -77,7 +74,6 @@ final class BankListBottomSheetViewController: BaseViewController {
     }
 }
 
-// MARK: Route
 extension BankListBottomSheetViewController {
     private func handleRoute(_ route: BankListBottomSheetViewModel.Route) {
         switch route {

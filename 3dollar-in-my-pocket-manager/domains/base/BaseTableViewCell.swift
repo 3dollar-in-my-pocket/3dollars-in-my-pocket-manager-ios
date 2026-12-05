@@ -21,10 +21,8 @@ class BaseTableViewCell: UITableViewCell {
         
         self.disposeBag = DisposeBag()
     }
-    
-    /// adSubviews와 화면의 기본 속성을 설정합니다.
+
     func setup() { }
-    
-    /// Autolayout설정을 진행합니다.
+
     func bindConstraints() { }
 }

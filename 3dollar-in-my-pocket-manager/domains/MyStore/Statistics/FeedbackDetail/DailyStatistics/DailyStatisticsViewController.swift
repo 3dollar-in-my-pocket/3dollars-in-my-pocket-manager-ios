@@ -54,7 +54,6 @@ final class DailyStatisticsViewController: BaseViewController {
     }
     
     private func bind() {
-        // Output
         viewModel.output.statisticGroups
             .main
             .withUnretained(self)
@@ -114,7 +113,6 @@ extension DailyStatisticsViewController: UICollectionViewDelegateFlowLayout {
     }
 }
 
-// MARK: Route
 extension DailyStatisticsViewController {
     func handleRoute(_ route: DailyStatisticsViewModel.Route) {
         switch route {

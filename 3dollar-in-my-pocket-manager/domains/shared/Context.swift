@@ -1,10 +1,3 @@
-//
-//  Context.swift
-//  3dollar-in-my-pocket-manager
-//
-//  Created by Hyun Sik Yoo on 2022/06/15.
-//
-
 import Foundation
 
 final class SharedContext {

@@ -20,7 +20,6 @@ struct BossStoreMenu: Hashable {
     }
 }
 
-// MARK: BossStoreMenuRequest
 extension BossStoreMenu: Decodable {
     init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
@@ -32,7 +31,6 @@ extension BossStoreMenu: Decodable {
     }
 }
 
-// MARK: BossStoreMenuResponse
 extension BossStoreMenu: Encodable {
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)

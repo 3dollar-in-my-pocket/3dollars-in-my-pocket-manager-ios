@@ -50,7 +50,6 @@ final class StatisticsViewController: BaseViewController {
     }
     
     private func bind() {
-        // Input
         refreshControl.isRefreshingPublisher
             .filter { $0 }
             .withUnretained(self)
@@ -58,8 +57,7 @@ final class StatisticsViewController: BaseViewController {
                 owner.isRefreshing = true
             }
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.sections
             .main
             .withUnretained(self)
@@ -169,7 +167,6 @@ final class StatisticsViewController: BaseViewController {
     }
 }
 
-// MARK: Route
 extension StatisticsViewController {
     private func handleRoute(_ route: StatisticsViewModel.Route) {
         switch route {

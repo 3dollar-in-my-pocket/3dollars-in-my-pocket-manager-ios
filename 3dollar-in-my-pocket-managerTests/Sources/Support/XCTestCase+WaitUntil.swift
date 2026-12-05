@@ -1,8 +1,6 @@
 import XCTest
 
 extension XCTestCase {
-    /// 조건이 참이 될 때까지 메인 액터에서 짧게 폴링한다.
-    /// `@Observable` ViewModel 의 `state` 는 Subject 가 없어 expectation 을 걸 수 없으므로, 비동기 Input 뒤 state 변화를 이걸로 기다린다.
     @MainActor
     func waitUntil(
         timeout: TimeInterval = 1,

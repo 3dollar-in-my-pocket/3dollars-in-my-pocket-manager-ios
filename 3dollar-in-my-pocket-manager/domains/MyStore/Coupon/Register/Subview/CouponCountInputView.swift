@@ -39,7 +39,6 @@ final class CouponCountInputView: UIView {
 
     private(set) var selected: Option = .unlimited
 
-    // MARK: UI
     private let titleLabel: UILabel = {
         let l = UILabel()
         l.text = "발급 수량"
@@ -84,7 +83,6 @@ final class CouponCountInputView: UIView {
         return tf
     }()
 
-    // MARK: Init
     override init(frame: CGRect) {
         super.init(frame: frame)
         setup()
@@ -92,7 +90,6 @@ final class CouponCountInputView: UIView {
     required init?(coder: NSCoder) { super.init(coder: coder); setup() }
 }
 
-// MARK: - Setup
 private extension CouponCountInputView {
     func setup() {
         backgroundColor = .clear
@@ -103,7 +100,6 @@ private extension CouponCountInputView {
         addSubview(inputContainer)
         inputContainer.addSubview(inputField)
 
-        // layout
         titleLabel.snp.makeConstraints {
             $0.top.equalToSuperview()
             $0.leading.trailing.equalToSuperview().inset(24)
@@ -139,14 +135,12 @@ private extension CouponCountInputView {
             $0.edges.equalToSuperview().inset(16)
         }
 
-        // actions
         unlimitedButton.addTarget(self, action: #selector(tapOption(_:)), for: .touchUpInside)
         tenButton.addTarget(self, action: #selector(tapOption(_:)), for: .touchUpInside)
         thirtyButton.addTarget(self, action: #selector(tapOption(_:)), for: .touchUpInside)
         customButton.addTarget(self, action: #selector(tapOption(_:)), for: .touchUpInside)
         inputField.addTarget(self, action: #selector(textChanged), for: .editingChanged)
 
-        // number-only filtering
         inputField.delegate = self
         addDoneAccessory()
 
@@ -206,7 +200,6 @@ private extension CouponCountInputView {
     }
 }
 
-// MARK: - Actions
 private extension CouponCountInputView {
     @objc func tapOption(_ sender: UIButton) {
         select(button: sender)
@@ -216,7 +209,6 @@ private extension CouponCountInputView {
     }
 
     @objc func textChanged() {
-        // update option with current text
         if case .custom = selected {
             selected = .custom(currentCustomNumber())
             emit()
@@ -231,11 +223,9 @@ private extension CouponCountInputView {
     }
 }
 
-// MARK: - UITextFieldDelegate
 extension CouponCountInputView: UITextFieldDelegate {
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
-        if string.isEmpty { return true } // backspace
-        // only digits
+        if string.isEmpty { return true }
         return CharacterSet.decimalDigits.isSuperset(of: CharacterSet(charactersIn: string))
     }
 }

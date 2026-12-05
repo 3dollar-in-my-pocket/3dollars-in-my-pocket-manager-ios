@@ -32,14 +32,12 @@ final class DividerView: BaseView {
         shapeLayer.path = path.cgPath
         
         dividerView.layer.addSublayer(shapeLayer)
-        
-        // 레이어가 크기에 맞게 조정되도록 자동 레이아웃 활성화
+
         shapeLayer.frame = dividerView.bounds
     }
     
     override func layoutSubviews() {
         super.layoutSubviews()
-        // 레이아웃이 변경될 때마다 경로를 업데이트
         if let shapeLayer = dividerView.layer.sublayers?.first as? CAShapeLayer {
             let path = UIBezierPath(rect: dividerView.bounds)
             shapeLayer.path = path.cgPath

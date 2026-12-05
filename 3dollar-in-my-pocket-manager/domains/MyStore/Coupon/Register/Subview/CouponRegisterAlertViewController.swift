@@ -6,7 +6,6 @@ final class CouponRegisterAlertViewController: UIViewController {
     var onConfirm: (() -> Void)?
     var onCancel: (() -> Void)?
 
-    // MARK: UI
     private let dimView: UIView = {
         let v = UIView()
         v.backgroundColor = UIColor.black.withAlphaComponent(0.45)
@@ -80,7 +79,6 @@ final class CouponRegisterAlertViewController: UIViewController {
         return b
     }()
 
-    // MARK: Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .clear
@@ -93,7 +91,6 @@ final class CouponRegisterAlertViewController: UIViewController {
         animateIn()
     }
 
-    // MARK: Present Helper
     static func present(from presenter: UIViewController,
                         onConfirm: (() -> Void)? = nil,
                         onCancel: (() -> Void)? = nil) {
@@ -106,7 +103,6 @@ final class CouponRegisterAlertViewController: UIViewController {
     }
 }
 
-// MARK: - Layout & Content
 private extension CouponRegisterAlertViewController {
     func layout() {
         view.addSubview(dimView)
@@ -118,14 +114,12 @@ private extension CouponRegisterAlertViewController {
             make.leading.trailing.equalToSuperview().inset(20)
         }
 
-        // Title
         container.addSubview(titleLabel)
         titleLabel.snp.makeConstraints { make in
             make.top.equalToSuperview().inset(24)
             make.leading.trailing.equalToSuperview().inset(24)
         }
 
-        // Guide Box
         guideBox.backgroundColor = .gray5
         guideBox.layer.cornerRadius = 10
         container.addSubview(guideBox)
@@ -134,7 +128,6 @@ private extension CouponRegisterAlertViewController {
             make.leading.trailing.equalToSuperview().inset(20)
         }
 
-        // Rows inside guide box
         let rows: [(String, String)] = [
             ("👀", "쿠폰은 발급과 동시에 고객 앱에 노출돼요."),
             ("⏰", "고객은 설정한 사용 기간 동안 쿠폰을 사용할 수 있어요."),
@@ -162,7 +155,6 @@ private extension CouponRegisterAlertViewController {
             }
         }
 
-        // Caution & Helper
         container.addSubview(cautionLabel)
         container.addSubview(helperLabel)
         cautionLabel.snp.makeConstraints { make in
@@ -174,7 +166,6 @@ private extension CouponRegisterAlertViewController {
             make.leading.trailing.equalToSuperview().inset(20)
         }
 
-        // Buttons
         container.addSubview(confirmButton)
         container.addSubview(cancelButton)
         confirmButton.snp.makeConstraints { make in
@@ -218,7 +209,6 @@ private extension CouponRegisterAlertViewController {
     }
 }
 
-// MARK: - Bind & Actions
 private extension CouponRegisterAlertViewController {
     func bind() {
         let tap = UITapGestureRecognizer(target: self, action: #selector(dimTapped))

@@ -7,8 +7,7 @@ import CombineCocoa
 final class EditMenuViewController: BaseViewController {
     private let viewModel: EditMenuViewModel
     private let editMenuView = EditMenuView()
-    
-    /// 메뉴 사진 클릭 시, 선택한 메뉴 인덱스 저장용
+
     private var selectedMenuIndex: Int?
     
     override var screenName: ScreenName {
@@ -37,7 +36,6 @@ final class EditMenuViewController: BaseViewController {
     }
     
     private func bind() {
-        // Input
         editMenuView.backButton.tapPublisher
             .subscribe(viewModel.input.didTapBack)
             .store(in: &cancellables)
@@ -53,8 +51,7 @@ final class EditMenuViewController: BaseViewController {
         editMenuView.saveButton.tapPublisher
             .subscribe(viewModel.input.didTapSave)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.menus
             .main
             .withUnretained(self)
@@ -165,7 +162,6 @@ final class EditMenuViewController: BaseViewController {
     }
 }
 
-// MARK: Route
 extension EditMenuViewController {
     private func handleRoute(_ route: EditMenuViewModel.Route) {
         switch route {

@@ -60,7 +60,6 @@ final class TotalStatisticsViewController: BaseViewController {
     }
     
     private func bind() {
-        // Output {
         viewModel.output.statistics
             .main
             .withUnretained(self)
@@ -86,53 +85,8 @@ final class TotalStatisticsViewController: BaseViewController {
     private func getFeedbackType(_ feedback: FeedbackCountWithRatioResponse) -> FeedbackTypeResponse? {
         return viewModel.output.feedbackTypes.first { $0.feedbackType == feedback.feedbackType }
     }
-    
-//    override func bindEvent() {
-//        self.totalStatisticsReactor.updateTableViewHeightPublisher
-//            .asDriver(onErrorJustReturn: [])
-//            .drive(onNext: { [weak self] statistics in
-//                if let statisticsView = self?.parent?.parent?.view as? StatisticsView,
-//                let totalStatisticsViewHeight = self?.totalStatisticsView
-//                    .calculatorTableViewHeight(itemCount: statistics.count) {
-//                    statisticsView.updateContainerViewHeight(
-//                        tableViewHeight: totalStatisticsViewHeight
-//                    )
-//                }
-//            })
-//            .disposed(by: self.eventDisposeBag)
-//    }
-//    
-//    func bind(reactor: TotalStatisticsReactor) {
-//        // Bind State
-//        reactor.state
-//            .map { $0.statistics }
-//            .distinctUntilChanged()
-//            .asDriver(onErrorJustReturn: [])
-//            .do(onNext: { [weak self] statistics in
-//                if let statisticsView = self?.parent?.parent?.view as? StatisticsView,
-//                let totalStatisticsViewHeight = self?.totalStatisticsView
-//                    .calculatorTableViewHeight(itemCount: statistics.count) {
-//                    statisticsView.updateContainerViewHeight(
-//                        tableViewHeight: totalStatisticsViewHeight
-//                    )
-//                }
-//            })
-//            .delay(.milliseconds(500))
-//            .drive(self.totalStatisticsView.tableView.rx.items(
-//                cellIdentifier: TotalStatisticsTableViewCell.registerId,
-//                cellType: TotalStatisticsTableViewCell.self
-//            )) { row, statistic, cell in
-//                cell.bind(statistics: statistic, isTopRate: row < 3)
-//            }
-//            .disposed(by: self.disposeBag)
-//    }
-//    
-//    func refreshData() {
-//        self.totalStatisticsReactor.action.onNext(.refresh)
-//    }
 }
 
-// MARK: Route
 extension TotalStatisticsViewController {
     private func handleRoute(_ route: TotalStatisticsViewModel.Route) {
         switch route {

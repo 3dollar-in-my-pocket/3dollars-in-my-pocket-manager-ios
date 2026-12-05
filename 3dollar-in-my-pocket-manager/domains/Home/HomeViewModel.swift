@@ -4,9 +4,8 @@ import Combine
 extension HomeViewModel {
     enum Constant {
         static let aroundDistance = 1
-        static let defaultLocation = CLLocation(latitude: 37.497941, longitude: 127.027616)
-        
-        /// 가게를 오픈할 수 있는 현재 위치와의 최대 거리
+        static let gangnamStationLocation = CLLocation(latitude: 37.497941, longitude: 127.027616)
+
         static let maximumOpenDistance: Double = 100
     }
     
@@ -160,9 +159,9 @@ final class HomeViewModel: BaseViewModel {
                 fetchAddress(location: location)
             } catch {
                 output.route.send(.showErrorAlert(error))
-                output.cameraLocation.send(Constant.defaultLocation)
-                output.myLocation.send(Constant.defaultLocation)
-                fetchAddress(location: Constant.defaultLocation)
+                output.cameraLocation.send(Constant.gangnamStationLocation)
+                output.myLocation.send(Constant.gangnamStationLocation)
+                fetchAddress(location: Constant.gangnamStationLocation)
             }
         }
     }
@@ -272,7 +271,6 @@ final class HomeViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension HomeViewModel {
     private func sendClickShowOtherStoreEvent(showOtherStore: Bool) {
         dependency.logManager.sendEvent(.init(

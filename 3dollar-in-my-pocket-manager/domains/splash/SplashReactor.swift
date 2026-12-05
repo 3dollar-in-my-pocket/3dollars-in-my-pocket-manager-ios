@@ -54,13 +54,13 @@ final class SplashReactor: BaseReactor, Reactor {
                 .catch { error in
                     if let httpError = error as? HTTPError {
                         switch httpError {
-                        case .unauthorized: // 세션 만료 => 로그인 필요
+                        case .unauthorized:
                             return .just(.goToSignin)
                             
-                        case .forbidden: // 신청 대기중
+                        case .forbidden:
                             return .just(.goToWaiting)
                             
-                        case .notFound: // 회원 탈퇴 및 반려
+                        case .notFound:
                             return .just(.goToSignin)
                             
                         default:

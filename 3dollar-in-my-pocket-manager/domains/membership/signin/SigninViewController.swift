@@ -76,7 +76,6 @@ final class SigninViewController: BaseViewController, View, SigninCoordinator {
     }
     
     func bind(reactor: SigninReactor) {
-        // Bind Action
         signinView.introImageButton.rx.tap
             .throttle(.milliseconds(200), scheduler: MainScheduler.instance)
             .map { Reactor.Action.tapLogo }
@@ -92,8 +91,7 @@ final class SigninViewController: BaseViewController, View, SigninCoordinator {
             .map { Reactor.Action.tapSignInButton(socialType: .kakao) }
             .bind(to: reactor.action)
             .disposed(by: self.disposeBag)
-        
-        // Bind State
+
         reactor.pulse(\.$route)
             .compactMap { $0 }
             .withUnretained(self)

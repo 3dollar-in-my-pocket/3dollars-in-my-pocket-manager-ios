@@ -48,8 +48,7 @@ final class EditStoreInfoViewController: BaseViewController {
                 owner.navigationController?.popViewController(animated: true)
             }
             .store(in: &cancellables)
-        
-        // Input
+
         editStoreInfoView.storeNameField.textField.textField.textPublisher
             .compactMap { $0 }
             .dropFirst()
@@ -75,8 +74,7 @@ final class EditStoreInfoViewController: BaseViewController {
         editStoreInfoView.saveButton.tapPublisher
             .subscribe(viewModel.input.didTapSave)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.store
             .combineLatest(viewModel.output.categories)
             .main
@@ -131,7 +129,6 @@ final class EditStoreInfoViewController: BaseViewController {
     }
 }
 
-// MARK: Route
 extension EditStoreInfoViewController {
     func showPhotoActionSheet(limit: Int) {
         let alert = UIAlertController(
