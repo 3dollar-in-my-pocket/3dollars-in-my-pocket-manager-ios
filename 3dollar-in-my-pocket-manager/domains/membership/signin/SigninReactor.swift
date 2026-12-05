@@ -130,6 +130,9 @@ final class SigninReactor: BaseReactor, Reactor {
                     
                     return self.signin(socialType: socialType, token: token)
                 }
+                .catch { error -> Observable<Mutation> in
+                    return .just(.showErrorAlert(error))
+                }
             
         case .google, .unknown:
             return .empty()
