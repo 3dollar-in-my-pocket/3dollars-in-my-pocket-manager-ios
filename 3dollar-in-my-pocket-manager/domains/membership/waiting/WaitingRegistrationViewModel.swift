@@ -59,6 +59,7 @@ final class WaitingRegistrationViewModel: BaseViewModel {
     private var state = State()
     private let dependency: Dependency
     private var pollingCancellable: AnyCancellable?
+    private var checkingGeneration = 0
 
     init(dependency: Dependency = Dependency()) {
         self.dependency = dependency
@@ -115,6 +116,8 @@ final class WaitingRegistrationViewModel: BaseViewModel {
     private func stopPolling() {
         pollingCancellable?.cancel()
         pollingCancellable = nil
+        checkingGeneration += 1
+        state.isFetching = false
     }
 
     private func checkRegistration() {
@@ -126,8 +129,10 @@ final class WaitingRegistrationViewModel: BaseViewModel {
     @MainActor
     private func fetchRegistration() async {
         guard state.result == nil, !state.isFetching else { return }
+        let generation = checkingGeneration
         state.isFetching = true
         let result = await dependency.userRepository.fetchUser()
+        guard generation == checkingGeneration else { return }
         state.isFetching = false
         guard state.result == nil else { return }
 

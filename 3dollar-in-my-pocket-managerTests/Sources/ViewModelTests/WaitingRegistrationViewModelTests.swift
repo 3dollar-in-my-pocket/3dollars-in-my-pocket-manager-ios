@@ -119,6 +119,41 @@ final class WaitingRegistrationViewModelTests: XCTestCase {
         viewModel.input.stopChecking.send(())
     }
 
+    @MainActor
+    func test_TH1678_TC38_확인을연달아요청해도_요청이끝나기전에는한번만보낸다() async throws {
+        let repository = MockUserRepository()
+        repository.fetchUserResult = .failure(try apiError("ApiErrorContainerForbiddenWaitingApproveRegistration"))
+        repository.fetchUserDelayNanoseconds = 300_000_000
+        let viewModel = makeViewModel(repository: repository)
+
+        viewModel.input.startChecking.send(())
+        viewModel.input.startChecking.send(())
+        try await Task.sleep(nanoseconds: 100_000_000)
+
+        XCTAssertEqual(repository.fetchUserCallCount, 1)
+        viewModel.input.stopChecking.send(())
+    }
+
+    @MainActor
+    func test_TH1678_TC39_확인요청중에멈추면_늦게온승인결과는무시하고다시들어오면바로확인한다() async throws {
+        let repository = MockUserRepository()
+        repository.fetchUserResult = .success(try FixtureLoader.decode(BossWithSettingsResponse.self, from: "BossWithSettingsResponse"))
+        repository.fetchUserDelayNanoseconds = 300_000_000
+        let viewModel = makeViewModel(repository: repository)
+        let routes = record(viewModel)
+
+        viewModel.input.startChecking.send(())
+        try await waitUntil(timeout: 5) { repository.fetchUserCallCount == 1 }
+        viewModel.input.stopChecking.send(())
+        try await Task.sleep(nanoseconds: 500_000_000)
+        XCTAssertEqual(routes.values, [])
+
+        viewModel.input.startChecking.send(())
+
+        try await waitUntil(timeout: 5) { routes.values == [.showApprovedAlert] }
+        XCTAssertEqual(repository.fetchUserCallCount, 2)
+    }
+
     func test_TH1678_TC40_로그아웃안내문구는_심사결과알림을받을수없다고알린다() {
         XCTAssertEqual(Strings.waitingLogoutNotice, "로그아웃하면 심사 결과 알림을 받을 수 없어요.")
     }

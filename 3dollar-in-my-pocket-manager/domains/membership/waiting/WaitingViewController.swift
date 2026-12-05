@@ -1,6 +1,7 @@
 import UIKit
 import MessageUI
 
+import CombineCocoa
 import ReactorKit
 
 final class WaitingViewController: BaseViewController, View, WaitingCoordinator {
@@ -109,6 +110,10 @@ extension WaitingViewController {
             .subscribe(registrationViewModel.input.stopChecking)
             .store(in: &cancellables)
         
+        waitingView.logoutButton.tapPublisher
+            .subscribe(registrationViewModel.input.stopChecking)
+            .store(in: &cancellables)
+        
         registrationViewModel.output.route
             .main
             .withUnretained(self)
@@ -135,14 +140,15 @@ extension WaitingViewController {
     }
     
     private func showApprovedAlert() {
-        AlertUtils.showWithAction(
-            viewController: self,
+        let alert = UIAlertController(
             title: Strings.waitingApprovedTitle,
             message: Strings.waitingApprovedMessage,
-            okbuttonTitle: Strings.commonOk
-        ) { [weak self] in
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: Strings.commonOk, style: .default) { [weak self] _ in
             self?.registrationViewModel.input.didConfirmApproved.send(())
-        }
+        })
+        presentReplacingCurrent(alert)
     }
     
     private func showRejectedAlert() {
@@ -154,15 +160,24 @@ extension WaitingViewController {
         alert.addAction(UIAlertAction(title: Strings.commonOk, style: .cancel) { [weak self] _ in
             self?.registrationViewModel.input.didConfirmRejected.send(.confirm)
         })
-        alert.addAction(UIAlertAction(title: Strings.waitingDialogContact, style: .default) { [weak self] _ in
+        alert.addAction(UIAlertAction(title: Strings.waitingQuestionButton, style: .default) { [weak self] _ in
             self?.registrationViewModel.input.didConfirmRejected.send(.contact)
         })
-        present(alert, animated: true)
+        presentReplacingCurrent(alert)
+    }
+    
+    private func presentReplacingCurrent(_ alert: UIAlertController) {
+        guard let presentedViewController else {
+            present(alert, animated: true)
+            return
+        }
+        presentedViewController.dismiss(animated: false) { [weak self] in
+            self?.present(alert, animated: true)
+        }
     }
     
     private func goToMain() {
-        guard let sceneDelegate = UIApplication.shared.connectedScenes.first?.delegate as? SceneDelegate else { return }
-        sceneDelegate.goToMain()
+        SceneDelegate.shared?.goToMain()
     }
 }
 

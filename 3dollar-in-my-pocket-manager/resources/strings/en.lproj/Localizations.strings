@@ -90,7 +90,6 @@
 "waiting_approved_message" = "이제 가슴속 3천원 사장님 앱을 사용할 수 있어요.";
 "waiting_rejected_title" = "가입 신청이 반려됐어요";
 "waiting_rejected_message" = "자세한 내용은 카카오톡 채널로 문의해 주세요.";
-"waiting_dialog_contact" = "문의하기";
 
 // My Page
 "my_page.sub_tab.store_info" = "가게정보";
