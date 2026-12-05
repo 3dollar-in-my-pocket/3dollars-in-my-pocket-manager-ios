@@ -1,6 +1,8 @@
 import UIKit
 import Combine
 
+import Kingfisher
+
 final class EditStoreInfoPhotoView: BaseView {
     enum Layout {
         static let size = CGSize(width: UIUtils.windowBounds.width, height: 322)
@@ -90,6 +92,7 @@ final class EditStoreInfoPhotoView: BaseView {
             if let photoUrl = mainPhoto.imageUrl {
                 mainPhotoView.setImage(urlString: photoUrl)
             } else if let image = mainPhoto.image {
+                mainPhotoView.kf.cancelDownloadTask()
                 mainPhotoView.image = image
             }
         }

@@ -75,14 +75,17 @@ final class EditStoreInfoViewModel: BaseViewModel {
     let input = Input()
     let output: Output
     private let config: Config
+    private let originalStore: BossStoreResponse
     private var state: State
     private let dependency: Dependency
     
     init(config: Config, dependency: Dependency = Dependency()) {
         self.config = config
         self.dependency = dependency
-        self.state = State(store: config.store)
-        self.output = Output(store: .init(config.store))
+        let originalStore = Self.storeWithFormattedContactNumbers(config.store)
+        self.originalStore = originalStore
+        self.state = State(store: originalStore)
+        self.output = Output(store: .init(originalStore))
         super.init()
         
         bind()
@@ -163,11 +166,7 @@ final class EditStoreInfoViewModel: BaseViewModel {
         input.inputContactNumber
             .withUnretained(self)
             .sink { (owner: EditStoreInfoViewModel, contactNumber: String) in
-                if contactNumber.isEmpty {
-                    owner.state.store.contactsNumbers = []
-                } else {
-                    owner.state.store.contactsNumbers = [.init(number: contactNumber, description: nil)]
-                }
+                owner.updateContactNumber(contactNumber)
                 owner.output.isEnableSaveButton.send(owner.validateStore())
             }
             .store(in: &cancellables)
@@ -195,7 +194,7 @@ final class EditStoreInfoViewModel: BaseViewModel {
     }
     
     private func validateStore() -> Bool {
-        return state.store != config.store 
+        return state.store != originalStore
         && state.store.name.isNotEmpty
         && state.store.categories.isNotEmpty
         && state.store.representativeImages.isNotEmpty
@@ -245,11 +244,25 @@ final class EditStoreInfoViewModel: BaseViewModel {
         output.store.send(state.store)
     }
     
+    private static func storeWithFormattedContactNumbers(_ store: BossStoreResponse) -> BossStoreResponse {
+        var store = store
+        store.contactsNumbers = store.contactsNumbers.map {
+            BossStoreContactsNumberResponse(number: ContactNumberFormatter.formatIfPhoneNumber($0.number), description: $0.description)
+        }
+        return store
+    }
+    
+    private func updateContactNumber(_ contactNumber: String) {
+        guard contactNumber.isNotEmpty else {
+            state.store.contactsNumbers = []
+            return
+        }
+        let description = state.store.contactsNumbers.first?.description
+        state.store.contactsNumbers = [.init(number: contactNumber, description: description)]
+    }
+    
     private func normalizeInputsForSave() {
         state.store.snsUrl = SnsUrlNormalizer.normalize(state.store.snsUrl)
-        state.store.contactsNumbers = state.store.contactsNumbers.map {
-            BossStoreContactsNumberResponse(number: ContactNumberFormatter.format($0.number), description: $0.description)
-        }
     }
     
     private func editStoreInfo() {

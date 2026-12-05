@@ -1,5 +1,7 @@
 import UIKit
 
+import Kingfisher
+
 final class EditStoreInfoPhotoCell: BaseCollectionViewCell {
     enum Layout {
         static let size = CGSize(width: 76, height: 76)
@@ -41,6 +43,7 @@ final class EditStoreInfoPhotoCell: BaseCollectionViewCell {
         if let imageUrl = bossStoreInmage.imageUrl {
             imageView.setImage(urlString: imageUrl)
         } else if let image = bossStoreInmage.image {
+            imageView.kf.cancelDownloadTask()
             imageView.image = image
         }
         deleteButton.isHidden = isLastOne

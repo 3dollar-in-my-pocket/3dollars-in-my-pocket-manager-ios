@@ -1,8 +1,11 @@
 import Foundation
 
 enum ContactNumberFormatter {
+    private static let separatorCharacters: Set<Character> = ["-", " ", "(", ")", "."]
+
     private enum NumberKind {
-        case mobile
+        case mobile010
+        case legacyMobile
         case seoul
         case safeNumber
         case representative
@@ -10,8 +13,10 @@ enum ContactNumberFormatter {
         case unknown
 
         init(digits: String) {
-            if digits.hasPrefix("01") {
-                self = .mobile
+            if digits.hasPrefix("010") {
+                self = .mobile010
+            } else if digits.hasPrefix("01") {
+                self = .legacyMobile
             } else if digits.hasPrefix("02") {
                 self = .seoul
             } else if digits.hasPrefix("050") {
@@ -31,7 +36,7 @@ enum ContactNumberFormatter {
                 return 2
             case .safeNumber, .representative:
                 return 4
-            case .mobile, .threeDigitArea:
+            case .mobile010, .legacyMobile, .threeDigitArea:
                 return 3
             case .unknown:
                 return 0
@@ -46,10 +51,27 @@ enum ContactNumberFormatter {
                 return 12
             case .representative:
                 return 8
-            case .mobile, .threeDigitArea:
+            case .mobile010, .legacyMobile, .threeDigitArea:
                 return 11
             case .unknown:
                 return 12
+            }
+        }
+
+        var completeDigitCounts: Set<Int> {
+            switch self {
+            case .mobile010:
+                return [11]
+            case .legacyMobile, .threeDigitArea:
+                return [10, 11]
+            case .seoul:
+                return [9, 10]
+            case .safeNumber:
+                return [12]
+            case .representative:
+                return [8]
+            case .unknown:
+                return []
             }
         }
     }
@@ -66,17 +88,26 @@ enum ContactNumberFormatter {
         switch kind {
         case .unknown:
             return digits
-        case .mobile:
+        case .mobile010:
             return joined(splitting: digits, lengths: [3, 4, 4])
         case .representative:
             return joined(splitting: digits, lengths: [4, 4])
         case .safeNumber:
             return joined(splitting: digits, lengths: [4, 4, 4])
-        case .seoul, .threeDigitArea:
+        case .legacyMobile, .seoul, .threeDigitArea:
             let prefix = String(digits.prefix(kind.prefixLength))
             let subscriberNumber = String(digits.dropFirst(kind.prefixLength))
             return ([prefix] + splitSubscriberNumber(subscriberNumber)).filter { !$0.isEmpty }.joined(separator: "-")
         }
+    }
+
+    static func formatIfPhoneNumber(_ text: String) -> String {
+        let hasOnlyPhoneCharacters = text.allSatisfy { $0.isASCIIDigit || separatorCharacters.contains($0) }
+        let allDigits = digits(of: text)
+        let isCompletePhoneNumber = NumberKind(digits: allDigits).completeDigitCounts.contains(allDigits.count)
+
+        guard hasOnlyPhoneCharacters && isCompletePhoneNumber else { return text }
+        return format(allDigits)
     }
 
     private static func splitSubscriberNumber(_ number: String) -> [String] {

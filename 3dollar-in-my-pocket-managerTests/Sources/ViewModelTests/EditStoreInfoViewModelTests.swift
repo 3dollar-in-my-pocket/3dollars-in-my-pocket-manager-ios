@@ -87,7 +87,7 @@ final class EditStoreInfoViewModelTests: XCTestCase {
             dependency: makeDependency(storeRepository: storeRepository)
         )
         viewModel.input.inputSNS.send(" instagram.com/new ")
-        viewModel.input.inputContactNumber.send("0212345678")
+        viewModel.input.inputContactNumber.send("02-1234-5678")
 
         viewModel.input.didTapSave.send(())
 
@@ -111,6 +111,41 @@ final class EditStoreInfoViewModelTests: XCTestCase {
 
         try await waitUntil { storeRepository.editStoreRequests.count == 1 }
         XCTAssertEqual(storeRepository.editStoreRequests.first?.snsUrl, "")
+    }
+
+    @MainActor
+    func test_TH1678_TC24_하이픈없이저장된번호는_하이픈형태로보여주고포커스만으로는저장버튼이켜지지않는다() async throws {
+        let storeRepository = MockStoreRepository()
+        storeRepository.editStoreResult = .success("OK")
+        let store = try FixtureLoader.decode(BossStoreResponse.self, from: "BossStoreResponse", overriding: [
+            "contactsNumbers": [["number": "01012345678", "description": "사장님 번호"]]
+        ])
+        let viewModel = EditStoreInfoViewModel(config: .init(store: store), dependency: makeDependency(storeRepository: storeRepository))
+
+        viewModel.input.inputContactNumber.send("010-1234-5678")
+
+        XCTAssertEqual(viewModel.output.store.value.contactsNumbers.first?.number, "010-1234-5678")
+        XCTAssertFalse(viewModel.output.isEnableSaveButton.value)
+        viewModel.input.didTapSave.send(())
+        try await waitUntil { storeRepository.editStoreRequests.count == 1 }
+        XCTAssertEqual(storeRepository.editStoreRequests.first?.contactsNumbers?.map(\.number), ["010-1234-5678"])
+    }
+
+    @MainActor
+    func test_TH1678_TC24_전화번호형태가아닌기존연락처는_그대로둔다() async throws {
+        let storeRepository = MockStoreRepository()
+        storeRepository.editStoreResult = .success("OK")
+        let store = try FixtureLoader.decode(BossStoreResponse.self, from: "BossStoreResponse", overriding: [
+            "contactsNumbers": [["number": "카톡 문의", "description": NSNull()]]
+        ])
+        let viewModel = EditStoreInfoViewModel(config: .init(store: store), dependency: makeDependency(storeRepository: storeRepository))
+
+        viewModel.input.inputStoreName.send("가슴속 붕어빵")
+        viewModel.input.inputStoreName.send("새 이름")
+        viewModel.input.didTapSave.send(())
+
+        try await waitUntil { storeRepository.editStoreRequests.count == 1 }
+        XCTAssertEqual(storeRepository.editStoreRequests.first?.contactsNumbers?.map(\.number), ["카톡 문의"])
     }
 
     private func makeStore() throws -> BossStoreResponse {

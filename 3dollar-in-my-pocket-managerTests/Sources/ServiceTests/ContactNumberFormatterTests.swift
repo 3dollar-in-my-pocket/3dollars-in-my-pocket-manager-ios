@@ -31,4 +31,17 @@ final class ContactNumberFormatterTests: XCTestCase {
         XCTAssertEqual(ContactNumberFormatter.format("010-1234-56789"), "010-1234-5678")
         XCTAssertEqual(ContactNumberFormatter.format("02)123-4567"), "02-123-4567")
     }
+
+    func test_TH1678_TC23_011등옛휴대폰번호는_10자리면3_3_4_11자리면3_4_4로나뉜다() {
+        XCTAssertEqual(ContactNumberFormatter.format("0111234567"), "011-123-4567")
+        XCTAssertEqual(ContactNumberFormatter.format("01612345678"), "016-1234-5678")
+    }
+
+    func test_TH1678_TC24_기존값은완성된전화번호일때만하이픈으로바꾸고나머지는그대로둔다() {
+        XCTAssertEqual(ContactNumberFormatter.formatIfPhoneNumber("01012345678"), "010-1234-5678")
+        XCTAssertEqual(ContactNumberFormatter.formatIfPhoneNumber("02 123 4567"), "02-123-4567")
+        XCTAssertEqual(ContactNumberFormatter.formatIfPhoneNumber("02-123-4567(내선 12)"), "02-123-4567(내선 12)")
+        XCTAssertEqual(ContactNumberFormatter.formatIfPhoneNumber("카톡 문의"), "카톡 문의")
+        XCTAssertEqual(ContactNumberFormatter.formatIfPhoneNumber("0101234"), "0101234")
+    }
 }

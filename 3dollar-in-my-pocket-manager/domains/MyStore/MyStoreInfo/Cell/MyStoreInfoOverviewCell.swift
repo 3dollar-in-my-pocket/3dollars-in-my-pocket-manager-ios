@@ -222,7 +222,7 @@ final class MyStoreInfoOverviewCell: BaseCollectionViewCell {
         }
         
         snsValueLabel.text = store.snsUrl ?? Strings.EditStoreInfo.notExist
-        contactNumberValueLabel.text = store.contactsNumbers.first.map { ContactNumberFormatter.format($0.number) } ?? Strings.EditStoreInfo.notExist
+        contactNumberValueLabel.text = store.contactsNumbers.first.map { ContactNumberFormatter.formatIfPhoneNumber($0.number) } ?? Strings.EditStoreInfo.notExist
         customerStoreViewButton.isHidden = Layout.isCustomerStoreViewVisible(store: store).isNot
     }
     

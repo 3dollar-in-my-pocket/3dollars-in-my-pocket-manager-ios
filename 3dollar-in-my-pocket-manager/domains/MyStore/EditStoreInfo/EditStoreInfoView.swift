@@ -61,7 +61,7 @@ final class EditStoreInfoView: BaseView {
             placeholder: Strings.EditStoreInfo.ContactNumber.placeholder
         )
         field.keyboardType = .numberPad
-        field.textFormatter = ContactNumberFormatter.format
+        field.digitGroupingFormatter = ContactNumberFormatter.format
         return field
     }()
     
@@ -164,7 +164,7 @@ final class EditStoreInfoView: BaseView {
         categoryCollectionView.selectCategories(categories: store.categories)
         photoView.bind(images: store.representativeImages)
         snsField.setText(text: store.snsUrl)
-        contactNumberField.setText(text: store.contactsNumbers.first.map { ContactNumberFormatter.format($0.number) })
+        contactNumberField.setText(text: store.contactsNumbers.first?.number)
     }
     
     func setSaveButtonEnable(_ isEnable: Bool) {

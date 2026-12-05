@@ -16,9 +16,9 @@ final class InputField: BaseView {
         }
     }
     
-    var textFormatter: ((String) -> String)? {
+    var digitGroupingFormatter: ((String) -> String)? {
         didSet {
-            textField.textFormatter = textFormatter
+            textField.digitGroupingFormatter = digitGroupingFormatter
         }
     }
     
