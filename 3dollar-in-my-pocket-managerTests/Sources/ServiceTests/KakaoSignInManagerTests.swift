@@ -63,6 +63,20 @@ final class KakaoSignInManagerTests: XCTestCase {
         XCTAssertEqual(outcomes, [.cancelled])
     }
 
+    func test_TH1701_TC3_동의화면에서취소하면_계정로그인도_카카오톡로그인도_에러없이끝난다() {
+        let accountClient = MockKakaoLoginClient(isKakaoTalkLoginAvailable: false)
+        accountClient.kakaoAccountResult = .failure(SdkError.AuthFailed(reason: .AccessDenied, errorInfo: nil))
+        let talkClient = MockKakaoLoginClient(isKakaoTalkLoginAvailable: true)
+        talkClient.kakaoTalkResult = .failure(SdkError.AuthFailed(reason: .AccessDenied, errorInfo: nil))
+
+        let accountOutcomes = signInOutcomes(client: accountClient)
+        let talkOutcomes = signInOutcomes(client: talkClient)
+
+        XCTAssertEqual(accountOutcomes, [.cancelled])
+        XCTAssertEqual(talkOutcomes, [.cancelled])
+        XCTAssertEqual(talkClient.kakaoAccountCallCount, 0)
+    }
+
     func test_TH1701_TC4_계정로그인이API에러로실패하면_서버메시지로에러를발행한다() {
         let client = MockKakaoLoginClient(isKakaoTalkLoginAvailable: false)
         let errorInfo = ErrorInfo(code: .Internal, msg: "카카오 서버 오류", requiredScopes: nil)

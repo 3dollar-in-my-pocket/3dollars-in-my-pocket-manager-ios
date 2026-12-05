@@ -44,7 +44,7 @@ enum KakaoSignInFailure: Equatable {
         }
 
         switch sdkError {
-        case .ClientFailed(reason: .Cancelled, _):
+        case .ClientFailed(reason: .Cancelled, _), .AuthFailed(reason: .AccessDenied, _):
             self = .cancelled
         case .ClientFailed(_, let message):
             self = .failed(message: Self.messageOrDefault(message))
