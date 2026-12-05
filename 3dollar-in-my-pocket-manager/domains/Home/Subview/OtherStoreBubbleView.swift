@@ -134,6 +134,14 @@ final class OtherStoreBubbleView: BaseView {
         tailCenterXConstraint?.isActive = true
     }
     
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        containerView.layer.shadowPath = UIBezierPath(
+            roundedRect: containerView.bounds,
+            cornerRadius: containerView.layer.cornerRadius
+        ).cgPath
+    }
+    
     func bind(_ bubble: OtherStoreBubble) {
         nameLabel.text = bubble.name
         statusLabel.text = bubble.statusText

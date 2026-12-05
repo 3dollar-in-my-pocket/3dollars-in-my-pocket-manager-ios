@@ -28,25 +28,27 @@ final class HomeViewModelBubbleAddressTests: XCTestCase {
         let preferenceRepository = MockPreferenceRepository()
         preferenceRepository.fetchPreferenceResult = .success(.init(retainLocationOnClose: false, autoOpenCloseControl: true))
         let viewModel = try makeViewModel(isOpen: false, preferenceRepository: preferenceRepository)
-        let preferenceFetched = expectation(description: "preference")
-        viewModel.output.store.compactMap { $0 }.first().sink { _ in preferenceFetched.fulfill() }.store(in: &cancellables)
+        let guideValues = recordGuideValues(of: viewModel)
 
         viewModel.input.load.send(())
 
-        await fulfillment(of: [preferenceFetched], timeout: 1)
+        try await waitUntil { preferenceRepository.fetchPreferenceCallCount == 1 }
         try await Task.sleep(nanoseconds: 100_000_000)
-        XCTAssertFalse(viewModel.output.isShowAutoOpenCloseGuide.value)
+        XCTAssertFalse(guideValues.values.contains(true))
     }
 
     @MainActor
     func test_TH1678_TC11_영업중이면_자동변경이꺼져있어도_안내가숨겨진다() async throws {
-        let viewModel = try makeViewModel(isOpen: true, autoOpenCloseControl: false)
+        let preferenceRepository = MockPreferenceRepository()
+        preferenceRepository.fetchPreferenceResult = .success(.init(retainLocationOnClose: false, autoOpenCloseControl: false))
+        let viewModel = try makeViewModel(isOpen: true, preferenceRepository: preferenceRepository)
+        let guideValues = recordGuideValues(of: viewModel)
 
         viewModel.input.load.send(())
 
-        try await waitUntil { viewModel.output.store.value != nil }
+        try await waitUntil { preferenceRepository.fetchPreferenceCallCount == 1 }
         try await Task.sleep(nanoseconds: 100_000_000)
-        XCTAssertFalse(viewModel.output.isShowAutoOpenCloseGuide.value)
+        XCTAssertFalse(guideValues.values.contains(true))
     }
 
     @MainActor
@@ -81,7 +83,7 @@ final class HomeViewModelBubbleAddressTests: XCTestCase {
 
     @MainActor
     func test_TH1678_TC8_다른가게마커를누르면_그가게말풍선이선택된다() async throws {
-        let viewModel = try makeViewModelWithAroundStores()
+        let viewModel = try await makeViewModelWithAroundStores()
 
         viewModel.input.didTapOtherStoreMarker.send("boss-2")
 
@@ -92,7 +94,7 @@ final class HomeViewModelBubbleAddressTests: XCTestCase {
 
     @MainActor
     func test_TH1678_TC9_빈지도를누르면_말풍선이닫힌다() async throws {
-        let viewModel = try makeViewModelWithAroundStores()
+        let viewModel = try await makeViewModelWithAroundStores()
         viewModel.input.didTapOtherStoreMarker.send("boss-1")
 
         viewModel.input.didTapMap.send(())
@@ -102,7 +104,7 @@ final class HomeViewModelBubbleAddressTests: XCTestCase {
 
     @MainActor
     func test_TH1678_TC9_다른가게보기를끄면_말풍선이닫힌다() async throws {
-        let viewModel = try makeViewModelWithAroundStores()
+        let viewModel = try await makeViewModelWithAroundStores()
         viewModel.input.didTapOtherStoreMarker.send("boss-1")
 
         viewModel.input.didTapShowOtherStore.send(())
@@ -123,6 +125,19 @@ final class HomeViewModelBubbleAddressTests: XCTestCase {
         try await waitUntil { viewModel.output.address.value == "서울특별시 강남구 역삼동" }
         XCTAssertEqual(addressRepository.requestedCoordinates.count, 1)
         XCTAssertEqual(addressRepository.requestedCoordinates.first?.latitude ?? 0, yeoksam.coordinate.latitude, accuracy: 0.000001)
+    }
+
+    @MainActor
+    func test_TH1678_TC15_현재위치를받기전에카메라가멈추면_주소를조회하지않는다() async throws {
+        let addressRepository = MockAddressRepository()
+        addressRepository.defaultResult = .success(.init(fullAddress: "주소"))
+        let viewModel = try makeViewModel(isOpen: false, addressRepository: addressRepository, debounceMilliseconds: 10, hasMyLocation: false)
+
+        viewModel.input.cameraIdle.send(yeoksam)
+        try await Task.sleep(nanoseconds: 200_000_000)
+
+        XCTAssertTrue(addressRepository.requestedCoordinates.isEmpty)
+        XCTAssertEqual(viewModel.output.address.value, "")
     }
 
     @MainActor
@@ -189,6 +204,14 @@ final class HomeViewModelBubbleAddressTests: XCTestCase {
         XCTAssertEqual(viewModel.output.address.value, "두 번째 주소")
     }
 
+    private func recordGuideValues(of viewModel: HomeViewModel) -> RecordedValues<Bool> {
+        let recorded = RecordedValues<Bool>()
+        viewModel.output.isShowAutoOpenCloseGuide
+            .sink { recorded.values.append($0) }
+            .store(in: &cancellables)
+        return recorded
+    }
+
     private func makeStore(isOpen: Bool) throws -> BossStoreResponse {
         var store = try FixtureLoader.decode(BossStoreResponse.self, from: "BossStoreResponse")
         store.openStatus.status = isOpen ? .open : .closed
@@ -196,17 +219,17 @@ final class HomeViewModelBubbleAddressTests: XCTestCase {
     }
 
     @MainActor
-    private func makeViewModelWithAroundStores() throws -> HomeViewModel {
+    private func makeViewModelWithAroundStores() async throws -> HomeViewModel {
         let storeRepository = MockStoreRepository()
         storeRepository.fetchAroundStoresResult = .success(
             try FixtureLoader.decode([BossStoreSimpleResponse].self, from: "BossStoreSimpleResponseList")
         )
         let viewModel = try makeViewModel(isOpen: false, storeRepository: storeRepository)
         let storesLoaded = expectation(description: "aroundStores")
-        viewModel.output.aroundStores.first().sink { _ in storesLoaded.fulfill() }.store(in: &cancellables)
+        viewModel.output.aroundStores.filter { !$0.isEmpty }.first().sink { _ in storesLoaded.fulfill() }.store(in: &cancellables)
         viewModel.input.didTapShowOtherStore.send(())
         viewModel.input.moveCamera.send(gangnam)
-        wait(for: [storesLoaded], timeout: 1)
+        await fulfillment(of: [storesLoaded], timeout: 1)
         return viewModel
     }
 
@@ -217,7 +240,8 @@ final class HomeViewModelBubbleAddressTests: XCTestCase {
         preferenceRepository: MockPreferenceRepository? = nil,
         addressRepository: MockAddressRepository = MockAddressRepository(),
         logManager: MockLogManager = MockLogManager(),
-        debounceMilliseconds: Int = 50
+        debounceMilliseconds: Int = 50,
+        hasMyLocation: Bool = true
     ) throws -> HomeViewModel {
         if case .failure = storeRepository.fetchMyStoreResult {
             storeRepository.fetchMyStoreResult = .success(try makeStore(isOpen: isOpen))
@@ -227,7 +251,7 @@ final class HomeViewModelBubbleAddressTests: XCTestCase {
             repository.fetchPreferenceResult = .success(.init(retainLocationOnClose: false, autoOpenCloseControl: autoOpenCloseControl))
             return repository
         }()
-        return HomeViewModel(dependency: .init(
+        let viewModel = HomeViewModel(dependency: .init(
             addressRepository: addressRepository,
             storeRepository: storeRepository,
             preferenceRepository: preferenceRepository,
@@ -235,5 +259,13 @@ final class HomeViewModelBubbleAddressTests: XCTestCase {
             logManager: logManager,
             addressDebounceInterval: .milliseconds(debounceMilliseconds)
         ))
+        if hasMyLocation {
+            viewModel.output.myLocation.send(gangnam)
+        }
+        return viewModel
     }
+}
+
+private final class RecordedValues<Value> {
+    var values: [Value] = []
 }

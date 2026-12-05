@@ -5,9 +5,11 @@ import Foundation
 final class MockPreferenceRepository: PreferenceRepository {
     var fetchPreferenceResult: ApiResult<StorePreferenceResponse> = .failure(MockError.notStubbed())
     var updatePreferenceResult: ApiResult<String> = .failure(MockError.notStubbed())
+    private(set) var fetchPreferenceCallCount = 0
 
     func fetchPreference(storeId: String) async -> ApiResult<StorePreferenceResponse> {
-        fetchPreferenceResult
+        fetchPreferenceCallCount += 1
+        return fetchPreferenceResult
     }
 
     func updatePreference(storeId: String, storePreferencePatchRequest: StorePreferencePatchRequest) async -> ApiResult<String> {

@@ -208,6 +208,7 @@ final class HomeViewModel: BaseViewModel {
             .debounce(for: dependency.addressDebounceInterval, scheduler: DispatchQueue.main)
             .compactMap { $0 }
             .withUnretained(self)
+            .filter { (owner: HomeViewModel, _) in owner.output.myLocation.value != nil }
             .sink { (owner: HomeViewModel, location: CLLocation) in
                 owner.fetchAddressIfNeeded(location: owner.addressLocation(cameraLocation: location))
             }
@@ -215,7 +216,7 @@ final class HomeViewModel: BaseViewModel {
     }
     
     private func fetchCurrentLocation() {
-        Task {
+        Task { @MainActor in
             do {
                 let location = try await dependency.locationManager.requestLocation()
                 
@@ -248,7 +249,7 @@ final class HomeViewModel: BaseViewModel {
         state.latestAddressRequestId += 1
         let requestId = state.latestAddressRequestId
         
-        Task { [weak self] in
+        Task { @MainActor [weak self] in
             guard let self else { return }
             let result = await dependency.addressRepository.getAddressByLocation(location: location)
             
@@ -263,7 +264,7 @@ final class HomeViewModel: BaseViewModel {
     }
     
     private func fetchMyStoreInfo() {
-        Task {
+        Task { @MainActor in
             let result = await dependency.storeRepository.fetchMyStore()
             
             switch result {
@@ -281,7 +282,7 @@ final class HomeViewModel: BaseViewModel {
     }
     
     private func fetchAroundStores(location: CLLocation) {
-        Task {
+        Task { @MainActor in
             let result = await dependency.storeRepository.fetchAroundStores(location: location, distance: Constant.aroundDistance)
             
             switch result {
@@ -294,7 +295,7 @@ final class HomeViewModel: BaseViewModel {
     }
     
     private func fetchPreference() {
-        Task {
+        Task { @MainActor in
             let result = await dependency.preferenceRepository.fetchPreference(storeId: dependency.preference.storeId)
             
             switch result {
@@ -308,7 +309,7 @@ final class HomeViewModel: BaseViewModel {
     }
     
     private func closeStore() {
-        Task { [weak self] in
+        Task { @MainActor [weak self] in
             guard let self, var store = output.store.value else { return }
             
             let result = await dependency.storeRepository.closeStore(storeId: store.bossStoreId)
@@ -333,7 +334,7 @@ final class HomeViewModel: BaseViewModel {
     }
     
     private func openStore() {
-        Task { [weak self] in
+        Task { @MainActor [weak self] in
             guard let self,
                   var store = output.store.value,
                   let openLocation = output.cameraLocation.value else { return }

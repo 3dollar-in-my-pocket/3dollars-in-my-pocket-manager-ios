@@ -1,8 +1,12 @@
 import UIKit
 import Combine
 
+import SnapKit
+
 final class SalesToggleView: BaseView {
     private var cancellable: AnyCancellable?
+    private var closedCardTopConstraint: Constraint?
+    private var openCardTopConstraint: Constraint?
     
     private let backgroundView: UIView = {
         let view = UIView()
@@ -132,8 +136,10 @@ final class SalesToggleView: BaseView {
             make.left.equalToSuperview()
             make.right.equalToSuperview()
             make.bottom.equalToSuperview()
-            make.top.equalTo(offTitleLabel).offset(-24)
+            closedCardTopConstraint = make.top.equalTo(offTitleLabel).offset(-24).constraint
+            openCardTopConstraint = make.top.equalTo(onTitleLabel).offset(-25).constraint
         }
+        openCardTopConstraint?.deactivate()
         
         bottomStackView.snp.makeConstraints { make in
             make.leading.equalTo(backgroundView).offset(24)
@@ -182,6 +188,7 @@ final class SalesToggleView: BaseView {
         onTitleLabel.isHidden = !isOn
         timerView.isHidden = !isOn
         onDescriptionLabel.isHidden = !isOn
+        updateCardTop(isOn: isOn)
         toggleButton.setTitle(
             isOn ? "home_on_toggle".localized : "home_off_toggle".localized,
             for: .normal
@@ -191,6 +198,16 @@ final class SalesToggleView: BaseView {
         UIView.transition(with: self, duration: 0.3) { [weak self] in
             self?.toggleButton.backgroundColor = isOn ? .white : .green
             self?.backgroundView.backgroundColor = isOn ? .green : .white
+        }
+    }
+    
+    private func updateCardTop(isOn: Bool) {
+        if isOn {
+            closedCardTopConstraint?.deactivate()
+            openCardTopConstraint?.activate()
+        } else {
+            openCardTopConstraint?.deactivate()
+            closedCardTopConstraint?.activate()
         }
     }
     
