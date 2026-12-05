@@ -164,18 +164,6 @@
 "edit_account.delete_account_number" = "계좌정보 삭제";
 
 // Statistics
-"statistics_filter_total" = "전체";
-"statistics_filter_day" = "일별";
-"statistics_review_count" = "리뷰가 사장님께 도착했어요 :)";
-"statistics.bookmark_count.title" = "북마크";
-"statistics.bookmark_count.message" = "메세지 보내기";
-"statistics.bookmark_count.description" = "%d명의 고객이 사장님의 가게를\n북마크 했습니다!";
-"statistics.bookmark_count.description.colord" = "%d명";
-"statistics.feedback_count.title" = "피드백 평가";
-"statistics.feedback_count.see_more" = "전체보기";
-"statistics.feedback_count.description" = "%d개의 피드백 평가";
-"statistics.feedback_count.description.colored" = "%d개";
-"statistics.feedback_count.item.count_format" = "%d개";
 "statistics.review.empty.title" = "등록된 리뷰가 없어요";
 "statistics.review.total_review" = "리뷰 전체 보기";
 "statistics.review.header.title" = "리뷰";
@@ -255,9 +243,6 @@
 "delete_account.delete" = "삭제";
 "delete_account.cancel" = "닫기";
 "delete_account.toast" = "계좌번호가 삭제되었습니다";
-
-// MARK: FeedbackDetail
-"feedback_detail.title" = "피드백 평가";
 
 // MARK: ReviewDetail
 "review_detail.comment_input.placeholder" = "소중한 리뷰 감사드립니다!";

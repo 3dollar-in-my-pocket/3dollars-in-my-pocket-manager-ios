@@ -229,12 +229,6 @@ internal enum Strings {
   internal static let signupTitle = Strings.tr("Localizations", "signup_title", fallback: "회원가입")
   /// 이미지 업로드
   internal static let signupUploadPhoto = Strings.tr("Localizations", "signup_upload_photo", fallback: "이미지 업로드")
-  /// 일별
-  internal static let statisticsFilterDay = Strings.tr("Localizations", "statistics_filter_day", fallback: "일별")
-  /// 전체
-  internal static let statisticsFilterTotal = Strings.tr("Localizations", "statistics_filter_total", fallback: "전체")
-  /// 리뷰가 사장님께 도착했어요 :)
-  internal static let statisticsReviewCount = Strings.tr("Localizations", "statistics_review_count", fallback: "리뷰가 사장님께 도착했어요 :)")
   /// 일요일
   internal static let sundayFull = Strings.tr("Localizations", "sunday_full", fallback: "일요일")
   /// 목요일
@@ -390,10 +384,6 @@ internal enum Strings {
       /// 사진은 최대 10장까지 등록 가능합니다
       internal static let maximumPhoto = Strings.tr("Localizations", "edit_store_info.toast.maximum_photo", fallback: "사진은 최대 10장까지 등록 가능합니다")
     }
-  }
-  internal enum FeedbackDetail {
-    /// 피드백 평가
-    internal static let title = Strings.tr("Localizations", "feedback_detail.title", fallback: "피드백 평가")
   }
   internal enum Location {
     internal enum Deny {
@@ -613,45 +603,6 @@ internal enum Strings {
     }
   }
   internal enum Statistics {
-    internal enum BookmarkCount {
-      /// %d명의 고객이 사장님의 가게를
-      /// 북마크 했습니다!
-      internal static func description(_ p1: Int) -> String {
-        return Strings.tr("Localizations", "statistics.bookmark_count.description", p1, fallback: "%d명의 고객이 사장님의 가게를\n북마크 했습니다!")
-      }
-      /// 메세지 보내기
-      internal static let message = Strings.tr("Localizations", "statistics.bookmark_count.message", fallback: "메세지 보내기")
-      /// 북마크
-      internal static let title = Strings.tr("Localizations", "statistics.bookmark_count.title", fallback: "북마크")
-      internal enum Description {
-        /// %d명
-        internal static func colord(_ p1: Int) -> String {
-          return Strings.tr("Localizations", "statistics.bookmark_count.description.colord", p1, fallback: "%d명")
-        }
-      }
-    }
-    internal enum FeedbackCount {
-      /// %d개의 피드백 평가
-      internal static func description(_ p1: Int) -> String {
-        return Strings.tr("Localizations", "statistics.feedback_count.description", p1, fallback: "%d개의 피드백 평가")
-      }
-      /// 전체보기
-      internal static let seeMore = Strings.tr("Localizations", "statistics.feedback_count.see_more", fallback: "전체보기")
-      /// 피드백 평가
-      internal static let title = Strings.tr("Localizations", "statistics.feedback_count.title", fallback: "피드백 평가")
-      internal enum Description {
-        /// %d개
-        internal static func colored(_ p1: Int) -> String {
-          return Strings.tr("Localizations", "statistics.feedback_count.description.colored", p1, fallback: "%d개")
-        }
-      }
-      internal enum Item {
-        /// %d개
-        internal static func countFormat(_ p1: Int) -> String {
-          return Strings.tr("Localizations", "statistics.feedback_count.item.count_format", p1, fallback: "%d개")
-        }
-      }
-    }
     internal enum Review {
       /// 규정 위반으로 블라인드 처리되었습니다.
       internal static let reported = Strings.tr("Localizations", "statistics.review.reported", fallback: "규정 위반으로 블라인드 처리되었습니다.")
