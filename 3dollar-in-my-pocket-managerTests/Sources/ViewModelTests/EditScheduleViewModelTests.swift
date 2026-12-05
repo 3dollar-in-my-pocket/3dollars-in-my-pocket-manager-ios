@@ -35,6 +35,20 @@ final class EditScheduleViewModelTests: XCTestCase {
         XCTAssertEqual(thursday.openingHours.endTime, "15:00")
     }
 
+    func test_TH1678_TC2_수정한시간이있으면_수정한시간을복사한다() throws {
+        let viewModel = try makeViewModel(appearanceDays: [
+            makeDay(.monday, start: "09:00", end: "12:00", location: "")
+        ])
+
+        viewModel.input.inputStartTime.send((day: .monday, time: "10:00"))
+        viewModel.input.inputEndTime.send((day: .monday, time: "13:30"))
+        viewModel.input.didTapDayOfTheWeek.send(.tuesday)
+
+        let tuesday = try XCTUnwrap(appearanceDay(.tuesday, in: viewModel))
+        XCTAssertEqual(tuesday.openingHours.startTime, "10:00")
+        XCTAssertEqual(tuesday.openingHours.endTime, "13:30")
+    }
+
     func test_TH1678_TC2_앞요일이없으면_가장가까운뒤요일의시간을복사한다() throws {
         let viewModel = try makeViewModel(appearanceDays: [
             makeDay(.thursday, start: "10:00", end: "14:00", location: ""),
