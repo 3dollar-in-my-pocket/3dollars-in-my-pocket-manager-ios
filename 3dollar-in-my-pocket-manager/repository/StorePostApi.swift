@@ -5,6 +5,7 @@ enum StorePostApi {
     case uploadPost(storeId: String, input: PostCreateApiRequest)
     case deletePost(storeId: String, postId: String)
     case editPost(storeId: String, postId: String, input: PostCreateApiRequest)
+    case replaceNewsPostStickers(storeId: String, postId: String, input: StickersReplaceRequest)
 }
 
 extension StorePostApi: ApiRequest {
@@ -18,6 +19,8 @@ extension StorePostApi: ApiRequest {
             return "/v1/store/\(storeId)/news-post/\(postId)"
         case .editPost(let storeId, let postId, let input):
             return "/v1/store/\(storeId)/news-post/\(postId)"
+        case .replaceNewsPostStickers(let storeId, let postId, _):
+            return "/v1/store/\(storeId)/news-post/\(postId)/stickers"
         }
     }
     
@@ -31,6 +34,8 @@ extension StorePostApi: ApiRequest {
             return .delete
         case .editPost:
             return .patch
+        case .replaceNewsPostStickers:
+            return .put
         }
     }
     
@@ -49,6 +54,8 @@ extension StorePostApi: ApiRequest {
         case .deletePost:
             return nil
         case .editPost(_, _, let input):
+            return input.toDictionary
+        case .replaceNewsPostStickers(_, _, let input):
             return input.toDictionary
         }
     }
