@@ -41,3 +41,9 @@ struct BossStoreAppearanceDayResponse: Decodable, Hashable {
         isClosedDay = false
     }
 }
+
+extension Array where Element == BossStoreAppearanceDayResponse {
+    func sortedByDayOfTheWeek() -> [BossStoreAppearanceDayResponse] {
+        return sorted { $0.dayOfTheWeek.index < $1.dayOfTheWeek.index }
+    }
+}
