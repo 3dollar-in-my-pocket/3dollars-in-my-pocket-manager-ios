@@ -92,8 +92,6 @@
 		B75134408D214A6F8AF982E1 /* AddressRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFD929D75D35416B9A59C90B /* AddressRepository.swift */; };
 		6E2D406C2C5DADA60074489E /* StoreApi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E2D406B2C5DADA60074489E /* StoreApi.swift */; };
 		6E2D406E2C5DB1F90074489E /* StoreRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E2D406D2C5DB1F90074489E /* StoreRepository.swift */; };
-		6E2D40702C5DB4330074489E /* MapApi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E2D406F2C5DB4330074489E /* MapApi.swift */; };
-		6E2D40722C5DB5330074489E /* MapRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E2D40712C5DB5330074489E /* MapRepository.swift */; };
 		6E2F12E02CAFCB9500C3BB25 /* DimManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E2F12DF2CAFCB9500C3BB25 /* DimManager.swift */; };
 		6E2FF3AE28A1F79A00497FE4 /* loading.json in Resources */ = {isa = PBXBuildFile; fileRef = 6E2FF3AD28A1F79A00497FE4 /* loading.json */; };
 		6E35EE612DC626AC00900EB9 /* StatisticsReviewReportedCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E35EE602DC626AC00900EB9 /* StatisticsReviewReportedCell.swift */; };
@@ -144,13 +142,6 @@
 		6E5770DC2D5A3B5A00702115 /* ReviewItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E5770DB2D5A3B5A00702115 /* ReviewItemView.swift */; };
 		6E5A5F012D7BD2C00007A819 /* CommentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E5A5F002D7BD2C00007A819 /* CommentView.swift */; };
 		6E5D8895288B7A2400DE811A /* splash.json in Resources */ = {isa = PBXBuildFile; fileRef = 6E5D8894288B7A2400DE811A /* splash.json */; };
-		6E5DCE5D27FDAE0000CA58EE /* MapService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E5DCE5C27FDAE0000CA58EE /* MapService.swift */; };
-		6E5DCE5F27FDB00200CA58EE /* NaverMapResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E5DCE5E27FDB00200CA58EE /* NaverMapResponse.swift */; };
-		6E5DCE6127FDB01F00CA58EE /* ReverseGeoLocation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E5DCE6027FDB01F00CA58EE /* ReverseGeoLocation.swift */; };
-		6E5DCE6327FDB04600CA58EE /* Region.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E5DCE6227FDB04600CA58EE /* Region.swift */; };
-		6E5DCE6527FDB06600CA58EE /* Area.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E5DCE6427FDB06600CA58EE /* Area.swift */; };
-		6E5DCE6727FDB09400CA58EE /* Land.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E5DCE6627FDB09400CA58EE /* Land.swift */; };
-		6E5DCE6927FDB0B900CA58EE /* Addition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E5DCE6827FDB0B900CA58EE /* Addition.swift */; };
 		6E5DCE6C27FDC91100CA58EE /* BossStoreInfoResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E5DCE6B27FDC91100CA58EE /* BossStoreInfoResponse.swift */; };
 		6E5DCE6E27FDC93000CA58EE /* BossStoreAppearanceDayResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E5DCE6D27FDC93000CA58EE /* BossStoreAppearanceDayResponse.swift */; };
 		6E5DCE7027FDC97200CA58EE /* DayOfTheWeek.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E5DCE6F27FDC97200CA58EE /* DayOfTheWeek.swift */; };
@@ -508,8 +499,6 @@
 		AFD929D75D35416B9A59C90B /* AddressRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressRepository.swift; sourceTree = "<group>"; };
 		6E2D406B2C5DADA60074489E /* StoreApi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreApi.swift; sourceTree = "<group>"; };
 		6E2D406D2C5DB1F90074489E /* StoreRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreRepository.swift; sourceTree = "<group>"; };
-		6E2D406F2C5DB4330074489E /* MapApi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapApi.swift; sourceTree = "<group>"; };
-		6E2D40712C5DB5330074489E /* MapRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapRepository.swift; sourceTree = "<group>"; };
 		6E2F12DF2CAFCB9500C3BB25 /* DimManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DimManager.swift; sourceTree = "<group>"; };
 		6E2FF3AD28A1F79A00497FE4 /* loading.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = loading.json; sourceTree = "<group>"; };
 		6E35EE602DC626AC00900EB9 /* StatisticsReviewReportedCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatisticsReviewReportedCell.swift; sourceTree = "<group>"; };
@@ -556,13 +545,6 @@
 		6E5770DB2D5A3B5A00702115 /* ReviewItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewItemView.swift; sourceTree = "<group>"; };
 		6E5A5F002D7BD2C00007A819 /* CommentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommentView.swift; sourceTree = "<group>"; };
 		6E5D8894288B7A2400DE811A /* splash.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = splash.json; sourceTree = "<group>"; };
-		6E5DCE5C27FDAE0000CA58EE /* MapService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapService.swift; sourceTree = "<group>"; };
-		6E5DCE5E27FDB00200CA58EE /* NaverMapResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NaverMapResponse.swift; sourceTree = "<group>"; };
-		6E5DCE6027FDB01F00CA58EE /* ReverseGeoLocation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReverseGeoLocation.swift; sourceTree = "<group>"; };
-		6E5DCE6227FDB04600CA58EE /* Region.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Region.swift; sourceTree = "<group>"; };
-		6E5DCE6427FDB06600CA58EE /* Area.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Area.swift; sourceTree = "<group>"; };
-		6E5DCE6627FDB09400CA58EE /* Land.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Land.swift; sourceTree = "<group>"; };
-		6E5DCE6827FDB0B900CA58EE /* Addition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Addition.swift; sourceTree = "<group>"; };
 		6E5DCE6B27FDC91100CA58EE /* BossStoreInfoResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BossStoreInfoResponse.swift; sourceTree = "<group>"; };
 		6E5DCE6D27FDC93000CA58EE /* BossStoreAppearanceDayResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BossStoreAppearanceDayResponse.swift; sourceTree = "<group>"; };
 		6E5DCE6F27FDC97200CA58EE /* DayOfTheWeek.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayOfTheWeek.swift; sourceTree = "<group>"; };
@@ -1040,7 +1022,6 @@
 				6E1F54A527CB7A130050BBBA /* AuthService.swift */,
 				6E7A49D927D8CE1800E6653C /* ImageService.swift */,
 				6E7A49DF27D8D0E200E6653C /* CategoryService.swift */,
-				6E5DCE5C27FDAE0000CA58EE /* MapService.swift */,
 				6EBF1AE627FE65950011268B /* StoreService.swift */,
 				6E5E14A02830F5E400B1F450 /* FeedbackService.swift */,
 				6E211846285DD6F600220E5A /* FAQService.swift */,
@@ -1052,8 +1033,6 @@
 				AFD929D75D35416B9A59C90B /* AddressRepository.swift */,
 				9A69790B8FCD41ADB3424F13 /* AddressApi.swift */,
 				6E2D406D2C5DB1F90074489E /* StoreRepository.swift */,
-				6E2D406F2C5DB4330074489E /* MapApi.swift */,
-				6E2D40712C5DB5330074489E /* MapRepository.swift */,
 				6EF2C3C12C650E13005BEE17 /* CategoryApi.swift */,
 				6EF2C3C32C650E7C005BEE17 /* CategoryRepository.swift */,
 				6EF2C3C52C651277005BEE17 /* ImageApi.swift */,
@@ -1084,7 +1063,6 @@
 			isa = PBXGroup;
 			children = (
 				20DC1C9C2E9A818A0058E3BB /* StoreCouponResponse.swift */,
-				6E5DCE6A27FDB0E100CA58EE /* map */,
 				6E1F54A227CB79120050BBBA /* LoginResponse.swift */,
 				6EBC20FA2C1C445900C08EE0 /* ActivitiesStatus.swift */,
 				6E1F54B327CB99100050BBBA /* ResponseContainer.swift */,
@@ -1213,19 +1191,6 @@
 				6E5D8894288B7A2400DE811A /* splash.json */,
 			);
 			path = lottie;
-			sourceTree = "<group>";
-		};
-		6E5DCE6A27FDB0E100CA58EE /* map */ = {
-			isa = PBXGroup;
-			children = (
-				6E5DCE5E27FDB00200CA58EE /* NaverMapResponse.swift */,
-				6E5DCE6027FDB01F00CA58EE /* ReverseGeoLocation.swift */,
-				6E5DCE6227FDB04600CA58EE /* Region.swift */,
-				6E5DCE6427FDB06600CA58EE /* Area.swift */,
-				6E5DCE6627FDB09400CA58EE /* Land.swift */,
-				6E5DCE6827FDB0B900CA58EE /* Addition.swift */,
-			);
-			path = map;
 			sourceTree = "<group>";
 		};
 		6E5F3DD3281D5F10002282B6 /* EditSchedule */ = {
@@ -2105,7 +2070,6 @@
 				6E6C9C74280BE7B3009AFAE8 /* MyStoreInfoViewController.swift in Sources */,
 				6E63FF70281C203000EC49DE /* EditStoreInfoCoordinator.swift in Sources */,
 				6E1C89682C626B7E003288BE /* PreferenceRepository.swift in Sources */,
-				6E2D40702C5DB4330074489E /* MapApi.swift in Sources */,
 				6E1E5BAA2827EBE5003A1B51 /* SettingViewController.swift in Sources */,
 				6E8A80882C186E8F00A3C55C /* StorePostCell.swift in Sources */,
 				6EBC21052C1C610400C08EE0 /* StorePostRepository.swift in Sources */,
@@ -2139,7 +2103,6 @@
 				6EA53BA2284DD8DB007A3839 /* User.swift in Sources */,
 				6EDA01EE2D44AC1700A3C882 /* ReviewRepository.swift in Sources */,
 				6EC803272B2C8FB900DA4F5E /* BankListBottomSheetViewController.swift in Sources */,
-				6E5DCE6127FDB01F00CA58EE /* ReverseGeoLocation.swift in Sources */,
 				6E0EB1F82C55134B008A5766 /* ParameterName.swift in Sources */,
 				6EC51D0627EEEC11009B5527 /* AddressView.swift in Sources */,
 				0A57C92E6EC44B6EB68D1ADF /* OtherStoreBubbleView.swift in Sources */,
@@ -2161,7 +2124,6 @@
 				6EB94EA427CB208F00609E77 /* AppDelegate.swift in Sources */,
 				6E1E5BAE2827EE5F003A1B51 /* SettingTableViewCell.swift in Sources */,
 				6E0EB1F42C5512B8008A5766 /* LogManager.swift in Sources */,
-				6E5DCE6327FDB04600CA58EE /* Region.swift in Sources */,
 				6E1C3A102C79992800921337 /* FavoritCountLabel.swift in Sources */,
 				6E408D4027EF2A8D00322365 /* HomeViewModel.swift in Sources */,
 				6EE0CFA527CB573E0027A426 /* KakaoSignInManager.swift in Sources */,
@@ -2193,7 +2155,6 @@
 				6E5640592D5CCB6700E7D88D /* ReviewItemViewModel.swift in Sources */,
 				6E0DF9852C676384005DB1A2 /* ImageRepository.swift in Sources */,
 				20DC1C7D2E9A5F990058E3BB /* CouponViewModel.swift in Sources */,
-				6E5DCE5D27FDAE0000CA58EE /* MapService.swift in Sources */,
 				6EBC21102C1C83A500C08EE0 /* Optional+.swift in Sources */,
 				6ED8839927CB3A1700278E14 /* SigninView.swift in Sources */,
 				6E6EDF2328A7E76100D1A6ED /* BottomTabType.swift in Sources */,
@@ -2219,7 +2180,6 @@
 				20DC1C7F2E9A61260058E3BB /* CouponDataSource.swift in Sources */,
 				6EDA01EA2D449C8300A3C882 /* StatisticsReviewEmptyCell.swift in Sources */,
 				6EBC21132C1C884700C08EE0 /* PreviewMock.swift in Sources */,
-				6E5DCE5F27FDB00200CA58EE /* NaverMapResponse.swift in Sources */,
 				6E1AB79D280D7ECF0059DCF4 /* MyStoreInfoViewModel.swift in Sources */,
 				6EB5CA8C2935CA5D00B6653C /* BaseTableViewCell.swift in Sources */,
 				6E0DF9872C676B19005DB1A2 /* BossStorePatchRequest.swift in Sources */,
@@ -2233,7 +2193,6 @@
 				6EF2C3C62C651277005BEE17 /* ImageApi.swift in Sources */,
 				6EBC21032C1C601100C08EE0 /* ApiResponse.swift in Sources */,
 				6EC1BF8C2C6BA3DB00DBEFCF /* EditStoreInfoPhotoCell.swift in Sources */,
-				6E5DCE6527FDB06600CA58EE /* Area.swift in Sources */,
 				6E360F1A2C27C8B1008A4868 /* ImageContent.swift in Sources */,
 				6ED290792C25CD0000C47892 /* UploadPostView.swift in Sources */,
 				6EE0CFB927CB5DF90027A426 /* SocialType.swift in Sources */,
@@ -2242,7 +2201,6 @@
 				6E25FED627F5363600BE2941 /* LocationError.swift in Sources */,
 				6EE2624727DDB9F2008B3531 /* SignupCoordinator.swift in Sources */,
 				6E360F212C27F89F008A4868 /* UploadPhotoCell.swift in Sources */,
-				6E2D40722C5DB5330074489E /* MapRepository.swift in Sources */,
 				6E5A5F012D7BD2C00007A819 /* CommentView.swift in Sources */,
 				6EA53BA0284DD766007A3839 /* SettingReactor.swift in Sources */,
 				6EF676B127EEC91E00D43E99 /* BossWithSettingsResponse.swift in Sources */,
@@ -2292,7 +2250,6 @@
 				6E69C0442D3C8A310026CAAF /* StatisticsFeedbackCountCell.swift in Sources */,
 				6EB56F2928A223DF00834663 /* UIApplicationExtensions.swift in Sources */,
 				6E2D406E2C5DB1F90074489E /* StoreRepository.swift in Sources */,
-				6E5DCE6727FDB09400CA58EE /* Land.swift in Sources */,
 				6E6B431F285DB9B300AD84A5 /* FAQCollectionViewCell.swift in Sources */,
 				6EE097642EE85C2300CD7D4E /* AuthApi.swift in Sources */,
 				6E4843C02B1C6AF700EB8CFD /* MyStoreInfoAccountCell.swift in Sources */,
@@ -2374,7 +2331,6 @@
 				6EFB2F0B285A0BFC006E37F9 /* Context.swift in Sources */,
 				6E5E14A42830F6E900B1F450 /* FeedbackType.swift in Sources */,
 				6EA338022C26F40500464026 /* UploadPostViewModel.swift in Sources */,
-				6E5DCE6927FDB0B900CA58EE /* Addition.swift in Sources */,
 				6E37AF7827E715C1004FBE25 /* UIViewControllerExtensions.swift in Sources */,
 				6EC51D0827EEEF86009B5527 /* SalesToggleView.swift in Sources */,
 				6EF2C3C42C650E7C005BEE17 /* CategoryRepository.swift in Sources */,
