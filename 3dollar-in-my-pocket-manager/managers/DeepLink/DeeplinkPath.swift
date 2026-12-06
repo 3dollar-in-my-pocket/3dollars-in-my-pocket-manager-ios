@@ -1,5 +1,9 @@
 enum DeeplinkPath: String {
     case reviewList
+    case home
+    case storePreferences = "store-preferences"
+    case setting = "my"
+    case store
     case unknown
     
     init(value: String) {

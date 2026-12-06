@@ -44,6 +44,10 @@ final class HomeViewController: BaseViewController {
         
         bind()
         homeView.mapView.addCameraDelegate(delegate: self)
+        homeView.mapView.touchDelegate = self
+        homeView.onTapOtherStoreMarker = { [weak self] bossStoreId in
+            self?.viewModel.input.didTapOtherStoreMarker.send(bossStoreId)
+        }
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -77,6 +81,11 @@ final class HomeViewController: BaseViewController {
         homeView.operationSettingButton.tapPublisher
             .throttleClick()
             .subscribe(viewModel.input.didTapOperationSetting)
+            .store(in: &cancellables)
+        
+        homeView.salesToggleView.autoOpenCloseGuideButton.tapPublisher
+            .throttleClick()
+            .subscribe(viewModel.input.didTapAutoOpenCloseGuide)
             .store(in: &cancellables)
     }
     
@@ -155,6 +164,23 @@ final class HomeViewController: BaseViewController {
             }
             .store(in: &cancellables)
         
+        viewModel.output.selectedOtherStore
+            .main
+            .withUnretained(self)
+            .sink { (owner: HomeViewController, bubble: OtherStoreBubble?) in
+                owner.homeView.bindSelectedOtherStore(bubble)
+            }
+            .store(in: &cancellables)
+        
+        viewModel.output.isShowAutoOpenCloseGuide
+            .removeDuplicates()
+            .main
+            .withUnretained(self)
+            .sink { (owner: HomeViewController, isVisible: Bool) in
+                owner.homeView.salesToggleView.bindAutoOpenCloseGuide(isVisible: isVisible)
+            }
+            .store(in: &cancellables)
+        
         viewModel.output.route
             .main
             .withUnretained(self)
@@ -220,13 +246,36 @@ final class HomeViewController: BaseViewController {
 }
 
 extension HomeViewController: NMFMapViewCameraDelegate {
+    func mapView(_ mapView: NMFMapView, cameraWillChangeByReason reason: Int, animated: Bool) {
+        viewModel.input.cameraWillMove.send(())
+    }
+    
+    func mapView(_ mapView: NMFMapView, cameraIsChangingByReason reason: Int) {
+        homeView.layoutOtherStoreBubble()
+    }
+    
     func mapView(_ mapView: NMFMapView, cameraDidChangeByReason reason: Int, animated: Bool) {
+        homeView.layoutOtherStoreBubble()
         guard reason == NMFMapChangedByGesture && animated  else { return }
-        let mapLocation = CLLocation(
+        
+        viewModel.input.moveCamera.send(cameraTargetLocation(of: mapView))
+    }
+    
+    func mapViewCameraIdle(_ mapView: NMFMapView) {
+        homeView.layoutOtherStoreBubble()
+        viewModel.input.cameraIdle.send(cameraTargetLocation(of: mapView))
+    }
+    
+    private func cameraTargetLocation(of mapView: NMFMapView) -> CLLocation {
+        return CLLocation(
             latitude: mapView.cameraPosition.target.lat,
             longitude: mapView.cameraPosition.target.lng
         )
-        
-        viewModel.input.moveCamera.send(mapLocation)
+    }
+}
+
+extension HomeViewController: NMFMapViewTouchDelegate {
+    func mapView(_ mapView: NMFMapView, didTapMap latlng: NMGLatLng, point: CGPoint) {
+        viewModel.input.didTapMap.send(())
     }
 }

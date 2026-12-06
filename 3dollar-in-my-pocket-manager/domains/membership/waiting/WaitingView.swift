@@ -4,7 +4,7 @@ final class WaitingView: BaseView {
     private let gradient = CAGradientLayer()
     
     private let scrollView = UIScrollView().then {
-        $0.contentInset = .init(top: 0, left: 0, bottom: 100, right: 0)
+        $0.contentInset = .init(top: 0, left: 0, bottom: 130, right: 0)
         $0.showsVerticalScrollIndicator = false
     }
     
@@ -26,13 +26,12 @@ final class WaitingView: BaseView {
         $0.numberOfLines = 0
         $0.textAlignment = .center
         
-        let text = "waiting_description".localized
+        let text = Strings.waitingDescription
         let attributedString = NSMutableAttributedString(string: text)
-        attributedString.addAttribute(
-            .foregroundColor,
-            value: UIColor.green,
-            range: (text as NSString).range(of: "주말을 제외한 평일 기준 약 2-5일")
-        )
+        let highlightRange = (text as NSString).range(of: Strings.waitingDescriptionHighlight)
+        if highlightRange.location != NSNotFound {
+            attributedString.addAttribute(.foregroundColor, value: UIColor.green, range: highlightRange)
+        }
         
         $0.attributedText = attributedString
     }
@@ -82,6 +81,16 @@ final class WaitingView: BaseView {
         $0.titleLabel?.font = .medium(size: 14)
     }
     
+    private let logoutNoticeLabel: UILabel = {
+        let label = UILabel()
+        label.font = .regular(size: 12)
+        label.textColor = .gray50
+        label.text = Strings.waitingLogoutNotice
+        label.textAlignment = .center
+        label.numberOfLines = 0
+        return label
+    }()
+    
     override func setup() {
         self.backgroundColor = .gray95
         self.scrollViewContainerView.addSubViews([
@@ -99,7 +108,8 @@ final class WaitingView: BaseView {
             self.scrollView,
             self.gradientationView,
             self.questionButton,
-            self.logoutButton
+            self.logoutButton,
+            self.logoutNoticeLabel
         ])
         self.setupGradient()
     }
@@ -174,7 +184,13 @@ final class WaitingView: BaseView {
         
         self.logoutButton.snp.makeConstraints { make in
             make.centerX.equalToSuperview()
-            make.bottom.equalTo(self.safeAreaLayoutGuide)
+            make.bottom.equalTo(self.logoutNoticeLabel.snp.top)
+        }
+        
+        self.logoutNoticeLabel.snp.makeConstraints { make in
+            make.leading.equalToSuperview().offset(24)
+            make.trailing.equalToSuperview().offset(-24)
+            make.bottom.equalTo(self.safeAreaLayoutGuide).offset(-8)
         }
     }
     
