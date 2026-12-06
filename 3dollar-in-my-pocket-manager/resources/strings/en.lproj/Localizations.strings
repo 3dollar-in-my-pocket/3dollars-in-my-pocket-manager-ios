@@ -10,6 +10,8 @@
 "error_time_out" = "알 수 없는 에러입니다.\n잠시후 다시 시도해주세요.";
 "error_fail_decode" = "알 수 없는 형태의 데이터입니다.";
 "error_nil_value" = "값이 없습니다.";
+"error_kakao_signin" = "카카오 로그인에 실패했어요.\n잠시 후 다시 시도해주세요.";
+"error_kakao_signin_empty_token" = "카카오 로그인 토큰이 비었어요.\n다시 시도해주세요.";
 
 // HTTP Error
 "http_error_bad_request" = "요청에 오류가 있습니다.\n다시 확인해주세요.";

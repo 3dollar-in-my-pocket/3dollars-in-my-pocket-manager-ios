@@ -57,6 +57,12 @@ internal enum Strings {
   internal static let editScheduleWorkTime = Strings.tr("Localizations", "edit_schedule_work_time", fallback: "영업 시간")
   /// 알 수 없는 형태의 데이터입니다.
   internal static let errorFailDecode = Strings.tr("Localizations", "error_fail_decode", fallback: "알 수 없는 형태의 데이터입니다.")
+  /// 카카오 로그인에 실패했어요.
+  /// 잠시 후 다시 시도해주세요.
+  internal static let errorKakaoSignin = Strings.tr("Localizations", "error_kakao_signin", fallback: "카카오 로그인에 실패했어요.\n잠시 후 다시 시도해주세요.")
+  /// 카카오 로그인 토큰이 비었어요.
+  /// 다시 시도해주세요.
+  internal static let errorKakaoSigninEmptyToken = Strings.tr("Localizations", "error_kakao_signin_empty_token", fallback: "카카오 로그인 토큰이 비었어요.\n다시 시도해주세요.")
   /// 값이 없습니다.
   internal static let errorNilValue = Strings.tr("Localizations", "error_nil_value", fallback: "값이 없습니다.")
   /// 알 수 없는 에러입니다.
