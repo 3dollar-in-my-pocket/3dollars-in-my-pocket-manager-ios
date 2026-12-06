@@ -4,7 +4,6 @@ import NMapsMap
 
 final class HomeView: BaseView {
     enum Constant {
-        static let gangnamStationFallbackLocation = CLLocation(latitude: 127.027681, longitude: 37.497970)
         static let otherStoreMarkerSize: CGFloat = 24
         static let selectedOtherStoreMarkerSize: CGFloat = 32
         static let selectedOtherStoreMarkerZIndex = 100
@@ -189,16 +188,9 @@ final class HomeView: BaseView {
         let isOpen = store.openStatus.status == .open
         centerMarker.isHidden = isOpen
         
-        guard isOpen else { return }
-        if store.location != nil {
-            let position = NMGLatLng(
-                lat: store.location?.latitude ?? Constant.gangnamStationFallbackLocation.coordinate.latitude,
-                lng: store.location?.longitude ?? Constant.gangnamStationFallbackLocation.coordinate.longitude
-            )
-            
-            marker.position = position
-            marker.mapView = mapView
-        }
+        guard isOpen, let location = store.location else { return }
+        marker.position = NMGLatLng(lat: location.latitude, lng: location.longitude)
+        marker.mapView = mapView
     }
     
     func setupAvailableArea(location: CLLocation) {

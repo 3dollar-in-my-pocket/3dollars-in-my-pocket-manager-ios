@@ -135,15 +135,7 @@ struct AuthService: AuthServiceType {
     
     func signinDemo(code: String) -> Observable<LoginResponse> {
         return .create { observer in
-            let urlString = HTTPUtils.url + "/boss/login/demo"
-            let headers = HTTPUtils.jsonHeader()
-            
-            HTTPUtils.defaultSession.request(
-                urlString,
-                method: .post,
-                parameters: ["code": code],
-                headers: headers
-            )
+            HTTPUtils.defaultSession.request(DemoLoginRequest(code: code))
             .responseData(completionHandler: { response in
                 if response.isSuccess() {
                     observer.processValue(type: LoginResponse.self, response: response)
@@ -154,5 +146,19 @@ struct AuthService: AuthServiceType {
             
             return Disposables.create()
         }
+    }
+}
+
+struct DemoLoginRequest: URLRequestConvertible {
+    let code: String
+
+    func asURLRequest() throws -> URLRequest {
+        let request = try URLRequest(
+            url: HTTPUtils.url + "/boss/login/demo",
+            method: .post,
+            headers: HTTPUtils.jsonHeader()
+        )
+
+        return try URLEncoding.queryString.encode(request, with: ["code": code])
     }
 }

@@ -56,8 +56,6 @@ final class MainTabController: UITabBarController {
                 extraParameters: [.tab: "home"]
             ))
             
-            self.tabBar.overrideUserInterfaceStyle = .light
-            
         case .myPage:
             LogManager.shared.sendEvent(.init(
                 screen: .mainTab,
@@ -65,10 +63,7 @@ final class MainTabController: UITabBarController {
                 extraParameters: [.tab: "my"]
             ))
             
-            self.tabBar.overrideUserInterfaceStyle = .light
-            
         case .ai:
-            self.tabBar.overrideUserInterfaceStyle = .light
             LogManager.shared.sendEvent(.init(
                 screen: .mainTab,
                 eventName: .tapBottomTab,
@@ -81,8 +76,27 @@ final class MainTabController: UITabBarController {
                 eventName: .tapBottomTab,
                 extraParameters: [.tab: "setting"]
             ))
-            
-            self.tabBar.overrideUserInterfaceStyle = .dark
+        }
+        
+        applyTabBarStyle(for: tabBarTag)
+    }
+    
+    @discardableResult
+    func select(tab: TabBarTag) -> UIViewController? {
+        guard let index = tabBar.items?.firstIndex(where: { $0.tag == tab.rawValue }),
+              let viewController = viewControllers?[safe: index] else { return nil }
+        
+        selectedIndex = index
+        applyTabBarStyle(for: tab)
+        return viewController
+    }
+    
+    private func applyTabBarStyle(for tab: TabBarTag) {
+        switch tab {
+        case .home, .myPage, .ai:
+            tabBar.overrideUserInterfaceStyle = .light
+        case .setting:
+            tabBar.overrideUserInterfaceStyle = .dark
         }
     }
     

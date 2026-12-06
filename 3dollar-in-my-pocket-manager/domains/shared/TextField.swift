@@ -154,7 +154,8 @@ extension Reactive where Base: TextField {
 }
 
 extension TextField {
-    func setDatePicker() {
+    func setDatePicker(minuteInterval: Int = 1) {
+        datePicker.minuteInterval = minuteInterval
         let toolbar = UIToolbar()
         let doneButton = UIBarButtonItem().then {
             $0.title = "완료"

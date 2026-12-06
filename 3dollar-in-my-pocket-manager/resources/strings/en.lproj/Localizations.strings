@@ -10,6 +10,8 @@
 "error_time_out" = "알 수 없는 에러입니다.\n잠시후 다시 시도해주세요.";
 "error_fail_decode" = "알 수 없는 형태의 데이터입니다.";
 "error_nil_value" = "값이 없습니다.";
+"error_kakao_signin" = "카카오 로그인에 실패했어요.\n잠시 후 다시 시도해주세요.";
+"error_kakao_signin_empty_token" = "카카오 로그인 토큰이 비었어요.\n다시 시도해주세요.";
 
 // HTTP Error
 "http_error_bad_request" = "요청에 오류가 있습니다.\n다시 확인해주세요.";
@@ -87,7 +89,8 @@
 
 // Waiting
 "waiting_title" = "신청 완료!";
-"waiting_description" = "사장님! 소중한 정보를 입력해주셔서 감사합니다.\n심사는 지원한 날로부터 주말을 제외한 평일 기준 약 2-5일 소요될 수 있어요. 최대한 빠르게 처리하여 사장님의 영업을 도와드릴 테니 조금만 기다려주세요 :)";
+"waiting_description" = "사장님! 소중한 정보를 입력해주셔서 감사합니다.\n심사는 지원한 날로부터 영업일 기준 1일 안에 완료돼요. 최대한 빠르게 처리하여 사장님의 영업을 도와드릴 테니 조금만 기다려주세요 :)";
+"waiting_description_highlight" = "영업일 기준 1일 안";
 "waiting_bottom_description_1" = "사장님이 영업 시작 버튼을 누르면\n근처 고객들에게 홍보 돼요!";
 "waiting_question_button" = "문의하기";
 "waiting_logout" = "로그아웃";

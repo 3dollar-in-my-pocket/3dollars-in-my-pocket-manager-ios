@@ -4,8 +4,6 @@ import Combine
 extension HomeViewModel {
     enum Constant {
         static let aroundDistance = 1
-        static let gangnamStationLocation = CLLocation(latitude: 37.497941, longitude: 127.027616)
-
         static let maximumOpenDistance: Double = 100
         static let addressRefetchMinimumDistance: CLLocationDistance = 30
         static let addressDebounceInterval: DispatchQueue.SchedulerTimeType.Stride = .milliseconds(700)
@@ -54,7 +52,7 @@ extension HomeViewModel {
         let addressRepository: AddressRepository
         let storeRepository: StoreRepository
         let preferenceRepository: PreferenceRepository
-        let locationManager: CLLocationManager
+        let locationManager: LocationRequesting
         var preference: Preference
         let logManager: LogManagerProtocol
         let globalEventService: GlobalEventServiceType
@@ -64,7 +62,7 @@ extension HomeViewModel {
             addressRepository: AddressRepository = AddressRepositoryImpl(),
             storeRepository: StoreRepository = StoreRepositoryImpl(),
             preferenceRepository: PreferenceRepository = PreferenceRepositoryImpl(),
-            locationManager: CLLocationManager = CLLocationManager(),
+            locationManager: LocationRequesting = CLLocationManager(),
             preference: Preference = Preference.shared,
             logManager: LogManagerProtocol = LogManager.shared,
             globalEventService: GlobalEventServiceType = GlobalEventService.shared,
@@ -225,9 +223,9 @@ final class HomeViewModel: BaseViewModel {
                 fetchAddressIfNeeded(location: addressLocation(cameraLocation: location))
             } catch {
                 output.route.send(.showErrorAlert(error))
-                output.cameraLocation.send(Constant.gangnamStationLocation)
-                output.myLocation.send(Constant.gangnamStationLocation)
-                fetchAddressIfNeeded(location: addressLocation(cameraLocation: Constant.gangnamStationLocation))
+                output.cameraLocation.send(.gangnamStation)
+                output.myLocation.send(.gangnamStation)
+                fetchAddressIfNeeded(location: addressLocation(cameraLocation: .gangnamStation))
             }
         }
     }

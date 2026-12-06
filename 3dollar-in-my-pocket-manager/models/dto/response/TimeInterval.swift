@@ -12,3 +12,11 @@ struct OperatingHours: Decodable, Hashable {
         self.startTime = startTime
     }
 }
+
+extension OperatingHours {
+    static func onTheHour(of date: Date, calendar: Calendar = .current) -> OperatingHours {
+        let hour = calendar.component(.hour, from: date)
+        let time = String(format: "%02d:00", hour)
+        return OperatingHours(endTime: time, startTime: time)
+    }
+}
