@@ -216,7 +216,7 @@ Text("제목").foregroundStyle(Color(red: 1, green: 0, blue: 0))   // ❌ SwiftU
 
 **이유** — 길이 자체가 문제가 아니라 **변경 하나가 건드리는 상태가 많아지는 것**이 문제다. 상태가 얽히면 TC 하나를 검증하려고 무관한 상태까지 세팅해야 하고, AI의 수정 범위도 넓어진다. AI는 기존 파일에 덧붙이지 먼저 쪼개자고 하지 않으므로, 사람이 diff를 안 보는 이 프로세스에선 기계적인 멈춤 지점이 하나는 있어야 한다. 반대로 코드 UI(SnapKit)는 책임이 하나여도 300줄을 쉽게 넘기므로, 낮은 임계값은 가짜 분리(같은 파일 `extension`으로 옮기기 — `type_body_length`는 extension을 세지 않는다)만 부른다.
 
-**좋은 예** — 화면이 여러 기능을 가지면 섹션·기능 단위 하위 ViewModel(`XxxCellViewModel`)로 나누고 상위는 조합만 한다(`StatisticsViewModel` + `StatisticsFeedbackCountCellViewModel`). 셀 하나의 레이아웃이 길어 500줄을 넘으면 사유를 단다.
+**좋은 예** — 화면이 여러 기능을 가지면 섹션·기능 단위 하위 ViewModel(`XxxCellViewModel`)로 나누고 상위는 조합만 한다(`StatisticsViewModel` + `ReviewItemViewModel`). 셀 하나의 레이아웃이 길어 500줄을 넘으면 사유를 단다.
 
 ```swift
 // swiftlint:disable:next type_body_length - 셀 하나의 레이아웃만 담당(서브뷰 선언·제약이 길 뿐 상태 없음)

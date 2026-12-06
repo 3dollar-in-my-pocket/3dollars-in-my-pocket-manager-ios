@@ -44,7 +44,6 @@ final class MyPageViewModel: BaseViewModel {
         self.dependency = dependency
         super.init()
         bind()
-        bindStatisticsViewModel()
     }
     
     private func bind() {
@@ -89,13 +88,6 @@ final class MyPageViewModel: BaseViewModel {
             output.showCouponTooltip.send(false)
         }
         return true
-    }
-    
-    private func bindStatisticsViewModel() {
-        statisticsViewModel.output.didTapMessage
-            .map { MyPageSubTabType.message }
-            .subscribe(input.didTapSubTab)
-            .store(in: &statisticsViewModel.cancellables)
     }
     
     private func showCouponBadgeIfNeeded() {

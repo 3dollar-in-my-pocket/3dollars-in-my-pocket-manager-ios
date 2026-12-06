@@ -18,7 +18,6 @@ enum ScreenName: String {
     case message
     case messageSendingBottomSheet
     case messageConfirmDialog
-    case feedbackDetail
     case ai
     case registerCoupon
     case coupon
