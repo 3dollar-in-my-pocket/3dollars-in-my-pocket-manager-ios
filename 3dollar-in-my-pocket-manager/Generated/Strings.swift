@@ -383,8 +383,8 @@ internal enum Strings {
     /// 대표 정보 수정
     internal static let title = Strings.tr("Localizations", "edit_store_info.title", fallback: "대표 정보 수정")
     internal enum ContactNumber {
-      /// 고객들에게 알리고 싶은 연락처를 적어주세요! ('-' 포함)
-      internal static let placeholder = Strings.tr("Localizations", "edit_store_info.contact_number.placeholder", fallback: "고객들에게 알리고 싶은 연락처를 적어주세요! ('-' 포함)")
+      /// 고객들에게 알리고 싶은 연락처를 적어주세요!
+      internal static let placeholder = Strings.tr("Localizations", "edit_store_info.contact_number.placeholder", fallback: "고객들에게 알리고 싶은 연락처를 적어주세요!")
     }
     internal enum Photo {
       /// 대표
@@ -540,6 +540,10 @@ internal enum Strings {
       /// 가게정보
       internal static let storeInfo = Strings.tr("Localizations", "my_page.sub_tab.store_info", fallback: "가게정보")
     }
+  }
+  internal enum MyStoreInfo {
+    /// 손님에게 보이는 내 가게
+    internal static let customerStoreView = Strings.tr("Localizations", "my_store_info.customer_store_view", fallback: "손님에게 보이는 내 가게")
   }
   internal enum Preference {
     /// 영업 설정

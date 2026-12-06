@@ -106,6 +106,7 @@
 
 // My Store Info
 "my_store_info_introduction_placeholder" = "손님들에게 하고 싶은 말을 적어주세요!\nex) 오전에 오시면 서비스가 있습니다!";
+"my_store_info.customer_store_view" = "손님에게 보이는 내 가게";
 "my_store_info_header_introduction" = "사장님 한마디";
 "my_store_info_header_introduction_button" = "정보 수정";
 "my_store_info_header_menus" = "메뉴 정보";
@@ -137,7 +138,7 @@
 "edit_store_info.photo.representative" = "대표";
 "edit_store_info.contact_number" = "연락처";
 "edit_store_info.not_exist" = "없음";
-"edit_store_info.contact_number.placeholder" = "고객들에게 알리고 싶은 연락처를 적어주세요! ('-' 포함)";
+"edit_store_info.contact_number.placeholder" = "고객들에게 알리고 싶은 연락처를 적어주세요!";
 
 // Edit Schedule
 "edit_schedule_title" = "일정 관리";
