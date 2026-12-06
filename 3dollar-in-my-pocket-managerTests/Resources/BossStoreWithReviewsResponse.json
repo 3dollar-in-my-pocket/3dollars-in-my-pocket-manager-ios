@@ -1,0 +1,146 @@
+{
+  "bossStoreId": "boss-store-1",
+  "isOwner": true,
+  "name": "가슴속 붕어빵",
+  "rating": 4.5,
+  "location": {
+    "latitude": 37.4979,
+    "longitude": 127.0276
+  },
+  "address": {
+    "fullAddress": "서울특별시 강남구 강남대로 396"
+  },
+  "representativeImages": [
+    {
+      "imageUrl": "https://example.com/store-1.png"
+    },
+    {
+      "imageUrl": "https://example.com/store-2.png"
+    }
+  ],
+  "introduction": "따끈한 붕어빵",
+  "snsUrl": "https://instagram.com/boss",
+  "menus": [
+    {
+      "name": "팥붕어빵",
+      "price": 1000,
+      "imageUrl": "https://example.com/menu-1.png"
+    },
+    {
+      "name": "슈크림붕어빵",
+      "price": 1500,
+      "imageUrl": "https://example.com/menu-2.png"
+    }
+  ],
+  "appearanceDays": [
+    {
+      "dayOfTheWeek": "FRIDAY",
+      "locationDescription": "강남역 11번 출구",
+      "openingHours": {
+        "startTime": "17:00",
+        "endTime": "22:00"
+      }
+    },
+    {
+      "dayOfTheWeek": "MONDAY",
+      "locationDescription": "역삼역 3번 출구",
+      "openingHours": {
+        "startTime": "11:00",
+        "endTime": "15:00"
+      }
+    }
+  ],
+  "categories": [],
+  "accountNumbers": [],
+  "contactsNumbers": [
+    {
+      "number": "010-1234-5678",
+      "description": null
+    }
+  ],
+  "openStatus": {
+    "status": "CLOSED",
+    "openStartDateTime": null
+  },
+  "distance": 0,
+  "favorite": {
+    "subscriberCount": 3
+  },
+  "reviews": {
+    "contents": [
+      {
+        "reviewId": "review-1",
+        "rating": 5,
+        "contents": "팥이 꽉 차 있어요",
+        "images": [],
+        "status": "POSTED",
+        "writer": {
+          "userId": 1,
+          "name": "손님1",
+          "socialType": "KAKAO",
+          "medal": {
+            "medalId": 1,
+            "name": "붕어빵 챌린저",
+            "iconUrl": null,
+            "disableIconUrl": null,
+            "createdAt": null,
+            "updatedAt": null
+          }
+        },
+        "stickers": [
+          {
+            "stickerId": "LIKE",
+            "emoji": "❤️",
+            "count": 0,
+            "reactedByMe": false
+          }
+        ],
+        "comments": {
+          "contents": []
+        },
+        "createdAt": "2026-12-01T10:00:00",
+        "updatedAt": "2026-12-01T10:00:00"
+      },
+      {
+        "reviewId": "review-2",
+        "rating": 4,
+        "contents": "슈크림 맛있어요",
+        "images": [],
+        "status": "POSTED",
+        "writer": {
+          "userId": 2,
+          "name": "손님2",
+          "socialType": "KAKAO",
+          "medal": {
+            "medalId": 1,
+            "name": "붕어빵 챌린저",
+            "iconUrl": null,
+            "disableIconUrl": null,
+            "createdAt": null,
+            "updatedAt": null
+          }
+        },
+        "stickers": [
+          {
+            "stickerId": "LIKE",
+            "emoji": "❤️",
+            "count": 0,
+            "reactedByMe": false
+          }
+        ],
+        "comments": {
+          "contents": []
+        },
+        "createdAt": "2026-12-01T10:00:00",
+        "updatedAt": "2026-12-01T10:00:00"
+      }
+    ],
+    "cursor": {
+      "nextCursor": "review-2",
+      "hasMore": true,
+      "totalCount": 12
+    }
+  },
+  "createdAt": "2026-01-01T00:00:00",
+  "updatedAt": "2026-01-01T00:00:00"
+}
