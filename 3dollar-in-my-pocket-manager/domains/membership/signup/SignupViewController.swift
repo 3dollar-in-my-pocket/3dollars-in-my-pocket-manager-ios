@@ -25,7 +25,6 @@ final class SignupViewController: BaseViewController, View, SignupCoordinator {
             socialType: socialType,
             token: token,
             name: name,
-            categoryService: CategoryService(),
             imageService: ImageService(),
             authService: AuthService(),
             logManager: LogManager.shared
