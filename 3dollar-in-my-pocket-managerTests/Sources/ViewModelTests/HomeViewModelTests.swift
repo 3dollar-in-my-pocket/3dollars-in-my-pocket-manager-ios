@@ -19,10 +19,10 @@ final class HomeViewModelTests: XCTestCase {
     func test_TH1703_TC2_현재위치를못얻으면_카메라와내위치와주소요청이강남역좌표로나간다() async throws {
         let locationRequester = MockLocationRequester()
         locationRequester.result = .failure(LocationError.denied)
-        let mapRepository = MockMapRepository()
-        mapRepository.searchAddressResult = .success("서울 강남구 강남대로 396")
+        let addressRepository = MockAddressRepository()
+        addressRepository.defaultResult = .success(AddressResponse(fullAddress: "서울 강남구 강남대로 396"))
         let viewModel = HomeViewModel(dependency: .init(
-            mapRepository: mapRepository,
+            addressRepository: addressRepository,
             locationManager: locationRequester,
             logManager: MockLogManager()
         ))
@@ -32,7 +32,7 @@ final class HomeViewModelTests: XCTestCase {
         try await waitUntil { viewModel.output.address.value == "서울 강남구 강남대로 396" }
         let cameraLocation = try XCTUnwrap(viewModel.output.cameraLocation.value).coordinate
         let myLocation = try XCTUnwrap(viewModel.output.myLocation.value).coordinate
-        let searchAddressCall = try XCTUnwrap(mapRepository.searchAddressCalls.first)
+        let searchAddressCall = try XCTUnwrap(addressRepository.requestedCoordinates.first)
         XCTAssertEqual(cameraLocation.latitude, gangnamStationLatitude, accuracy: accuracy)
         XCTAssertEqual(cameraLocation.longitude, gangnamStationLongitude, accuracy: accuracy)
         XCTAssertEqual(myLocation.latitude, gangnamStationLatitude, accuracy: accuracy)
