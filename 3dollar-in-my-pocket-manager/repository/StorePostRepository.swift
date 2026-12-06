@@ -9,6 +9,8 @@ protocol StorePostRepository {
     func deletePost(storeId: String, postId: String) async -> ApiResult<String>
     
     func editPost(storeId: String, postId: String, input: PostCreateApiRequest) async -> ApiResult<StorePostApiResponse>
+    
+    func replaceNewsPostStickers(storeId: String, postId: String, input: StickersReplaceRequest) async -> ApiResult<String>
 }
 
 
@@ -27,5 +29,9 @@ final class StorePostRepositoryImpl: StorePostRepository {
     
     func editPost(storeId: String, postId: String, input: PostCreateApiRequest) async -> ApiResult<StorePostApiResponse> {
         return await StorePostApi.editPost(storeId: storeId, postId: postId, input: input).asyncRequest()
+    }
+    
+    func replaceNewsPostStickers(storeId: String, postId: String, input: StickersReplaceRequest) async -> ApiResult<String> {
+        return await StorePostApi.replaceNewsPostStickers(storeId: storeId, postId: postId, input: input).asyncRequest()
     }
 }

@@ -143,7 +143,10 @@ final class StorePostViewModel {
     }
     
     private func createPostCellViewModel(from storePost: StorePostApiResponse) -> StorePostCellViewModel {
-        let viewModel = StorePostCellViewModel(storePost: storePost)
+        let viewModel = StorePostCellViewModel(
+            storePost: storePost,
+            dependency: .init(storePostRepository: dependency.storePostRepository, preference: dependency.preference)
+        )
         
         viewModel.output.didTapEdit
             .subscribe(input.didTapEdit)
@@ -151,6 +154,11 @@ final class StorePostViewModel {
         
         viewModel.output.didTapDelete
             .subscribe(input.didTapDelete)
+            .store(in: &viewModel.cancellables)
+        
+        viewModel.output.showErrorAlert
+            .map { Route.showErrorAlert(error: $0) }
+            .subscribe(output.route)
             .store(in: &viewModel.cancellables)
         return viewModel
     }
@@ -189,7 +197,7 @@ final class StorePostViewModel {
             .sink(receiveValue: { (owner: StorePostViewModel, post: StorePostApiResponse) in
                 if let targetIndex = owner.output.postCellViewModelList.value.firstIndex(where: { $0.output.storePost.postId == post.postId }) {
                     let postList = owner.output.postCellViewModelList.value
-                    postList[targetIndex].output.storePost = post
+                    postList[targetIndex].update(storePost: post)
                     owner.output.postCellViewModelList.send(postList)
                 }
             })

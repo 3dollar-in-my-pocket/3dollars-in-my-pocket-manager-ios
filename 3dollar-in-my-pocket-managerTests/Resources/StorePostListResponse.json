@@ -1,0 +1,51 @@
+{
+  "contents": [
+    {
+      "postId": "news-post-1",
+      "body": "오늘도 영업합니다",
+      "sections": [],
+      "isOwner": true,
+      "store": {
+        "storeType": "BOSS_STORE",
+        "storeId": "boss-store-1",
+        "isOwner": true,
+        "account": null,
+        "storeName": "가슴속 붕어빵",
+        "address": null,
+        "location": null,
+        "categories": [],
+        "isDeleted": false,
+        "activitiesStatus": "RECENT_ACTIVITY",
+        "createdAt": "2026-01-01T00:00:00",
+        "updatedAt": "2026-01-01T00:00:00"
+      },
+      "stickers": [{ "stickerId": "LIKE", "emoji": "❤️", "count": 2, "reactedByMe": false }],
+      "createdAt": "2026-12-01T10:00:00",
+      "updatedAt": "2026-12-01T10:00:00"
+    },
+    {
+      "postId": "news-post-2",
+      "body": "신메뉴 나왔어요",
+      "sections": [],
+      "isOwner": true,
+      "store": {
+        "storeType": "BOSS_STORE",
+        "storeId": "boss-store-1",
+        "isOwner": true,
+        "account": null,
+        "storeName": "가슴속 붕어빵",
+        "address": null,
+        "location": null,
+        "categories": [],
+        "isDeleted": false,
+        "activitiesStatus": "RECENT_ACTIVITY",
+        "createdAt": "2026-01-01T00:00:00",
+        "updatedAt": "2026-01-01T00:00:00"
+      },
+      "stickers": [],
+      "createdAt": "2026-11-30T10:00:00",
+      "updatedAt": "2026-11-30T10:00:00"
+    }
+  ],
+  "cursor": { "hasMore": false, "nextCursor": null }
+}

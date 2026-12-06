@@ -137,6 +137,8 @@ extension ReviewListViewController: UICollectionViewDelegateFlowLayout {
                     height: ReviewListItemCell.Layout.calculateHeight(review: viewModel.output.review)
                 )
             }
+        case .empty:
+            return CGSize(width: UIUtils.windowBounds.width, height: StatisticsReviewEmptyCell.Layout.height)
         }
     }
     
