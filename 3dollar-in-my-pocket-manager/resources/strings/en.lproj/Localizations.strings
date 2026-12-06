@@ -94,6 +94,11 @@
 "waiting_bottom_description_1" = "사장님이 영업 시작 버튼을 누르면\n근처 고객들에게 홍보 돼요!";
 "waiting_question_button" = "문의하기";
 "waiting_logout" = "로그아웃";
+"waiting_logout_notice" = "로그아웃하면 심사 결과 알림을 받을 수 없어요.";
+"waiting_approved_title" = "가입이 승인됐어요";
+"waiting_approved_message" = "이제 가슴속 3천원 사장님 앱을 사용할 수 있어요.";
+"waiting_rejected_title" = "가입 신청이 반려됐어요";
+"waiting_rejected_message" = "자세한 내용은 카카오톡 채널로 문의해 주세요.";
 
 // My Page
 "my_page.sub_tab.store_info" = "가게정보";
@@ -223,10 +228,10 @@
 
 // MARK: Preference
 "preference.title" = "영업 설정";
-"preference.remove_location_on_close.title" = "영업 종료 시 위치 노출";
-"preference.remove_location_on_close.description" = "엽업 종료 시에도 위치가 손님들에게 공개됩니다.";
+"preference.remove_location_on_close.title" = "영업 종료 후에도 위치 표시";
+"preference.remove_location_on_close.description" = "영업이 끝나도 마지막 영업 위치가 손님들에게 표시돼요.";
 "preference.auto_open_close_control.title" = "영업 상태 자동 변경";
-"preference.auto_open_close_control.description" = "설정한 영업 일정에 따라 자동으로 영업 상태가 변경됩니다.";
+"preference.auto_open_close_control.description" = "설정한 영업시간에 맞춰 자동으로 영업을 시작하고 종료해요.\n※ 영업시간 설정이 필요해요.";
 
 // MARK: Message
 "message.overview.user_count_format" = "%d명";
