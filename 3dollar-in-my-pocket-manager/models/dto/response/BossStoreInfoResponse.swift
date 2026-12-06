@@ -16,7 +16,6 @@ struct BossStoreResponse: Decodable, Hashable {
     var openStatus: BossStoreOpenStatusResponse
     let distance: Int
     let favorite: StoreFavoriteResponse
-    let feedbacks: [FeedbackCountWithRatioResponse]
     let reviews: ContentListWithCursorAndCount<StoreReviewResponse>
     let createdAt: String?
     let updatedAt: String?

@@ -2,7 +2,15 @@ import Foundation
 import CoreLocation
 import Combine
 
-extension CLLocationManager {
+extension CLLocation {
+    static let gangnamStation = CLLocation(latitude: 37.497941, longitude: 127.027616)
+}
+
+protocol LocationRequesting {
+    func requestLocation() async throws -> CLLocation
+}
+
+extension CLLocationManager: LocationRequesting {
     func requestLocation() async throws -> CLLocation {
         let delegate = LocationManagerDelegate()
         self.delegate = delegate

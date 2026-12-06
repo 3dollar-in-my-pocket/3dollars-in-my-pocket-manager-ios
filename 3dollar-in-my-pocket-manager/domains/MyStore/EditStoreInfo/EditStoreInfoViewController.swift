@@ -71,6 +71,10 @@ final class EditStoreInfoViewController: BaseViewController {
             .subscribe(viewModel.input.deletePhoto)
             .store(in: &cancellables)
         
+        editStoreInfoView.photoView.didMovePhoto
+            .subscribe(viewModel.input.movePhoto)
+            .store(in: &cancellables)
+        
         editStoreInfoView.saveButton.tapPublisher
             .subscribe(viewModel.input.didTapSave)
             .store(in: &cancellables)
@@ -250,6 +254,16 @@ extension EditStoreInfoViewController: UICollectionViewDelegate {
         } else if collectionView == editStoreInfoView.photoView.collectionView && indexPath.item == 0 {
             viewModel.input.didTapAddPhoto.send(())
         }
+    }
+    
+    func collectionView(
+        _ collectionView: UICollectionView,
+        targetIndexPathForMoveOfItemFromOriginalIndexPath originalIndexPath: IndexPath,
+        atCurrentIndexPath currentIndexPath: IndexPath,
+        toProposedIndexPath proposedIndexPath: IndexPath
+    ) -> IndexPath {
+        guard collectionView == editStoreInfoView.photoView.collectionView else { return proposedIndexPath }
+        return editStoreInfoView.photoView.targetIndexPathForMove(proposedIndexPath: proposedIndexPath)
     }
     
     func collectionView(_ collectionView: UICollectionView, didDeselectItemAt indexPath: IndexPath) {

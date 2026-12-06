@@ -6,14 +6,10 @@ struct StatisticsSection: Hashable {
 }
 
 enum StatisticsSectionType: Hashable {
-    case bookmark
-    case feedback
     case review(totalReviewCount: Int, rating: Double)
 }
 
 enum StatisticsSectionItem: Hashable {
-    case bookmarkCount(StatisticsBookmarkCountCellViewModel)
-    case feedback(StatisticsFeedbackCountCellViewModel)
     case emptyReview
     case review(ReviewItemViewModel)
 }
@@ -25,14 +21,6 @@ final class StatisticsDataSource: UICollectionViewDiffableDataSource<StatisticsS
     init(collectionView: UICollectionView, viewModel: StatisticsViewModel) {
         super.init(collectionView: collectionView) { collectionView, indexPath, itemIdentifier in
             switch itemIdentifier {
-            case .bookmarkCount(let viewModel):
-                let cell: StatisticsBookmarkCountCell = collectionView.dequeueReusableCell(indexPath: indexPath)
-                cell.bind(viewModel: viewModel)
-                return cell
-            case .feedback(let viewModel):
-                let cell: StatisticsFeedbackCountCell = collectionView.dequeueReusableCell(indexPath: indexPath)
-                cell.bind(viewModel: viewModel)
-                return cell
             case .emptyReview:
                 let cell: StatisticsReviewEmptyCell = collectionView.dequeueReusableCell(indexPath: indexPath)
                 return cell
@@ -73,8 +61,6 @@ final class StatisticsDataSource: UICollectionViewDiffableDataSource<StatisticsS
         }
         
         collectionView.register([
-            StatisticsBookmarkCountCell.self,
-            StatisticsFeedbackCountCell.self,
             StatisticsReviewEmptyCell.self,
             StatisticsReviewCell.self,
             StatisticsReviewReportedCell.self

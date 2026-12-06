@@ -2,10 +2,6 @@ import Foundation
 import Combine
 
 extension StatisticsViewModel {
-    enum Constants {
-        static let feedbackSize = 3
-    }
-    
     struct Input {
         let viewDidLoad = PassthroughSubject<Void, Never>()
         let refresh = PassthroughSubject<Void, Never>()
@@ -16,25 +12,19 @@ extension StatisticsViewModel {
     struct Output {
         let screenName: ScreenName = .statistics
         let sections = CurrentValueSubject<[StatisticsSection], Never>([])
-        let didTapMessage = PassthroughSubject<Void, Never>()
         let route = PassthroughSubject<Route, Never>()
     }
     
     struct Relay {
-        let didTapMessage = PassthroughSubject<Void, Never>()
-        let didTapSeeMore = PassthroughSubject<Void, Never>()
         let didTapPhoto = PassthroughSubject<(review: StoreReviewResponse, index: Int), Never>()
     }
     
     struct State {
         var store: BossStoreResponse? = nil
-        var feedbackTypes: [FeedbackTypeResponse] = []
-        var feedbacks: [FeedbackCountWithRatioResponse] = []
         var reviews: ContentListWithCursorAndCount<StoreReviewResponse>?
     }
     
     enum Route {
-        case pushFeedbackDetail(FeedbackDetailViewModel)
         case presentPhotoDetail(PhotoDetailViewModel)
         case pushReviewList(ReviewListViewModel)
         case pushReviewDetail(ReviewDetailViewModel)
@@ -42,7 +32,6 @@ extension StatisticsViewModel {
     }
     
     struct Dependency {
-        let feedbackRepository: FeedbackRepository
         let storeRepository: StoreRepository
         let reviewRepository: ReviewRepository
         let logManager: LogManagerProtocol
@@ -50,14 +39,12 @@ extension StatisticsViewModel {
         let globalEventService: GlobalEventServiceType
         
         init(
-            feedbackRepository: FeedbackRepository = FeedbackRepositoryImpl(),
             storeRepository: StoreRepository = StoreRepositoryImpl(),
             reviewRepository: ReviewRepository = ReviewRepositoryImpl(),
             logManager: LogManagerProtocol = LogManager.shared,
             preference: Preference = .shared,
             globalEventService: GlobalEventServiceType = GlobalEventService.shared
         ) {
-            self.feedbackRepository = feedbackRepository
             self.storeRepository = storeRepository
             self.reviewRepository = reviewRepository
             self.logManager = logManager
@@ -108,18 +95,6 @@ final class StatisticsViewModel: BaseViewModel {
     }
     
     private func bindRelay() {
-        relay.didTapMessage
-            .subscribe(output.didTapMessage)
-            .store(in: &cancellables)
-        
-        relay.didTapSeeMore
-            .withUnretained(self)
-            .sink { (owner: StatisticsViewModel, _) in
-                let viewModel = FeedbackDetailViewModel()
-                owner.output.route.send(.pushFeedbackDetail(viewModel))
-            }
-            .store(in: &cancellables)
-        
         relay.didTapPhoto
             .withUnretained(self)
             .sink { (owner: StatisticsViewModel, data) in
@@ -143,13 +118,9 @@ final class StatisticsViewModel: BaseViewModel {
     private func fetchDatas() {
         Task {
             do {
-                let feedbackTypes = try await dependency.feedbackRepository.fetchFeedbackType().get()
-                state.feedbackTypes = feedbackTypes
-                
                 let myStore = try await dependency.storeRepository.fetchMyStore().get()
                 state.store = myStore
                 state.reviews = myStore.reviews
-                state.feedbacks = myStore.feedbacks
                 
                 output.sections.send(createSections())
             } catch {
@@ -160,33 +131,6 @@ final class StatisticsViewModel: BaseViewModel {
     
     private func createSections() -> [StatisticsSection] {
         var sections: [StatisticsSection] = []
-        if let store = state.store {
-            let config = StatisticsBookmarkCountCellViewModel.Config(bookmarkCount: store.favorite.subscriberCount)
-            let viewModel = StatisticsBookmarkCountCellViewModel(config: config)
-            
-            viewModel.output.didTapSendMessage
-                .subscribe(relay.didTapMessage)
-                .store(in: &viewModel.cancellables)
-            sections.append(.init(type: .bookmark, items: [.bookmarkCount(viewModel)]))
-        }
-        
-        let top3Feedbacks = state.feedbacks
-            .filter { $0.count > 0 }
-            .sorted(by: { $0.count > $1.count })
-            .prefix(3)
-        
-        let config = StatisticsFeedbackCountCellViewModel.Config(
-            totalFeedbackCount: state.feedbacks.map { $0.count }.reduce(0, +),
-            feedbackTypes: state.feedbackTypes,
-            top3Feedbacks: Array(top3Feedbacks)
-        )
-        let viewModel = StatisticsFeedbackCountCellViewModel(config: config)
-        
-        viewModel.output.didTapSeeMore
-            .subscribe(relay.didTapSeeMore)
-            .store(in: &viewModel.cancellables)
-        sections.append(.init(type: .feedback, items: [.feedback(viewModel)]))
-        
         if let reviews = state.reviews {
             let totalReviewCount = reviews.cursor.totalCount
             let headerType = StatisticsSectionType.review(

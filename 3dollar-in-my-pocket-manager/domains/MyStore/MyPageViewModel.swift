@@ -5,6 +5,7 @@ extension MyPageViewModel {
         let load = PassthroughSubject<Void, Never>()
         let willAppear = PassthroughSubject<Void, Never>()
         let didTapSubTab = PassthroughSubject<MyPageSubTabType, Never>()
+        let selectSubTabFromDeepLink = PassthroughSubject<MyPageSubTabType, Never>()
     }
     
     struct Output {
@@ -43,7 +44,6 @@ final class MyPageViewModel: BaseViewModel {
         self.dependency = dependency
         super.init()
         bind()
-        bindStatisticsViewModel()
     }
     
     private func bind() {
@@ -64,24 +64,30 @@ final class MyPageViewModel: BaseViewModel {
         input.didTapSubTab
             .withUnretained(self)
             .sink { (owner: MyPageViewModel, subTab: MyPageSubTabType) in
-                guard let selectedIndex = owner.state.subTabs.firstIndex(of: subTab) else { return }
-                owner.output.pageViewControllerIndex.send(selectedIndex)
-                owner.output.selectSubTab.send(subTab)
+                guard owner.selectSubTab(subTab) else { return }
                 owner.sendClickSubTabLog(subTab)
-                
-                if subTab == .coupon {
-                    owner.dependency.preference.shownMyPageCouponTooltip = true
-                    owner.output.showCouponTooltip.send(false)
-                }
+            }
+            .store(in: &cancellables)
+        
+        input.selectSubTabFromDeepLink
+            .withUnretained(self)
+            .sink { (owner: MyPageViewModel, subTab: MyPageSubTabType) in
+                owner.selectSubTab(subTab)
             }
             .store(in: &cancellables)
     }
     
-    private func bindStatisticsViewModel() {
-        statisticsViewModel.output.didTapMessage
-            .map { MyPageSubTabType.message }
-            .subscribe(input.didTapSubTab)
-            .store(in: &statisticsViewModel.cancellables)
+    @discardableResult
+    private func selectSubTab(_ subTab: MyPageSubTabType) -> Bool {
+        guard let selectedIndex = state.subTabs.firstIndex(of: subTab) else { return false }
+        output.pageViewControllerIndex.send(selectedIndex)
+        output.selectSubTab.send(subTab)
+        
+        if subTab == .coupon {
+            dependency.preference.shownMyPageCouponTooltip = true
+            output.showCouponTooltip.send(false)
+        }
+        return true
     }
     
     private func showCouponBadgeIfNeeded() {

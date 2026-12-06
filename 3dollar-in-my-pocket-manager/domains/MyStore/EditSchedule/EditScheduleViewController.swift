@@ -45,6 +45,9 @@ final class EditScheduleViewController: BaseViewController {
             .store(in: &cancellables)
 
         editScheduleView.weekDayStackView.tapPublisher
+            .handleEvents(receiveOutput: { [weak self] _ in
+                self?.commitEditingTimeField()
+            })
             .subscribe(viewModel.input.didTapDayOfTheWeek)
             .store(in: &cancellables)
         
@@ -81,6 +84,10 @@ final class EditScheduleViewController: BaseViewController {
                 owner.handleRoute(route)
             }
             .store(in: &cancellables)
+    }
+    
+    private func commitEditingTimeField() {
+        editScheduleView.endEditing(true)
     }
     
     private func bindStore(_ store: BossStoreResponse) {

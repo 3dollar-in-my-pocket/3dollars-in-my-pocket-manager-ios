@@ -1,0 +1,38 @@
+[
+  {
+    "storeId": "store-1",
+    "bossStoreId": "boss-1",
+    "isOwner": false,
+    "name": "강남 붕어빵",
+    "rating": 4.26,
+    "location": { "latitude": 37.4981, "longitude": 127.0281 },
+    "address": { "fullAddress": "서울특별시 강남구 강남대로 390" },
+    "menus": [],
+    "categories": [
+      { "categoryId": "BUNGEOPPANG", "name": "붕어빵" },
+      { "categoryId": "HOTTEOK", "name": "호떡" },
+      { "categoryId": "TAKOYAKI", "name": "타코야끼" }
+    ],
+    "openStatus": { "status": "OPEN", "openStartDateTime": "2026-12-05T10:00:00" },
+    "distance": 120,
+    "activitiesStatus": "RECENT_ACTIVITY",
+    "createdAt": "2026-01-01T00:00:00",
+    "updatedAt": "2026-01-01T00:00:00"
+  },
+  {
+    "storeId": "store-2",
+    "bossStoreId": "boss-2",
+    "isOwner": false,
+    "name": "역삼 호떡",
+    "rating": 4.0,
+    "location": { "latitude": 37.5001, "longitude": 127.0361 },
+    "address": { "fullAddress": null },
+    "menus": [],
+    "categories": [],
+    "openStatus": { "status": "CLOSED", "openStartDateTime": null },
+    "distance": 1530,
+    "activitiesStatus": "RECENT_ACTIVITY",
+    "createdAt": "2026-01-01T00:00:00",
+    "updatedAt": "2026-01-01T00:00:00"
+  }
+]

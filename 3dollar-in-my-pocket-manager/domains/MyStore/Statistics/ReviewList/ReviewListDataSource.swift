@@ -13,6 +13,7 @@ enum ReviewListSectionType: Hashable {
 enum ReviewListSectionItem: Hashable {
     case overview(totalReviewCount: Int, rating: Double)
     case review(ReviewListItemCellViewModel)
+    case empty
 }
 
 final class ReviewListDataSource: UICollectionViewDiffableDataSource<ReviewListSection, ReviewListSectionItem> {
@@ -35,6 +36,9 @@ final class ReviewListDataSource: UICollectionViewDiffableDataSource<ReviewListS
                     cell.bind(viewModel: viewModel)
                     return cell
                 }
+            case .empty:
+                let cell: StatisticsReviewEmptyCell = collectionView.dequeueReusableCell(indexPath: indexPath)
+                return cell
             }
         }
         
@@ -56,7 +60,8 @@ final class ReviewListDataSource: UICollectionViewDiffableDataSource<ReviewListS
         collectionView.register([
             ReviewOverviewCell.self,
             ReviewListItemCell.self,
-            ReviewListReportedCell.self
+            ReviewListReportedCell.self,
+            StatisticsReviewEmptyCell.self
         ])
         collectionView.registerHeader(ReviewListHeaderView.self)
     }
