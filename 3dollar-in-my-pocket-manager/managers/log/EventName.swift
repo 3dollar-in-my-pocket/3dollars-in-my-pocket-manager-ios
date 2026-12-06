@@ -19,4 +19,5 @@ enum EventName: String {
     case tapStatisticTab
     case signout
     case clickUploadPost
+    case clickAutoOpenCloseSettingGuide
 }
