@@ -26,13 +26,12 @@ final class WaitingView: BaseView {
         $0.numberOfLines = 0
         $0.textAlignment = .center
         
-        let text = "waiting_description".localized
+        let text = Strings.waitingDescription
         let attributedString = NSMutableAttributedString(string: text)
-        attributedString.addAttribute(
-            .foregroundColor,
-            value: UIColor.green,
-            range: (text as NSString).range(of: "주말을 제외한 평일 기준 약 2-5일")
-        )
+        let highlightRange = (text as NSString).range(of: Strings.waitingDescriptionHighlight)
+        if highlightRange.location != NSNotFound {
+            attributedString.addAttribute(.foregroundColor, value: UIColor.green, range: highlightRange)
+        }
         
         $0.attributedText = attributedString
     }
