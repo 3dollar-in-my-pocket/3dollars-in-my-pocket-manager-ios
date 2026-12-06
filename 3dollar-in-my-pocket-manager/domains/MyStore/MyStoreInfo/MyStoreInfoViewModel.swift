@@ -1,3 +1,4 @@
+import Foundation
 import Combine
 
 import ReactorKit
@@ -14,6 +15,7 @@ extension MyStoreInfoViewModel {
         let refresh = PassthroughSubject<Void, Never>()
         let didTapHeaderRightButton = PassthroughSubject<MyStoreInfoSection.SectionType, Never>()
         let didUpdatedAccountInfo = PassthroughSubject<BossStoreAccountNumber, Never>()
+        let didTapCustomerStoreView = PassthroughSubject<Void, Never>()
     }
     
     struct Output {
@@ -33,19 +35,23 @@ extension MyStoreInfoViewModel {
         case pushEditIntroduction(EditIntroductionViewModel)
         case pushEditMenus(EditMenuViewModel)
         case pushEditAppearanceDays(EditScheduleViewModel)
+        case openCustomerStoreView(URL)
         case showErrorAlert(Error)
     }
     
     struct Dependency {
         let storeRepository: StoreRepository
         let logManager: LogManagerProtocol
+        let customerStoreBaseUrl: String
         
         init(
             storeRepository: StoreRepository = StoreRepositoryImpl(),
-            logManager: LogManagerProtocol = LogManager.shared
+            logManager: LogManagerProtocol = LogManager.shared,
+            customerStoreBaseUrl: String = Bundle.userAppStoreUrl
         ) {
             self.storeRepository = storeRepository
             self.logManager = logManager
+            self.customerStoreBaseUrl = customerStoreBaseUrl
         }
     }
 }
@@ -87,6 +93,31 @@ final class MyStoreInfoViewModel: BaseViewModel {
                 owner.handleSectionHeaderButton(sectionType: sectionType)
             }
             .store(in: &cancellables)
+        
+        input.didTapCustomerStoreView
+            .withUnretained(self)
+            .sink { (owner: MyStoreInfoViewModel, _) in
+                owner.openCustomerStoreView()
+            }
+            .store(in: &cancellables)
+    }
+    
+    private func openCustomerStoreView() {
+        guard let storeId = state.store?.bossStoreId,
+              storeId.isNotEmpty,
+              let url = customerStoreUrl(storeId: storeId) else { return }
+        
+        sendClickCustomerStoreViewLog(storeId: storeId)
+        output.route.send(.openCustomerStoreView(url))
+    }
+    
+    private func customerStoreUrl(storeId: String) -> URL? {
+        var components = URLComponents(string: dependency.customerStoreBaseUrl)
+        components?.queryItems = [
+            URLQueryItem(name: "storeId", value: storeId),
+            URLQueryItem(name: "view", value: "expanded")
+        ]
+        return components?.url
     }
     
     private func fetchMyStore() {
@@ -265,6 +296,14 @@ extension MyStoreInfoViewModel {
 }
 
 extension MyStoreInfoViewModel {
+    func sendClickCustomerStoreViewLog(storeId: String) {
+        dependency.logManager.sendEvent(.init(
+            screen: output.screenName,
+            eventName: .clickCustomerStoreView,
+            extraParameters: [.storeId: storeId])
+        )
+    }
+    
     func sendClickRightButtonLog(sectionType: MyStoreInfoSection.SectionType) {
         guard let storeId = state.store?.bossStoreId else { return }
         var eventName: EventName? {

@@ -8,6 +8,7 @@ enum EventName: String {
     case tapBottomTab
     case tapMyTopTab
     case tapEditStoreInfo
+    case clickCustomerStoreView
     case tapEditIntroduction
     case tapEditMenu
     case tapEditSchedule

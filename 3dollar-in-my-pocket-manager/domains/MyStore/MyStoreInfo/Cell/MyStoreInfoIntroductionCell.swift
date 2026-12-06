@@ -44,10 +44,14 @@ final class MyStoreInfoIntroductionCell: BaseCollectionViewCell {
     }
     
     func bind(introduction: String?) {
-        if let introduction = introduction {
-            introductionLabel.text = introduction
-        } else {
+        let trimmedIntroduction = introduction?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        
+        if trimmedIntroduction.isEmpty {
             introductionLabel.text = "my_store_info_introduction_placeholder".localized
+            introductionLabel.textColor = .gray40
+        } else {
+            introductionLabel.text = introduction
+            introductionLabel.textColor = .gray70
         }
     }
 }
