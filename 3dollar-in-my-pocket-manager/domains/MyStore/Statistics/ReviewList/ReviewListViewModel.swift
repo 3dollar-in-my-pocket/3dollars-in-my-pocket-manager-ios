@@ -178,8 +178,9 @@ final class ReviewListViewModel: BaseViewModel {
             let cellViewModel = bindReviewListItemCellViewModel(review: $0)
             return .review(cellViewModel)
         }
+        let isEmpty = reviewItems.isEmpty && state.cursor?.hasMore != true
         
-        sections.append(.init(type: .reviewList(state.sortType), items: reviewItems))
+        sections.append(.init(type: .reviewList(state.sortType), items: isEmpty ? [.empty] : reviewItems))
         return sections
     }
     

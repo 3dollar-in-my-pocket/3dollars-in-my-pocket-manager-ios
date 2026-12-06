@@ -11,15 +11,9 @@ struct StorePostApiResponse: Decodable {
     var sections: [PostSectionApiResponse]
     let isOwner: Bool
     let store: StoreApiResponse
-    let stickers: [StickerResponse]
+    var stickers: [StickerResponse]
     let createdAt: String
     let updatedAt: String
-}
-
-extension StorePostApiResponse {
-    var likeCount: Int {
-        stickers.first?.count ?? 0
-    }
 }
 
 struct PostSectionApiResponse: Decodable, Hashable {

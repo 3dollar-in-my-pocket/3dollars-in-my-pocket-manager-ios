@@ -14,6 +14,7 @@ extension EditStoreInfoViewModel {
         let didTapAddPhoto = PassthroughSubject<Void, Never>()
         let addPhotos = PassthroughSubject<[UIImage], Never>()
         let deletePhoto = PassthroughSubject<Int, Never>()
+        let movePhoto = PassthroughSubject<PhotoMove, Never>()
         let inputSNS = PassthroughSubject<String, Never>()
         let inputContactNumber = PassthroughSubject<String, Never>()
         let didTapSave = PassthroughSubject<Void, Never>()
@@ -32,6 +33,11 @@ extension EditStoreInfoViewModel {
     
     struct Config {
         let store: BossStoreResponse
+    }
+    
+    struct PhotoMove: Equatable {
+        let sourceIndex: Int
+        let destinationIndex: Int
     }
     
     struct State {
@@ -69,14 +75,17 @@ final class EditStoreInfoViewModel: BaseViewModel {
     let input = Input()
     let output: Output
     private let config: Config
+    private let originalStore: BossStoreResponse
     private var state: State
     private let dependency: Dependency
     
     init(config: Config, dependency: Dependency = Dependency()) {
         self.config = config
         self.dependency = dependency
-        self.state = State(store: config.store)
-        self.output = Output(store: .init(config.store))
+        let originalStore = Self.storeWithFormattedContactNumbers(config.store)
+        self.originalStore = originalStore
+        self.state = State(store: originalStore)
+        self.output = Output(store: .init(originalStore))
         super.init()
         
         bind()
@@ -138,6 +147,14 @@ final class EditStoreInfoViewModel: BaseViewModel {
             }
             .store(in: &cancellables)
         
+        input.movePhoto
+            .withUnretained(self)
+            .sink { (owner: EditStoreInfoViewModel, move: PhotoMove) in
+                owner.movePhoto(move)
+                owner.output.isEnableSaveButton.send(owner.validateStore())
+            }
+            .store(in: &cancellables)
+        
         input.inputSNS
             .withUnretained(self)
             .sink { (owner: EditStoreInfoViewModel, snsUrl: String) in
@@ -149,11 +166,7 @@ final class EditStoreInfoViewModel: BaseViewModel {
         input.inputContactNumber
             .withUnretained(self)
             .sink { (owner: EditStoreInfoViewModel, contactNumber: String) in
-                if contactNumber.isEmpty {
-                    owner.state.store.contactsNumbers = []
-                } else {
-                    owner.state.store.contactsNumbers = [.init(number: contactNumber, description: nil)]
-                }
+                owner.updateContactNumber(contactNumber)
                 owner.output.isEnableSaveButton.send(owner.validateStore())
             }
             .store(in: &cancellables)
@@ -181,7 +194,7 @@ final class EditStoreInfoViewModel: BaseViewModel {
     }
     
     private func validateStore() -> Bool {
-        return state.store != config.store 
+        return state.store != originalStore
         && state.store.name.isNotEmpty
         && state.store.categories.isNotEmpty
         && state.store.representativeImages.isNotEmpty
@@ -220,7 +233,40 @@ final class EditStoreInfoViewModel: BaseViewModel {
         output.store.send(state.store)
     }
     
+    private func movePhoto(_ move: PhotoMove) {
+        let images = state.store.representativeImages
+        guard move.sourceIndex != move.destinationIndex,
+              images.indices.contains(move.sourceIndex),
+              images.indices.contains(move.destinationIndex) else { return }
+        
+        let image = state.store.representativeImages.remove(at: move.sourceIndex)
+        state.store.representativeImages.insert(image, at: move.destinationIndex)
+        output.store.send(state.store)
+    }
+    
+    private static func storeWithFormattedContactNumbers(_ store: BossStoreResponse) -> BossStoreResponse {
+        var store = store
+        store.contactsNumbers = store.contactsNumbers.map {
+            BossStoreContactsNumberResponse(number: ContactNumberFormatter.formatIfPhoneNumber($0.number), description: $0.description)
+        }
+        return store
+    }
+    
+    private func updateContactNumber(_ contactNumber: String) {
+        guard contactNumber.isNotEmpty else {
+            state.store.contactsNumbers = []
+            return
+        }
+        let description = state.store.contactsNumbers.first?.description
+        state.store.contactsNumbers = [.init(number: contactNumber, description: description)]
+    }
+    
+    private func normalizeInputsForSave() {
+        state.store.snsUrl = SnsUrlNormalizer.normalize(state.store.snsUrl)
+    }
+    
     private func editStoreInfo() {
+        normalizeInputsForSave()
         output.showLoading.send(true)
         uploadImagesIfNeeded {
             Task { [weak self] in
@@ -245,7 +291,10 @@ final class EditStoreInfoViewModel: BaseViewModel {
     }
     
     private func uploadImagesIfNeeded(completion: @escaping (() -> ())) {
-        let images = state.store.representativeImages.compactMap { $0.image }
+        let newImageIndices = state.store.representativeImages.indices.filter {
+            state.store.representativeImages[$0].image.isNotNil
+        }
+        let images = newImageIndices.compactMap { state.store.representativeImages[$0].image }
         
         guard images.isNotEmpty else {
             completion()
@@ -260,10 +309,8 @@ final class EditStoreInfoViewModel: BaseViewModel {
             
             switch imageUploadResult {
             case .success(let responses):
-                for (index, imageUploadResponse) in responses.enumerated() {
-                    if state.store.representativeImages[safe: index].isNotNil {
-                        state.store.representativeImages[index] = imageUploadResponse
-                    }
+                for (index, imageUploadResponse) in zip(newImageIndices, responses) {
+                    state.store.representativeImages[index] = imageUploadResponse
                 }
                 completion()
             case .failure(let error):

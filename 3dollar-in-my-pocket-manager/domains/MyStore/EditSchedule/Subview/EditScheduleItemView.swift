@@ -1,6 +1,10 @@
 import UIKit
 
 final class EditScheduleItemView: BaseView {
+    private enum Constant {
+        static let minuteInterval = 10
+    }
+    
     static let size = CGSize(
         width: UIScreen.main.bounds.width - 48,
         height: 208
@@ -36,7 +40,7 @@ final class EditScheduleItemView: BaseView {
     
     let startTimeField: TextField = {
         let field = TextField()
-        field.setDatePicker()
+        field.setDatePicker(minuteInterval: Constant.minuteInterval)
         return field
     }()
     
@@ -51,7 +55,7 @@ final class EditScheduleItemView: BaseView {
     
     let endTimeField: TextField = {
         let field = TextField()
-        field.setDatePicker()
+        field.setDatePicker(minuteInterval: Constant.minuteInterval)
         return field
     }()
     

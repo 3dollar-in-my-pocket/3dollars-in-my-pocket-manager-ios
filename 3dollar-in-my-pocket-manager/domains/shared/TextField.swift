@@ -16,6 +16,8 @@ final class TextField: BaseView {
     
     var format: String?
     
+    var digitGroupingFormatter: ((String) -> String)?
+    
     fileprivate lazy var datePicker: UIDatePicker = {
         let datePicker = UIDatePicker()
         datePicker.datePickerMode = .time
@@ -121,7 +123,19 @@ extension TextField: UITextFieldDelegate {
         shouldChangeCharactersIn range: NSRange,
         replacementString string: String
     ) -> Bool {
-        if let format = self.format {
+        if let digitGroupingFormatter {
+            let currentText = (textField.text ?? "") as NSString
+            let editRange = DigitGroupingEdit.rangeIncludingDigit(in: currentText, range: range, replacement: string)
+            let newText = currentText.replacingCharacters(in: editRange, with: string) as NSString
+            let cursorLocation = editRange.location + (string as NSString).length
+            let digitCountBeforeCursor = DigitGroupingEdit.digitCount(in: newText.substring(to: cursorLocation))
+            applyFormattedText(
+                digitGroupingFormatter(newText as String),
+                digitCountBeforeCursor: digitCountBeforeCursor,
+                to: textField
+            )
+            return false
+        } else if let format = self.format {
             guard let text = textField.text else { return false }
             let newString = (text as NSString).replacingCharacters(in: range, with: string)
             
@@ -134,6 +148,62 @@ extension TextField: UITextFieldDelegate {
             
             return newLength <= maxLength
         }
+    }
+}
+
+extension TextField {
+    fileprivate func applyFormattedText(_ formattedText: String, digitCountBeforeCursor: Int, to textField: UITextField) {
+        textField.text = formattedText
+        let cursorOffset = DigitGroupingEdit.offset(afterDigitCount: digitCountBeforeCursor, in: formattedText)
+        if let cursor = textField.position(from: textField.beginningOfDocument, offset: cursorOffset) {
+            textField.selectedTextRange = textField.textRange(from: cursor, to: cursor)
+        }
+        textField.sendActions(for: .editingChanged)
+    }
+}
+
+enum DigitGroupingEdit {
+    static func rangeIncludingDigit(in text: NSString, range: NSRange, replacement: String) -> NSRange {
+        let isDeletingOnlySeparators = replacement.isEmpty
+            && range.length > 0
+            && digitCount(in: text.substring(with: range)) == 0
+        guard isDeletingOnlySeparators,
+              let previousDigitLocation = previousDigitLocation(in: text, before: range.location) else { return range }
+        
+        return NSRange(location: previousDigitLocation, length: NSMaxRange(range) - previousDigitLocation)
+    }
+    
+    static func digitCount(in text: String) -> Int {
+        return text.filter(\.isDigitCharacter).count
+    }
+    
+    static func offset(afterDigitCount digitCount: Int, in text: String) -> Int {
+        guard digitCount > 0 else { return 0 }
+        var countedDigits = 0
+        for (offset, character) in text.enumerated() where character.isDigitCharacter {
+            countedDigits += 1
+            if countedDigits == digitCount {
+                return offset + 1
+            }
+        }
+        return text.count
+    }
+    
+    private static func previousDigitLocation(in text: NSString, before location: Int) -> Int? {
+        var index = location - 1
+        while index >= 0 {
+            if text.substring(with: NSRange(location: index, length: 1)).allSatisfy(\.isDigitCharacter) {
+                return index
+            }
+            index -= 1
+        }
+        return nil
+    }
+}
+
+private extension Character {
+    var isDigitCharacter: Bool {
+        return ("0"..."9").contains(self)
     }
 }
 
@@ -154,7 +224,8 @@ extension Reactive where Base: TextField {
 }
 
 extension TextField {
-    func setDatePicker() {
+    func setDatePicker(minuteInterval: Int = 1) {
+        datePicker.minuteInterval = minuteInterval
         let toolbar = UIToolbar()
         let doneButton = UIBarButtonItem().then {
             $0.title = "완료"

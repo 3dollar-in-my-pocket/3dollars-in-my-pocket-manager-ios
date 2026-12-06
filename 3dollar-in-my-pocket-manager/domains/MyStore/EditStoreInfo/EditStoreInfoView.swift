@@ -42,17 +42,28 @@ final class EditStoreInfoView: BaseView {
     
     let photoView = EditStoreInfoPhotoView()
     
-    let snsField = InputField(
-        title: "edit_store_info.sns".localized,
-        isRequired: false,
-        placeholder: "edit_store_info.sns.placeholder".localized
-    )
+    let snsField: InputField = {
+        let field = InputField(
+            title: "edit_store_info.sns".localized,
+            isRequired: false,
+            placeholder: "edit_store_info.sns.placeholder".localized
+        )
+        field.keyboardType = .URL
+        field.textField.textField.autocapitalizationType = .none
+        field.textField.textField.autocorrectionType = .no
+        return field
+    }()
     
-    let contactNumberField = InputField(
-        title: Strings.EditStoreInfo.contactNumber,
-        isRequired: false,
-        placeholder: Strings.EditStoreInfo.ContactNumber.placeholder
-    )
+    let contactNumberField: InputField = {
+        let field = InputField(
+            title: Strings.EditStoreInfo.contactNumber,
+            isRequired: false,
+            placeholder: Strings.EditStoreInfo.ContactNumber.placeholder
+        )
+        field.keyboardType = .numberPad
+        field.digitGroupingFormatter = ContactNumberFormatter.format
+        return field
+    }()
     
     let saveButton: UIButton = {
         var config = UIButton.Configuration.plain()

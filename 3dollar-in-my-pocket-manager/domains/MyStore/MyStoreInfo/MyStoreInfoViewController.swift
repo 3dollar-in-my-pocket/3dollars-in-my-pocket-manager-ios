@@ -222,6 +222,8 @@ final class MyStoreInfoViewController: BaseViewController {
             let viewController = EditScheduleViewController(viewModel: viewModel)
             
             parent?.navigationController?.pushViewController(viewController, animated: true)
+        case .openCustomerStoreView(let url):
+            openUniversalLinkOrBrowser(url)
         default:
             break
         }
@@ -233,5 +235,14 @@ extension MyStoreInfoViewController: UICollectionViewDelegate {
         guard isRefreshing else  { return }
         
         viewModel.input.refresh.send(())
+    }
+}
+
+extension MyStoreInfoViewController {
+    private func openUniversalLinkOrBrowser(_ url: URL) {
+        UIApplication.shared.open(url, options: [.universalLinksOnly: true]) { isOpenedInApp in
+            guard isOpenedInApp.isNot else { return }
+            UIApplication.shared.open(url)
+        }
     }
 }

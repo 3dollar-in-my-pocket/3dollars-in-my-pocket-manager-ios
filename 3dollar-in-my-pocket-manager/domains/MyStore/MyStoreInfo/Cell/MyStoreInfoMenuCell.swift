@@ -74,15 +74,21 @@ final class MyStoreInfoMenuCell: BaseCollectionViewCell {
     }
     
     func bind(menu: BossStoreMenu) {
-        let numberFormatter = NumberFormatter()
-        numberFormatter.numberStyle = .decimal
-        let price = numberFormatter.string(for: menu.price)
-
-        
         nameLabel.text = menu.name
-        priceLabel.text = price
+        priceLabel.text = MenuPriceText.make(price: menu.price, count: menu.count)
         if let image = menu.image {
             photoView.setImage(image)
         }
+    }
+}
+
+enum MenuPriceText {
+    static func make(price: Int, count: Int?) -> String {
+        let numberFormatter = NumberFormatter()
+        numberFormatter.numberStyle = .decimal
+        let formattedPrice = numberFormatter.string(for: price) ?? "\(price)"
+        
+        guard let count else { return formattedPrice }
+        return Strings.myStoreInfoMenuCountPriceFormat(count, formattedPrice)
     }
 }

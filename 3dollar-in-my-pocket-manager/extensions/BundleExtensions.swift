@@ -33,6 +33,14 @@ extension Bundle {
         return privacyUrl
     }
     
+    static var userAppStoreUrl: String {
+        guard let userAppStoreUrl = Bundle.main.infoDictionary?["USER_APP_STORE_URL"] as? String else {
+            fatalError("USER_APP_STORE_URL이 정의되지 않았습니다.")
+        }
+        
+        return userAppStoreUrl
+    }
+    
     static var identifier: String {
         guard let identifier = Bundle.main.bundleIdentifier else  {
             fatalError("identifier이 정의되지 않았습니다.")
