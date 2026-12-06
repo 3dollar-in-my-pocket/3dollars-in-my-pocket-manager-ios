@@ -220,12 +220,12 @@ final class HomeViewModel: BaseViewModel {
                 
                 output.cameraLocation.send(location)
                 output.myLocation.send(location)
-                fetchAddressIfNeeded(location: addressLocation(cameraLocation: location))
+                fetchAddress(location: addressLocation(cameraLocation: location))
             } catch {
                 output.route.send(.showErrorAlert(error))
                 output.cameraLocation.send(.gangnamStation)
                 output.myLocation.send(.gangnamStation)
-                fetchAddressIfNeeded(location: addressLocation(cameraLocation: .gangnamStation))
+                fetchAddress(location: addressLocation(cameraLocation: .gangnamStation))
             }
         }
     }
@@ -243,6 +243,14 @@ final class HomeViewModel: BaseViewModel {
            lastAddressLocation.distance(from: location) < Constant.addressRefetchMinimumDistance {
             return
         }
+        requestAddress(location: location, reportsFailure: false)
+    }
+    
+    private func fetchAddress(location: CLLocation) {
+        requestAddress(location: location, reportsFailure: true)
+    }
+    
+    private func requestAddress(location: CLLocation, reportsFailure: Bool) {
         state.lastAddressLocation = location
         state.latestAddressRequestId += 1
         let requestId = state.latestAddressRequestId
@@ -253,10 +261,20 @@ final class HomeViewModel: BaseViewModel {
             
             guard requestId == state.latestAddressRequestId else { return }
             
-            if case .success(let response) = result, let fullAddress = response.fullAddress {
-                output.address.send(fullAddress)
-            } else {
+            switch result {
+            case .success(let response):
+                if let fullAddress = response.fullAddress, fullAddress.isEmpty.isNot {
+                    output.address.send(fullAddress)
+                } else if reportsFailure {
+                    output.address.send(Strings.locationAddressUnknown)
+                } else {
+                    state.lastAddressLocation = nil
+                }
+            case .failure(let error):
                 state.lastAddressLocation = nil
+                if reportsFailure {
+                    output.route.send(.showErrorAlert(error))
+                }
             }
         }
     }
