@@ -40,6 +40,7 @@ final class PreferenceItemView: BaseView {
         let label = UILabel()
         label.font = .regular(size: 12)
         label.textColor = .gray50
+        label.numberOfLines = 0
         return label
     }()
     
@@ -69,12 +70,6 @@ final class PreferenceItemView: BaseView {
         }
         
         addSubview(descriptionLabel)
-        descriptionLabel.snp.makeConstraints {
-            $0.leading.equalTo(titleLabel)
-            $0.top.equalTo(titleLabel.snp.bottom).offset(2)
-            $0.height.equalTo(18)
-        }
-        
         addSubview(settingSwitch)
         settingSwitch.snp.makeConstraints {
             $0.trailing.equalToSuperview().offset(-24)
@@ -82,8 +77,15 @@ final class PreferenceItemView: BaseView {
             $0.height.equalTo(24)
         }
         
+        descriptionLabel.snp.makeConstraints {
+            $0.leading.equalTo(titleLabel)
+            $0.trailing.lessThanOrEqualTo(settingSwitch.snp.leading).offset(-12)
+            $0.top.equalTo(titleLabel.snp.bottom).offset(2)
+        }
+        
         snp.makeConstraints {
-            $0.height.equalTo(Layout.height)
+            $0.height.greaterThanOrEqualTo(Layout.height)
+            $0.bottom.equalTo(descriptionLabel).priority(.high)
         }
     }
     
