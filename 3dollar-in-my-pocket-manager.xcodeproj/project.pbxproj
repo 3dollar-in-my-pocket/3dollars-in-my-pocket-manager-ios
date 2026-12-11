@@ -1274,14 +1274,14 @@
 		6E8A80852C186D0700A3C55C /* StorePost */ = {
 			isa = PBXGroup;
 			children = (
-				6E8A80862C186E4B00A3C55C /* Subview */,
+				6E8A80862C186E4B00A3C55C /* SubView */,
 				6EBC20E82C1C1CCD00C08EE0 /* StorePostViewController.swift */,
 				6EBC20EA2C1C1EC400C08EE0 /* StorePostViewModel.swift */,
 			);
 			path = StorePost;
 			sourceTree = "<group>";
 		};
-		6E8A80862C186E4B00A3C55C /* Subview */ = {
+		6E8A80862C186E4B00A3C55C /* SubView */ = {
 			isa = PBXGroup;
 			children = (
 				6E8A80872C186E8F00A3C55C /* StorePostCell.swift */,
@@ -1289,7 +1289,7 @@
 				6E8A067E2C7AE599000C1B78 /* StorePostEmptyView.swift */,
 				6E8A067C2C7AE594000C1B78 /* StorePostCellViewModel.swift */,
 			);
-			path = Subview;
+			path = SubView;
 			sourceTree = "<group>";
 		};
 		6E8D012F2843331C00FAB49E /* EditMenu */ = {
