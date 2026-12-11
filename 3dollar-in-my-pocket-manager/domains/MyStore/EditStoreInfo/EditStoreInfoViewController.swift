@@ -48,8 +48,7 @@ final class EditStoreInfoViewController: BaseViewController {
                 owner.navigationController?.popViewController(animated: true)
             }
             .store(in: &cancellables)
-        
-        // Input
+
         editStoreInfoView.storeNameField.textField.textField.textPublisher
             .compactMap { $0 }
             .dropFirst()
@@ -72,11 +71,14 @@ final class EditStoreInfoViewController: BaseViewController {
             .subscribe(viewModel.input.deletePhoto)
             .store(in: &cancellables)
         
+        editStoreInfoView.photoView.didMovePhoto
+            .subscribe(viewModel.input.movePhoto)
+            .store(in: &cancellables)
+        
         editStoreInfoView.saveButton.tapPublisher
             .subscribe(viewModel.input.didTapSave)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.store
             .combineLatest(viewModel.output.categories)
             .main
@@ -131,7 +133,6 @@ final class EditStoreInfoViewController: BaseViewController {
     }
 }
 
-// MARK: Route
 extension EditStoreInfoViewController {
     func showPhotoActionSheet(limit: Int) {
         let alert = UIAlertController(
@@ -253,6 +254,16 @@ extension EditStoreInfoViewController: UICollectionViewDelegate {
         } else if collectionView == editStoreInfoView.photoView.collectionView && indexPath.item == 0 {
             viewModel.input.didTapAddPhoto.send(())
         }
+    }
+    
+    func collectionView(
+        _ collectionView: UICollectionView,
+        targetIndexPathForMoveOfItemFromOriginalIndexPath originalIndexPath: IndexPath,
+        atCurrentIndexPath currentIndexPath: IndexPath,
+        toProposedIndexPath proposedIndexPath: IndexPath
+    ) -> IndexPath {
+        guard collectionView == editStoreInfoView.photoView.collectionView else { return proposedIndexPath }
+        return editStoreInfoView.photoView.targetIndexPathForMove(proposedIndexPath: proposedIndexPath)
     }
     
     func collectionView(_ collectionView: UICollectionView, didDeselectItemAt indexPath: IndexPath) {

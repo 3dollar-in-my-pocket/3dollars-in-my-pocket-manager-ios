@@ -59,6 +59,7 @@ internal enum Assets {
   internal static let icMore = ImageAsset(name: "ic_more")
   internal static let icMy = ImageAsset(name: "ic_my")
   internal static let icNaver = ImageAsset(name: "ic_naver")
+  internal static let icReorder = ImageAsset(name: "ic_reorder")
   internal static let icSetting = ImageAsset(name: "ic_setting")
   internal static let icStarSolid = ImageAsset(name: "ic_star_solid")
   internal static let icStore = ImageAsset(name: "ic_store")

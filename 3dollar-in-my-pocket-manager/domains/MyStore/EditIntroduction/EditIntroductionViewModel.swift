@@ -110,7 +110,6 @@ final class EditIntroductionViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension EditIntroductionViewModel {
     func sendEditIntroductionLog() {
         dependency.logManager.sendEvent(.init(

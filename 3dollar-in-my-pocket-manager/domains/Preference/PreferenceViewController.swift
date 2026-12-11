@@ -123,7 +123,6 @@ final class PreferenceViewController: BaseViewController {
     }
 }
 
-// MARK: Route
 extension PreferenceViewController {
     private func handleRoute(_ route: PreferenceViewModel.Route) {
         switch route {

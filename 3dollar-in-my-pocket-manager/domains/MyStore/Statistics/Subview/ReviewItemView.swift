@@ -124,14 +124,12 @@ final class ReviewItemView: BaseView {
         reviewLabel.snp.updateConstraints {
             $0.height.equalTo(Layout.contentsHeight(text: review.contents))
         }
-        
-        // Input
+
         likeButton.tapPublisher
             .throttleClick()
             .subscribe(viewModel.input.didTapHeart)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.likedByMe
             .main
             .withUnretained(self)
@@ -164,7 +162,7 @@ extension ReviewItemView {
             var superview = hitView
             while superview != nil {
                 if let cell = superview as? UICollectionViewCell {
-                    return cell // 셀을 찾았으면 정상적으로 리턴
+                    return cell
                 }
                 superview = superview?.superview
             }

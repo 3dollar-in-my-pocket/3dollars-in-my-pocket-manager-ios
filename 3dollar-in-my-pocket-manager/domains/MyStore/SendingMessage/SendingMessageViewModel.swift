@@ -16,8 +16,7 @@ extension SendingMessageViewModel {
         let firstMessage: String
         let state = PassthroughSubject<SendingMessageTextView.State, Never>()
         let route = PassthroughSubject<Route, Never>()
-        
-        // 이벤트 전달용
+
         let didTapSend = PassthroughSubject<String, Never>()
     }
     

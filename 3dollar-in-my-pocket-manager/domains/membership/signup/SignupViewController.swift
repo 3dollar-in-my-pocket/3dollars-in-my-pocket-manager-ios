@@ -25,7 +25,6 @@ final class SignupViewController: BaseViewController, View, SignupCoordinator {
             socialType: socialType,
             token: token,
             name: name,
-            categoryService: CategoryService(),
             imageService: ImageService(),
             authService: AuthService(),
             logManager: LogManager.shared
@@ -102,7 +101,6 @@ final class SignupViewController: BaseViewController, View, SignupCoordinator {
     }
     
     func bind(reactor: SignupReactor) {
-        // Bind Action
         self.signupView.ownerNameField.rx.text.skip(1)
             .map { Reactor.Action.inputOwnerName($0) }
             .bind(to: reactor.action)
@@ -132,8 +130,7 @@ final class SignupViewController: BaseViewController, View, SignupCoordinator {
             .map { Reactor.Action.tapSignup }
             .bind(to: reactor.action)
             .disposed(by: self.disposeBag)
-        
-        // Bind state
+
         reactor.state
             .map { $0.ownerName }
             .asDriver(onErrorJustReturn: nil)
@@ -206,7 +203,6 @@ extension SignupViewController: PHPickerViewControllerDelegate {
                 }
             }
         } else {
-            // TODO: Handle empty results or item provider not being able load UIImage
         }
     }
 }

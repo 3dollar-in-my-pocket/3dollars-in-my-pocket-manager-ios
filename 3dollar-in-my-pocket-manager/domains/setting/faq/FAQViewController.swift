@@ -45,7 +45,6 @@ final class FAQViewController: BaseViewController, View, FAQCoordinator {
     }
     
     func bind(reactor: FAQReactor) {
-        // Bind State
         reactor.state
             .map { Dictionary(grouping: $0.faqs, by: { $0.category }) }
             .map { $0.values.map(FAQSectionModel.init(faqs:)) }

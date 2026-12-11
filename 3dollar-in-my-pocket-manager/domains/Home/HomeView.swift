@@ -4,8 +4,11 @@ import NMapsMap
 
 final class HomeView: BaseView {
     enum Constant {
-        /// 강남역 좌표
-        static let defaultLocation = CLLocation(latitude: 127.027681, longitude: 37.497970)
+        static let otherStoreMarkerSize: CGFloat = 24
+        static let selectedOtherStoreMarkerSize: CGFloat = 32
+        static let selectedOtherStoreMarkerZIndex = 100
+        static let bubbleMarkerSpacing: CGFloat = 4
+        static let bubbleHorizontalMargin: CGFloat = 16
     }
     
     let mapView: NMFMapView = {
@@ -74,13 +77,24 @@ final class HomeView: BaseView {
         return marker
     }()
     
-    private var otherStoreMarkers: [NMFMarker] = []
+    private var otherStoreMarkers: [String: NMFMarker] = [:]
+    
+    private var selectedOtherStoreId: String?
+    
+    private let otherStoreBubbleView: OtherStoreBubbleView = {
+        let view = OtherStoreBubbleView()
+        view.isHidden = true
+        return view
+    }()
+    
+    var onTapOtherStoreMarker: ((String) -> Void)?
     
     override func setup() {
         backgroundColor = .white
         addSubViews([
             mapView,
             centerMarker,
+            otherStoreBubbleView,
             addressView,
             operationSettingButton,
             showOtherButton,
@@ -134,6 +148,11 @@ final class HomeView: BaseView {
         }
     }
     
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        layoutOtherStoreBubble()
+    }
+    
     func moveCameraPosition(location: CLLocation) {
         let cameraPosition = NMFCameraPosition(
             NMGLatLng(
@@ -169,16 +188,9 @@ final class HomeView: BaseView {
         let isOpen = store.openStatus.status == .open
         centerMarker.isHidden = isOpen
         
-        guard isOpen else { return }
-        if store.location != nil {
-            let position = NMGLatLng(
-                lat: store.location?.latitude ?? Constant.defaultLocation.coordinate.latitude,
-                lng: store.location?.longitude ?? Constant.defaultLocation.coordinate.longitude
-            )
-            
-            marker.position = position
-            marker.mapView = mapView
-        }
+        guard isOpen, let location = store.location else { return }
+        marker.position = NMGLatLng(lat: location.latitude, lng: location.longitude)
+        marker.mapView = mapView
     }
     
     func setupAvailableArea(location: CLLocation) {
@@ -203,17 +215,72 @@ final class HomeView: BaseView {
             if let location = store.location {
                 let marker = NMFMarker()
                 marker.iconImage = NMFOverlayImage(name: "ic_store")
-                marker.width = 24
-                marker.height = 24
                 marker.position = NMGLatLng(lat: location.latitude, lng: location.longitude)
+                marker.touchHandler = { [weak self] _ in
+                    self?.onTapOtherStoreMarker?(store.bossStoreId)
+                    return true
+                }
                 marker.mapView = mapView
-                otherStoreMarkers.append(marker)
+                otherStoreMarkers[store.bossStoreId] = marker
             }
+        }
+        updateOtherStoreMarkerStyles()
+    }
+    
+    func bindSelectedOtherStore(_ bubble: OtherStoreBubble?) {
+        selectedOtherStoreId = bubble?.bossStoreId
+        updateOtherStoreMarkerStyles()
+        
+        guard let bubble else {
+            otherStoreBubbleView.isHidden = true
+            return
+        }
+        otherStoreBubbleView.bind(bubble)
+        otherStoreBubbleView.isHidden = false
+        layoutOtherStoreBubble()
+    }
+    
+    func layoutOtherStoreBubble() {
+        guard let selectedOtherStoreId,
+              let marker = otherStoreMarkers[selectedOtherStoreId],
+              !otherStoreBubbleView.isHidden else { return }
+        
+        let markerPoint = mapView.projection.point(from: marker.position)
+        let bubbleSize = otherStoreBubbleFittingSize()
+        let maximumOriginX = max(Constant.bubbleHorizontalMargin, bounds.width - Constant.bubbleHorizontalMargin - bubbleSize.width)
+        let originX = min(max(markerPoint.x - bubbleSize.width / 2, Constant.bubbleHorizontalMargin), maximumOriginX)
+        let originY = markerPoint.y - Constant.selectedOtherStoreMarkerSize - Constant.bubbleMarkerSpacing - bubbleSize.height
+        let mapPoint = mapView.convert(CGPoint(x: originX, y: originY), to: self)
+        
+        otherStoreBubbleView.frame = CGRect(origin: mapPoint, size: bubbleSize)
+        otherStoreBubbleView.pointTail(toX: markerPoint.x - originX)
+        otherStoreBubbleView.layoutIfNeeded()
+    }
+    
+    private func otherStoreBubbleFittingSize() -> CGSize {
+        let maximumWidth = bounds.width - Constant.bubbleHorizontalMargin * 2
+        let naturalWidth = otherStoreBubbleView.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize).width
+        let width = min(naturalWidth, maximumWidth)
+        let height = otherStoreBubbleView.systemLayoutSizeFitting(
+            CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
+            withHorizontalFittingPriority: .required,
+            verticalFittingPriority: .fittingSizeLevel
+        ).height
+        return CGSize(width: width, height: height)
+    }
+    
+    private func updateOtherStoreMarkerStyles() {
+        for (bossStoreId, marker) in otherStoreMarkers {
+            let isSelected = bossStoreId == selectedOtherStoreId
+            let size = isSelected ? Constant.selectedOtherStoreMarkerSize : Constant.otherStoreMarkerSize
+            marker.width = size
+            marker.height = size
+            marker.zIndex = isSelected ? Constant.selectedOtherStoreMarkerZIndex : 0
         }
     }
     
     private func clearOtherStoreMarkers() {
-        for marker in otherStoreMarkers {
+        for marker in otherStoreMarkers.values {
             marker.mapView = nil
         }
         otherStoreMarkers.removeAll()

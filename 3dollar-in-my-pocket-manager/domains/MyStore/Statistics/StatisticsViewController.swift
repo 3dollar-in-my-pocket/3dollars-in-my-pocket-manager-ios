@@ -50,7 +50,6 @@ final class StatisticsViewController: BaseViewController {
     }
     
     private func bind() {
-        // Input
         refreshControl.isRefreshingPublisher
             .filter { $0 }
             .withUnretained(self)
@@ -58,8 +57,7 @@ final class StatisticsViewController: BaseViewController {
                 owner.isRefreshing = true
             }
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.sections
             .main
             .withUnretained(self)
@@ -86,35 +84,6 @@ final class StatisticsViewController: BaseViewController {
             }
             
             switch sectionType {
-            case .bookmark:
-                let item = NSCollectionLayoutItem(layoutSize: .init(
-                    widthDimension: .fractionalWidth(1),
-                    heightDimension: .absolute(StatisticsBookmarkCountCell.Layout.height)
-                ))
-                let group = NSCollectionLayoutGroup.horizontal(layoutSize: .init(
-                    widthDimension: .fractionalWidth(1),
-                    heightDimension: .absolute(StatisticsBookmarkCountCell.Layout.height)
-                ), subitems: [item])
-                let section = NSCollectionLayoutSection(group: group)
-                section.contentInsets = .init(top: 0, leading: 24, bottom: 0, trailing: 24)
-                
-                return section
-            case .feedback:
-                let indexPath = IndexPath(item: 0, section: sectionIndex)
-                guard case .feedback(let viewModel) = dataSource[indexPath] else { fatalError() }
-                
-                let item = NSCollectionLayoutItem(layoutSize: .init(
-                    widthDimension: .fractionalWidth(1),
-                    heightDimension: .absolute(StatisticsFeedbackCountCell.Layout.calculateHeight(viewModel: viewModel))
-                ))
-                let group = NSCollectionLayoutGroup.horizontal(layoutSize: .init(
-                    widthDimension: .fractionalWidth(1),
-                    heightDimension: .absolute(StatisticsFeedbackCountCell.Layout.calculateHeight(viewModel: viewModel))
-                ), subitems: [item])
-                let section = NSCollectionLayoutSection(group: group)
-                section.contentInsets = .init(top: 10, leading: 24, bottom: 20, trailing: 24)
-                
-                return section
             case .review:
                 guard let sectionIdentifier = dataSource.sectionIdentifier(section: sectionIndex) else { fatalError() }
                 let item: NSCollectionLayoutItem
@@ -169,14 +138,11 @@ final class StatisticsViewController: BaseViewController {
     }
 }
 
-// MARK: Route
 extension StatisticsViewController {
     private func handleRoute(_ route: StatisticsViewModel.Route) {
         switch route {
         case .showErrorAlert(let error):
             showErrorAlert(error: error)
-        case .pushFeedbackDetail(let viewModel):
-            pushFeedbackDetail(viewModel: viewModel)
         case .presentPhotoDetail(let viewModel):
             presentPhotoDetail(viewModel: viewModel)
         case .pushReviewList(let viewModel):
@@ -184,11 +150,6 @@ extension StatisticsViewController {
         case .pushReviewDetail(let viewModel):
             pushReviewDetail(viewModel: viewModel)
         }
-    }
-    
-    private func pushFeedbackDetail(viewModel: FeedbackDetailViewModel) {
-        let viewController = FeedbackDetailViewController(viewModel: viewModel)
-        navigationController?.pushViewController(viewController, animated: true)
     }
     
     private func presentPhotoDetail(viewModel: PhotoDetailViewModel) {

@@ -7,8 +7,7 @@ import CombineCocoa
 final class EditMenuViewController: BaseViewController {
     private let viewModel: EditMenuViewModel
     private let editMenuView = EditMenuView()
-    
-    /// 메뉴 사진 클릭 시, 선택한 메뉴 인덱스 저장용
+
     private var selectedMenuIndex: Int?
     
     override var screenName: ScreenName {
@@ -37,7 +36,6 @@ final class EditMenuViewController: BaseViewController {
     }
     
     private func bind() {
-        // Input
         editMenuView.backButton.tapPublisher
             .subscribe(viewModel.input.didTapBack)
             .store(in: &cancellables)
@@ -54,70 +52,16 @@ final class EditMenuViewController: BaseViewController {
             .subscribe(viewModel.input.didTapSave)
             .store(in: &cancellables)
         
-        // Output
+        editMenuView.menuReorderController.didMoveMenu
+            .subscribe(viewModel.input.moveMenu)
+            .store(in: &cancellables)
+
         viewModel.output.menus
             .main
             .withUnretained(self)
             .sink { (owner: EditMenuViewController, menus: [BossStoreMenu]) in
-                var menuItemViews: [EditMenuItemView] = []
-                for (index, menu) in menus.enumerated() {
-                    let menuItemView = EditMenuItemView()
-                    menuItemView.bind(menu: menu)
-                    
-                    menuItemView.cameraButton.tapPublisher
-                        .main
-                        .sink { _ in
-                            owner.selectedMenuIndex = index
-                            owner.showPhotoActionSheet()
-                        }
-                        .store(in: &menuItemView.cancellables)
-                    
-                    menuItemView.menuNameTextField.textPublisher
-                        .compactMap { $0 }
-                        .map { name in
-                            return (index: index, name: name)
-                        }
-                        .subscribe(owner.viewModel.input.inputMenuName)
-                        .store(in: &menuItemView.cancellables)
-                    
-                    menuItemView.menuPriceTextField.textPublisher
-                        .compactMap { $0 }
-                        .map { price in
-                            return (index: index, price: Int(price) ?? 0)
-                        }
-                        .subscribe(owner.viewModel.input.inputMenuPrice)
-                        .store(in: &menuItemView.cancellables)
-                    
-                    menuItemView.deleteButon.tapPublisher
-                        .map { index }
-                        .subscribe(owner.viewModel.input.didTapDeleteMenu)
-                        .store(in: &menuItemView.cancellables)
-                    
-                    owner.viewModel.output.showWarning
-                        .main
-                        .sink { (warningIndex: Int) in
-                            let isShow = index == warningIndex
-                            menuItemView.showWarning(isShow)
-                        }
-                        .store(in: &menuItemView.cancellables)
-                    
-                    owner.viewModel.output.isDeleteMode
-                        .first()
-                        .main
-                        .sink { (isDeleteMode: Bool) in
-                            menuItemView.setDeleteMode(isDeleteMode, animated: false)
-                        }
-                        .store(in: &menuItemView.cancellables)
-                    
-                    owner.viewModel.output.isDeleteMode
-                        .dropFirst()
-                        .main
-                        .sink { (isDeleteMode: Bool) in
-                            menuItemView.setDeleteMode(isDeleteMode, animated: true)
-                        }
-                        .store(in: &menuItemView.cancellables)
-                    
-                    menuItemViews.append(menuItemView)
+                let menuItemViews = menus.enumerated().map { index, menu in
+                    owner.makeMenuItemView(menu: menu, index: index)
                 }
                 
                 owner.editMenuView.bind(menuItemViews: menuItemViews)
@@ -165,7 +109,80 @@ final class EditMenuViewController: BaseViewController {
     }
 }
 
-// MARK: Route
+extension EditMenuViewController {
+    private func makeMenuItemView(menu: BossStoreMenu, index: Int) -> EditMenuItemView {
+        let menuItemView = EditMenuItemView()
+        menuItemView.bind(menu: menu)
+        
+        menuItemView.cameraButton.tapPublisher
+            .main
+            .sink { [weak self] _ in
+                self?.selectedMenuIndex = index
+                self?.showPhotoActionSheet()
+            }
+            .store(in: &menuItemView.cancellables)
+        
+        menuItemView.menuNameTextField.textPublisher
+            .compactMap { $0 }
+            .map { name in
+                return (index: index, name: name)
+            }
+            .subscribe(viewModel.input.inputMenuName)
+            .store(in: &menuItemView.cancellables)
+        
+        menuItemView.menuPriceTextField.textPublisher
+            .compactMap { $0 }
+            .map { price in
+                return (index: index, price: Int(price) ?? 0)
+            }
+            .subscribe(viewModel.input.inputMenuPrice)
+            .store(in: &menuItemView.cancellables)
+        
+        menuItemView.menuCountTextField.textPublisher
+            .compactMap { $0 }
+            .map { [weak menuItemView] text in
+                let sanitizedText = EditMenuViewModel.sanitizedCountText(text)
+                if sanitizedText != text {
+                    menuItemView?.menuCountTextField.text = sanitizedText
+                }
+                return (index: index, count: Int(sanitizedText))
+            }
+            .subscribe(viewModel.input.inputMenuCount)
+            .store(in: &menuItemView.cancellables)
+        
+        menuItemView.deleteButon.tapPublisher
+            .map { index }
+            .subscribe(viewModel.input.didTapDeleteMenu)
+            .store(in: &menuItemView.cancellables)
+        
+        viewModel.output.showWarning
+            .main
+            .sink { [weak menuItemView] (warningIndex: Int) in
+                let isShow = index == warningIndex
+                menuItemView?.showWarning(isShow)
+            }
+            .store(in: &menuItemView.cancellables)
+        
+        viewModel.output.isDeleteMode
+            .first()
+            .main
+            .sink { [weak menuItemView] (isDeleteMode: Bool) in
+                menuItemView?.setDeleteMode(isDeleteMode, animated: false)
+            }
+            .store(in: &menuItemView.cancellables)
+        
+        viewModel.output.isDeleteMode
+            .dropFirst()
+            .main
+            .sink { [weak menuItemView] (isDeleteMode: Bool) in
+                menuItemView?.setDeleteMode(isDeleteMode, animated: true)
+            }
+            .store(in: &menuItemView.cancellables)
+        
+        return menuItemView
+    }
+}
+
 extension EditMenuViewController {
     private func handleRoute(_ route: EditMenuViewModel.Route) {
         switch route {

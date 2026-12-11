@@ -17,7 +17,6 @@ final class CouponCloseAlertViewController: UIViewController {
         presenter.present(vc, animated: false)
     }
 
-    // MARK: UI
     private let dimView: UIView = {
         let v = UIView()
         v.backgroundColor = UIColor.black.withAlphaComponent(0.45)
@@ -113,8 +112,7 @@ final class CouponCloseAlertViewController: UIViewController {
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
-    
-    // MARK: Lifecycle
+
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .clear
@@ -128,7 +126,6 @@ final class CouponCloseAlertViewController: UIViewController {
     }
 }
 
-// MARK: - Layout
 private extension CouponCloseAlertViewController {
     func layout() {
         view.addSubview(dimView)
@@ -156,7 +153,6 @@ private extension CouponCloseAlertViewController {
             make.leading.trailing.equalToSuperview().inset(20)
         }
 
-        // rows inside guide box
         guideBox.addSubview(row1)
         guideBox.addSubview(row2)
         row1.snp.makeConstraints { make in
@@ -193,12 +189,10 @@ private extension CouponCloseAlertViewController {
             make.bottom.equalToSuperview().inset(20)
         }
 
-        // initial disabled state
         updateConfirmState()
     }
 }
 
-// MARK: - Bind & Actions
 private extension CouponCloseAlertViewController {
     func bind() {
         let dimTap = UITapGestureRecognizer(target: self, action: #selector(dimTapped))
@@ -234,7 +228,6 @@ private extension CouponCloseAlertViewController {
     }
 }
 
-// MARK: - Animations
 private extension CouponCloseAlertViewController {
     enum DismissTrigger { case confirm, cancel }
 
@@ -266,7 +259,6 @@ private extension CouponCloseAlertViewController {
     }
 }
 
-// MARK: - Factory
 private extension CouponCloseAlertViewController {
     func makeRow(icon: String, text: String, color: UIColor) -> UIView {
         let v = UIView()

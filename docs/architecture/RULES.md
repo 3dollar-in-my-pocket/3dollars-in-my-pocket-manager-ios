@@ -24,7 +24,7 @@ AI가 코드를 많이 쓰는 환경에서 사람은 diff 전체가 아니라 **
 | R6 | (예외로 만드는) ViewController/Cell은 Base 클래스를 상속 | 린트 `vc_inherits_base`, `cell_inherits_base`, `no_register_id` | 6건 동결 |
 | R7 | 새 화면·전환은 SwiftUI(NavigationStack)로, 표현은 디자인 토큰으로 | 린트 `no_new_view_controller`, `no_new_uikit_view`, `uikit_disable_reason`, `no_uicolor_literal`, `snapkit_leading_trailing`, `no_then` | 425건 동결 |
 | R8 | 타입은 책임 하나만 진다 (타입 500·파일 800줄 초과는 사유 필수) | 린트 기본 룰 `type_body_length`·`file_length` + `length_disable_reason` | 0건 |
-| R9 | 로그는 LogManager·OSLog로, `print`·`as!`·`try!` 금지 | 린트 `no_print` + 기본 룰 error 승격 | 8건 동결 |
+| R9 | 로그는 LogManager·OSLog로, `print`·`as!`·`try!`·주석 금지 | 린트 `no_print`, `no_comment` + 기본 룰 error 승격 | 8건 동결 (`no_comment` 0건) |
 | R10 | ViewModel 구조·Route 분리·서버 네이밍 통일 | 문서 + AI 리뷰 | — |
 
 ---
@@ -216,7 +216,7 @@ Text("제목").foregroundStyle(Color(red: 1, green: 0, blue: 0))   // ❌ SwiftU
 
 **이유** — 길이 자체가 문제가 아니라 **변경 하나가 건드리는 상태가 많아지는 것**이 문제다. 상태가 얽히면 TC 하나를 검증하려고 무관한 상태까지 세팅해야 하고, AI의 수정 범위도 넓어진다. AI는 기존 파일에 덧붙이지 먼저 쪼개자고 하지 않으므로, 사람이 diff를 안 보는 이 프로세스에선 기계적인 멈춤 지점이 하나는 있어야 한다. 반대로 코드 UI(SnapKit)는 책임이 하나여도 300줄을 쉽게 넘기므로, 낮은 임계값은 가짜 분리(같은 파일 `extension`으로 옮기기 — `type_body_length`는 extension을 세지 않는다)만 부른다.
 
-**좋은 예** — 화면이 여러 기능을 가지면 섹션·기능 단위 하위 ViewModel(`XxxCellViewModel`)로 나누고 상위는 조합만 한다(`StatisticsViewModel` + `StatisticsFeedbackCountCellViewModel`). 셀 하나의 레이아웃이 길어 500줄을 넘으면 사유를 단다.
+**좋은 예** — 화면이 여러 기능을 가지면 섹션·기능 단위 하위 ViewModel(`XxxCellViewModel`)로 나누고 상위는 조합만 한다(`StatisticsViewModel` + `ReviewItemViewModel`). 셀 하나의 레이아웃이 길어 500줄을 넘으면 사유를 단다.
 
 ```swift
 // swiftlint:disable:next type_body_length - 셀 하나의 레이아웃만 담당(서브뷰 선언·제약이 길 뿐 상태 없음)
@@ -231,11 +231,11 @@ final class XxxCell: BaseCollectionViewCell {
 
 ---
 
-## R9. 로그는 LogManager·OSLog로 남기고 `print`·`as!`·`try!`는 쓰지 않는다
+## R9. 로그는 LogManager·OSLog로 남기고 `print`·`as!`·`try!`·주석은 쓰지 않는다
 
-**규칙** — 애널리틱스 이벤트·페이지뷰는 `LogManager`(`LogManagerProtocol`)로, 디버그 출력은 `OSLog`의 `Logger`로 남긴다. `print`, 강제 캐스팅 `as!`, 강제 시도 `try!`는 쓰지 않는다.
+**규칙** — 애널리틱스 이벤트·페이지뷰는 `LogManager`(`LogManagerProtocol`)로, 디버그 출력은 `OSLog`의 `Logger`로 남긴다. `print`, 강제 캐스팅 `as!`, 강제 시도 `try!`는 쓰지 않는다. 코드에 주석(`//`, `///`, `/* */`, `// MARK:`, 테스트 Given/When/Then)을 쓰지 않는다. 설명이 필요하면 이름 바꾸기·함수 추출·타입으로 코드가 스스로 설명되게 고친다.
 
-**이유** — `print`는 릴리즈에서 의미 없이 남고 Crashlytics·콘솔 필터에 걸리지 않는다. `as!`/`try!`는 서버 응답이 바뀌는 순간 크래시로 직결된다. 실패는 `Result`/옵셔널로 흘려 `Route.showErrorAlert`로 보낸다.
+**이유** — `print`는 릴리즈에서 의미 없이 남고 Crashlytics·콘솔 필터에 걸리지 않는다. `as!`/`try!`는 서버 응답이 바뀌는 순간 크래시로 직결된다. 실패는 `Result`/옵셔널로 흘려 `Route.showErrorAlert`로 보낸다. 주석은 코드가 바뀌어도 같이 고쳐지지 않아 금방 틀린 설명이 된다. 이름·함수·타입은 컴파일러가 같이 따라오게 만든다.
 
 **좋은 예**
 ```swift
@@ -254,15 +254,15 @@ let value = userInfo[key] as! NSValue   // ❌
 let data = try! JSONDecoder().decode(...)  // ❌
 ```
 
-**강제 수단** — SwiftLint custom_rule `no_print` + 기본 룰 `force_cast`, `force_try`를 `error`로 승격.
+**강제 수단** — SwiftLint custom_rule `no_print`, `no_comment`(정규식 + `match_kinds: comment·doccomment` 라 문자열 속 `//`는 잡지 않는다) + 기본 룰 `force_cast`, `force_try`를 `error`로 승격.
 
-**예외(베이스라인)** — `print` 4건(AppDelegate 3, ImageRequestable 1), `as!` 4건(키보드 프레임 2, Rx Observer 확장 2) 동결. `utils/NetworkActivityLogger.swift`는 네트워크 디버그 로거 자체라 규칙 대상에서 제외한다.
+**예외(베이스라인)** — `print` 4건(AppDelegate 3, ImageRequestable 1), `as!` 4건(키보드 프레임 2, Rx Observer 확장 2) 동결. `utils/NetworkActivityLogger.swift`는 네트워크 디버그 로거 자체라 규칙 대상에서 제외한다. `no_comment`는 린트 지시(`// swiftlint:disable…`)를 허용하고, 외부 MIT 코드인 `NetworkActivityLogger.swift`(라이선스 헤더 포함)만 제외한다. `Generated/`·`Frameworks/`는 SwiftLint 전체 제외.
 
 ---
 
 ## R10. ViewModel 구조·Route 분리·서버 네이밍을 통일한다
 
-**규칙** — 모든 ViewModel은 `Input / Output / Route / Config / Dependency / State`의 중첩 타입 구조를 따른다(화면 간 이벤트 중계가 필요하면 `Relay`). SwiftUI 화면의 ViewModel은 `@Observable`을 붙이고 `State`를 `private(set) var state`로 노출해 View가 그리게 한다 — 화면 상태를 `Output`의 Subject로 흘리지 않는다. `Output`에는 `route`·토스트 같은 **일회성 이벤트**만 남기고, View가 `.onReceive(viewModel.output.route)`로 받아 `NavigationStack` path·sheet로 전환한다. UIKit 레거시 화면의 `Route` 처리는 ViewController의 `extension`(`// MARK: Route`)의 `handleRoute(_:)`로 분리한다. API·Repository·Model 이름은 서버(OpenAPI)에서 정의한 이름과 동일하게 짓는다.
+**규칙** — 모든 ViewModel은 `Input / Output / Route / Config / Dependency / State`의 중첩 타입 구조를 따른다(화면 간 이벤트 중계가 필요하면 `Relay`). SwiftUI 화면의 ViewModel은 `@Observable`을 붙이고 `State`를 `private(set) var state`로 노출해 View가 그리게 한다 — 화면 상태를 `Output`의 Subject로 흘리지 않는다. `Output`에는 `route`·토스트 같은 **일회성 이벤트**만 남기고, View가 `.onReceive(viewModel.output.route)`로 받아 `NavigationStack` path·sheet로 전환한다. UIKit 레거시 화면의 `Route` 처리는 ViewController의 `extension`에 둔 `handleRoute(_:)`로 분리한다. API·Repository·Model 이름은 서버(OpenAPI)에서 정의한 이름과 동일하게 짓는다.
 
 **이유** — 화면 40여 개가 같은 모양이어야 AI가 새 화면을 만들 때도, 사람이 리뷰할 때도 "어디를 보면 되는지"를 안다. 서버 네이밍을 그대로 쓰면 API 문서와 코드 사이 번역 비용이 사라진다.
 

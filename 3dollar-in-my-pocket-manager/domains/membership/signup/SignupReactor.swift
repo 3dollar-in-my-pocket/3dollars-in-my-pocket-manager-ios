@@ -47,7 +47,7 @@ final class SignupReactor: BaseReactor, Reactor {
     let goToSigninPublisher = PublishRelay<Void>()
     private let socialType: SocialType
     private let token: String
-    private let categoryService: CategoryServiceType
+    private let categoryRepository: CategoryRepository
     private let deviceRepository: DeviceRepository
     private let imageService: ImageServiceType
     private let authService: AuthServiceType
@@ -58,9 +58,9 @@ final class SignupReactor: BaseReactor, Reactor {
         socialType: SocialType,
         token: String,
         name: String?,
-        categoryService: CategoryServiceType,
         imageService: ImageServiceType,
         authService: AuthServiceType,
+        categoryRepository: CategoryRepository = CategoryRepositoryImpl(),
         deviceRepository: DeviceRepository = DeviceRepositoryImpl(),
         preference: Preference = .shared,
         logManager: LogManagerProtocol
@@ -68,7 +68,7 @@ final class SignupReactor: BaseReactor, Reactor {
         self.initialState = State(ownerName: name ?? "")
         self.socialType = socialType
         self.token = token
-        self.categoryService = categoryService
+        self.categoryRepository = categoryRepository
         self.imageService = imageService
         self.authService = authService
         self.deviceRepository = deviceRepository
@@ -115,8 +115,8 @@ final class SignupReactor: BaseReactor, Reactor {
             ])
             
         case .tapSignup:
-            // 연타 시 가입 신청이 중복 접수되지 않도록 진행 중인 요청이 끝날 때까지 무시한다
-            guard !self.currentState.isSigningUp else { return .empty() }
+            let isSignupInFlightFromRepeatedTap = self.currentState.isSigningUp
+            guard !isSignupInFlightFromRepeatedTap else { return .empty() }
 
             return self.signup()
         }
@@ -189,10 +189,22 @@ final class SignupReactor: BaseReactor, Reactor {
     }
     
     private func fetchCategories() -> Observable<Mutation> {
-        return self.categoryService.fetchCategories()
-            .map { $0.map(StoreCategory.init(response:)) }
-            .map { .setCategories($0) }
-            .catch { .just(.showErrorAlert($0)) }
+        return Observable.create { [categoryRepository] observer in
+            let task = Task {
+                switch await categoryRepository.fetchCategories() {
+                case .success(let categories):
+                    observer.onNext(.setCategories(categories.map(StoreCategory.init(response:))))
+                case .failure(let error):
+                    observer.onNext(.showErrorAlert(error))
+                }
+                observer.onCompleted()
+            }
+
+            return Disposables.create {
+                task.cancel()
+            }
+        }
+        .observe(on: MainScheduler.instance)
     }
     
     private func signup() -> Observable<Mutation> {
@@ -247,7 +259,6 @@ final class SignupReactor: BaseReactor, Reactor {
                 return .just(.showErrorAlert(error))
             }
 
-        // 로딩·진행 상태는 시작과 끝에서 한 번씩만 바꾼다 (실패해도 catch 후 concat 이 이어져 복구된다)
         return .concat([
             .just(.setSigningUp(true)),
             .just(.showLoading(isShow: true)),

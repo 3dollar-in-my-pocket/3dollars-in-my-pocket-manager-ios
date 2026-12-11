@@ -34,14 +34,17 @@ extension EditScheduleViewModel {
     
     struct Dependency {
         let storeRepository: StoreRepository
-        let logManager: LogManager
+        let logManager: LogManagerProtocol
+        let now: () -> Date
         
         init(
             storeRepository: StoreRepository = StoreRepositoryImpl(),
-            logManager: LogManager = LogManager.shared
+            logManager: LogManagerProtocol = LogManager.shared,
+            now: @escaping () -> Date = Date.init
         ) {
             self.storeRepository = storeRepository
             self.logManager = logManager
+            self.now = now
         }
     }
 }
@@ -53,8 +56,10 @@ final class EditScheduleViewModel: BaseViewModel {
     private let dependency: Dependency
     
     init(config: Config, dependency: Dependency = Dependency()) {
-        self.output = Output(store: .init(config.store))
-        self.state = State(store: config.store)
+        var store = config.store
+        store.appearanceDays = store.appearanceDays.sortedByDayOfTheWeek()
+        self.output = Output(store: .init(store))
+        self.state = State(store: store)
         self.dependency = dependency
         super.init()
         
@@ -105,10 +110,25 @@ final class EditScheduleViewModel: BaseViewModel {
         if let targetIndex = state.store.appearanceDays.firstIndex(where: { $0.dayOfTheWeek == dayOfTheWeek }) {
             state.store.appearanceDays.remove(at: targetIndex)
         } else {
-            let appearanceDay = BossStoreAppearanceDayResponse(dayOfTheWeek: dayOfTheWeek)
+            let appearanceDay = BossStoreAppearanceDayResponse(
+                dayOfTheWeek: dayOfTheWeek,
+                openingHours: defaultOpeningHours(for: dayOfTheWeek)
+            )
             state.store.appearanceDays.append(appearanceDay)
         }
+        state.store.appearanceDays = state.store.appearanceDays.sortedByDayOfTheWeek()
         output.store.send(state.store)
+    }
+    
+    private func defaultOpeningHours(for dayOfTheWeek: DayOfTheWeek) -> OperatingHours {
+        let enabledDays = state.store.appearanceDays.sortedByDayOfTheWeek()
+        let nearestPrecedingDay = enabledDays.last { $0.dayOfTheWeek.index < dayOfTheWeek.index }
+        let nearestFollowingDay = enabledDays.first { $0.dayOfTheWeek.index > dayOfTheWeek.index }
+        
+        if let sourceDay = nearestPrecedingDay ?? nearestFollowingDay {
+            return sourceDay.openingHours
+        }
+        return OperatingHours.onTheHour(of: dependency.now())
     }
     
     private func getIndexOf(_ day: DayOfTheWeek) -> Int? {
@@ -138,7 +158,6 @@ final class EditScheduleViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension EditScheduleViewModel {
     func sendEditScheduleLog() {
         dependency.logManager.sendEvent(.init(

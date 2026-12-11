@@ -118,7 +118,6 @@ final class DeleteAccountViewController: BaseViewController {
     }
     
     private func bind() {
-        // Event
         cancelButton.tapPublisher
             .throttleClick()
             .withUnretained(self)
@@ -126,14 +125,12 @@ final class DeleteAccountViewController: BaseViewController {
                 owner.dismiss()
             }
             .store(in: &cancellables)
-        
-        // Input
+
         deleteButton.tapPublisher
             .throttleClick()
             .subscribe(viewModel.input.didTapDelete)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.showErrorAlert
             .main
             .withUnretained(self)

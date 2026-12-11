@@ -2,7 +2,6 @@ import RxSwift
 import CoreLocation
 
 protocol LocationManagerProtocol {
-    /// 현재 위치를 조회합니다.
     func getCurrentLocation() -> Observable<CLLocation>
 }
 

@@ -82,8 +82,7 @@ final class MessageViewController: BaseViewController {
         messageButton.tapPublisher
             .subscribe(viewModel.input.didTapSendingMessage)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.datasource
             .main
             .withUnretained(self)
@@ -251,7 +250,7 @@ final class MessageViewController: BaseViewController {
 
             let currentTime = Date()
             if currentTime >= targetDate {
-                timer.invalidate() // 시간이 다 되면 타이머 멈추기
+                timer.invalidate()
                 messageButton.backgroundColor = .green
                 messageButton.configuration?.attributedTitle = AttributedString(Strings.Message.sendMessage, attributes: .init([
                     .font: UIFont.medium(size: 14) as Any,
@@ -293,8 +292,6 @@ extension MessageViewController: UICollectionViewDelegate {
     }
 }
 
-
-// MARK: Route
 extension MessageViewController {
     private func handleRoute(_ route: MessageViewModel.Route) {
         switch route {

@@ -73,8 +73,7 @@ final class ReviewListViewController: BaseViewController {
                 owner.isRefreshing = true
             }
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.dataSource
             .main
             .withUnretained(self)
@@ -138,6 +137,8 @@ extension ReviewListViewController: UICollectionViewDelegateFlowLayout {
                     height: ReviewListItemCell.Layout.calculateHeight(review: viewModel.output.review)
                 )
             }
+        case .empty:
+            return CGSize(width: UIUtils.windowBounds.width, height: StatisticsReviewEmptyCell.Layout.height)
         }
     }
     

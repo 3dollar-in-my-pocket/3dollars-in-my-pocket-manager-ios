@@ -53,6 +53,11 @@ final class MyPageViewController: BaseViewController {
         viewModel.input.willAppear.send(())
     }
     
+    func select(subTab: MyPageSubTabType) {
+        loadViewIfNeeded()
+        viewModel.input.selectSubTabFromDeepLink.send(subTab)
+    }
+    
     private func setupUI() {
         view.backgroundColor = .gray0
         view.addSubview(subTabView)
@@ -95,12 +100,10 @@ final class MyPageViewController: BaseViewController {
     }
     
     private func bind() {
-        // Input
         subTabView.didTapPublisher
             .subscribe(viewModel.input.didTapSubTab)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.showNewBadge
             .main
             .withUnretained(self)

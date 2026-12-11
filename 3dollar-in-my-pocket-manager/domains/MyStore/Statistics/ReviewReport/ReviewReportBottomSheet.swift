@@ -168,7 +168,6 @@ final class ReviewReportBottomSheet: BaseViewController {
     }
     
     private func bind() {
-        // Input
         closeButton.tapPublisher
             .main
             .withUnretained(self)
@@ -181,8 +180,7 @@ final class ReviewReportBottomSheet: BaseViewController {
             .throttleClick()
             .subscribe(viewModel.input.didTapReport)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.isEnableReportButton
             .main
             .withUnretained(self)
@@ -260,7 +258,6 @@ final class ReviewReportBottomSheet: BaseViewController {
     }
 }
 
-// MARK: Route
 extension ReviewReportBottomSheet {
     private func handleRoute(_ route: ReviewReportBottomSheetViewModel.Route) {
         switch route {

@@ -115,7 +115,7 @@ final class CouponTabViewModel: BaseViewModel {
                 activeCouponViewModel.input.pinnedCoupon.send(response.contents.first)
                 output.isEnabledRegisterButton.send(response.contents.first.isNil)
             case .failure(let error):
-                break //
+                break
             }
         }
     }
@@ -134,7 +134,6 @@ final class CouponTabViewModel: BaseViewModel {
     }
 }
 
-// MARK: - Log
 extension CouponTabViewModel {
     
 }

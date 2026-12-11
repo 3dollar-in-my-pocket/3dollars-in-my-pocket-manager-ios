@@ -52,8 +52,7 @@ final class CouponViewController: BaseViewController {
                 owner.isRefreshing = true
             }
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.datasource
             .main
             .withUnretained(self)
@@ -151,7 +150,6 @@ extension CouponViewController: UICollectionViewDelegate {
     }
 }
 
-// MARK: Route
 extension CouponViewController {
     private func handleRoute(_ route: CouponViewModel.Route) {
         switch route {

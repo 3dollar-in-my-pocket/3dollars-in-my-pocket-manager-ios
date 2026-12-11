@@ -6,11 +6,9 @@ extension MessageViewModel {
         let didTapSendingMessage = PassthroughSubject<Void, Never>()
         let willDisplay = PassthroughSubject<Int, Never>()
         let refresh = PassthroughSubject<Void, Never>()
-        
-        // From SendingMessage
+
         let didTapSendingMessageFromBottomSheet = PassthroughSubject<String, Never>()
-        
-        // From ConfirmMessage
+
         let didSendedMessage = PassthroughSubject<StoreMessageCreateResponse, Never>()
         let didTapRewrite = PassthroughSubject<String, Never>()
     }

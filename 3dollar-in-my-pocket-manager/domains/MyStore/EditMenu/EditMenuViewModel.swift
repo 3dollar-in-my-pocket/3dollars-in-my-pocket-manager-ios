@@ -11,6 +11,8 @@ extension EditMenuViewModel {
         let didTapMenuPhoto = PassthroughSubject<Int, Never>()
         let inputMenuName = PassthroughSubject<(index: Int, name: String), Never>()
         let inputMenuPrice = PassthroughSubject<(index: Int, price: Int), Never>()
+        let inputMenuCount = PassthroughSubject<(index: Int, count: Int?), Never>()
+        let moveMenu = PassthroughSubject<MenuMove, Never>()
         let didTapDelete = PassthroughSubject<Void, Never>()
         let didTapDeleteAll = PassthroughSubject<Void, Never>()
         let didTapDeleteMenu = PassthroughSubject<Int, Never>()
@@ -38,6 +40,11 @@ extension EditMenuViewModel {
     
     struct Config {
         let store: BossStoreResponse
+    }
+    
+    struct MenuMove: Equatable {
+        let sourceIndex: Int
+        let destinationIndex: Int
     }
     
     enum Route {
@@ -117,6 +124,23 @@ final class EditMenuViewModel: BaseViewModel {
             }
             .store(in: &cancellables)
         
+        input.inputMenuCount
+            .withUnretained(self)
+            .sink { (owner: EditMenuViewModel, value) in
+                let (index, count) = value
+                owner.setMenuCount(index: index, count: count)
+                owner.updateSaveButtonEnable()
+            }
+            .store(in: &cancellables)
+        
+        input.moveMenu
+            .withUnretained(self)
+            .sink { (owner: EditMenuViewModel, move: MenuMove) in
+                owner.moveMenu(move)
+                owner.updateSaveButtonEnable()
+            }
+            .store(in: &cancellables)
+        
         input.didTapDelete
             .withUnretained(self)
             .sink { (owner: EditMenuViewModel, _) in
@@ -176,13 +200,9 @@ final class EditMenuViewModel: BaseViewModel {
     }
     
     private func addPhoto(index: Int, photo: UIImage) {
-        guard let targetMenu = state.store.menus[safe: index] else { return }
+        guard state.store.menus[safe: index].isNotNil else { return }
         
-        if targetMenu.image.isNotNil {
-            state.store.menus[index].image?.image = photo
-        } else {
-            state.store.menus[index].image = BossStoreImage(image: photo)
-        }
+        state.store.menus[index].image = BossStoreImage(image: photo)
         output.menus.send(state.store.menus)
     }
     
@@ -194,6 +214,22 @@ final class EditMenuViewModel: BaseViewModel {
     private func setMenuPrice(index: Int, price: Int) {
         guard state.store.menus[safe: index].isNotNil else { return }
         state.store.menus[index].price = price
+    }
+    
+    private func setMenuCount(index: Int, count: Int?) {
+        guard state.store.menus[safe: index].isNotNil else { return }
+        state.store.menus[index].count = count.flatMap { $0 > 0 ? $0 : nil }
+    }
+    
+    private func moveMenu(_ move: MenuMove) {
+        let menus = state.store.menus
+        guard move.sourceIndex != move.destinationIndex,
+              menus.indices.contains(move.sourceIndex),
+              menus.indices.contains(move.destinationIndex) else { return }
+        
+        let menu = state.store.menus.remove(at: move.sourceIndex)
+        state.store.menus.insert(menu, at: move.destinationIndex)
+        output.menus.send(state.store.menus)
     }
     
     private func toggleDeleteMode() {
@@ -270,28 +306,31 @@ final class EditMenuViewModel: BaseViewModel {
     private func uploadImagesIfNeeded(completion: @escaping (() -> ())) {
         Task { [weak self] in
             guard let self else { return }
-            let urlImageMenus = state.store.menus.filter { $0.image?.imageUrl != nil } // 이미 업로드된 이미지
-            var imageMenus = state.store.menus.filter { $0.image?.image != nil } // 업로드 필요한 이미지
+            let newImageMenuIndices = state.store.menus.indices.filter {
+                state.store.menus[$0].image?.image != nil
+            }
             
-            guard imageMenus.isNotEmpty else {
+            guard newImageMenuIndices.isNotEmpty else {
                 completion()
                 return
             }
             
             let imageUploadResult = await dependency.imageRepository.uploadImages(
-                images: imageMenus.compactMap { $0.image?.image },
+                images: newImageMenuIndices.compactMap { state.store.menus[$0].image?.image },
                 fileType: .menu,
                 imageType: .jpeg
             )
             
             switch imageUploadResult {
             case .success(let imageResponses):
-                for (index, imageResponse) in imageResponses.enumerated() {
-                    if imageMenus[safe: index].isNotNil {
-                        imageMenus[index].image = imageResponse
-                    }
+                guard imageResponses.count == newImageMenuIndices.count else {
+                    output.showLoading.send(false)
+                    output.route.send(.showErrorAlert(ApiError.emptyData))
+                    return
                 }
-                state.store.menus = urlImageMenus + imageMenus
+                for (menuIndex, imageResponse) in zip(newImageMenuIndices, imageResponses) {
+                    state.store.menus[menuIndex].image = imageResponse
+                }
                 completion()
             case .failure(let error):
                 output.showLoading.send(false)
@@ -301,8 +340,14 @@ final class EditMenuViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension EditMenuViewModel {
+    static let maxMenuCountDigits = 4
+    
+    static func sanitizedCountText(_ text: String) -> String {
+        let digits = text.filter { $0.isASCII && $0.isNumber }.drop(while: { $0 == "0" })
+        return String(digits.prefix(maxMenuCountDigits))
+    }
+    
     func sendWarningLog() {
         dependency.logManager.sendEvent(.init(
             screen: output.screenName,

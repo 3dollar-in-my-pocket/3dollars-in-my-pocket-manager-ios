@@ -1,8 +1,12 @@
 import UIKit
 import Combine
 
+import SnapKit
+
 final class SalesToggleView: BaseView {
     private var cancellable: AnyCancellable?
+    private var closedCardTopConstraint: Constraint?
+    private var openCardTopConstraint: Constraint?
     
     private let backgroundView: UIView = {
         let view = UIView()
@@ -27,6 +31,7 @@ final class SalesToggleView: BaseView {
         label.font = .regular(size: 14)
         label.textColor = .gray100
         label.text = "home_off_description".localized
+        label.numberOfLines = 0
         label.isHidden = true
         return label
     }()
@@ -68,6 +73,48 @@ final class SalesToggleView: BaseView {
         return button
     }()
     
+    private let bottomStackView: UIStackView = {
+        let stackView = UIStackView()
+        stackView.axis = .vertical
+        stackView.spacing = 16
+        return stackView
+    }()
+    
+    private let autoOpenCloseGuideStackView: UIStackView = {
+        let stackView = UIStackView()
+        stackView.axis = .vertical
+        stackView.alignment = .center
+        stackView.spacing = 2
+        stackView.isHidden = true
+        return stackView
+    }()
+    
+    private let autoOpenCloseGuideDescriptionLabel: UILabel = {
+        let label = UILabel()
+        label.font = .regular(size: 12)
+        label.textColor = .gray50
+        label.textAlignment = .center
+        label.text = Strings.Home.AutoOpenCloseGuide.description
+        return label
+    }()
+    
+    let autoOpenCloseGuideButton: UIButton = {
+        var config = UIButton.Configuration.plain()
+        var title = AttributedString(Strings.Home.AutoOpenCloseGuide.action)
+        title.uiKit.font = UIFont.semiBold(size: 14)
+        title.uiKit.foregroundColor = UIColor.green
+        config.attributedTitle = title
+        config.image = Assets.icArrowRight.image
+            .resizeImage(scaledTo: 14)
+            .withRenderingMode(.alwaysTemplate)
+        config.imagePlacement = .trailing
+        config.imagePadding = 2
+        config.contentInsets = .init(top: 4, leading: 8, bottom: 4, trailing: 8)
+        let button = UIButton(configuration: config)
+        button.tintColor = .green
+        return button
+    }()
+    
     override func setup() {
         super.setup()
         
@@ -78,25 +125,35 @@ final class SalesToggleView: BaseView {
             onTitleLabel,
             timerView,
             onDescriptionLabel,
-            toggleButton
+            bottomStackView
         ])
+        autoOpenCloseGuideStackView.addArrangedSubview(autoOpenCloseGuideDescriptionLabel)
+        autoOpenCloseGuideStackView.addArrangedSubview(autoOpenCloseGuideButton)
+        bottomStackView.addArrangedSubview(toggleButton)
+        bottomStackView.addArrangedSubview(autoOpenCloseGuideStackView)
         
         backgroundView.snp.makeConstraints { make in
             make.left.equalToSuperview()
             make.right.equalToSuperview()
             make.bottom.equalToSuperview()
-            make.top.equalTo(offTitleLabel).offset(-24)
+            closedCardTopConstraint = make.top.equalTo(offTitleLabel).offset(-24).constraint
+            openCardTopConstraint = make.top.equalTo(onTitleLabel).offset(-25).constraint
+        }
+        openCardTopConstraint?.deactivate()
+        
+        bottomStackView.snp.makeConstraints { make in
+            make.leading.equalTo(backgroundView).offset(24)
+            make.trailing.equalTo(backgroundView).offset(-24)
+            make.bottom.equalTo(backgroundView).offset(-32)
         }
         
         toggleButton.snp.makeConstraints { make in
-            make.left.equalTo(backgroundView).offset(24)
-            make.right.equalTo(backgroundView).offset(-24)
-            make.bottom.equalTo(backgroundView).offset(-32)
             make.height.equalTo(48)
         }
         
         offDescriptionLabel.snp.makeConstraints { make in
             make.left.equalTo(backgroundView).offset(26)
+            make.trailing.lessThanOrEqualTo(backgroundView).offset(-24)
             make.bottom.equalTo(toggleButton.snp.top).offset(-28)
         }
         
@@ -131,6 +188,7 @@ final class SalesToggleView: BaseView {
         onTitleLabel.isHidden = !isOn
         timerView.isHidden = !isOn
         onDescriptionLabel.isHidden = !isOn
+        updateCardTop(isOn: isOn)
         toggleButton.setTitle(
             isOn ? "home_on_toggle".localized : "home_off_toggle".localized,
             for: .normal
@@ -141,6 +199,20 @@ final class SalesToggleView: BaseView {
             self?.toggleButton.backgroundColor = isOn ? .white : .green
             self?.backgroundView.backgroundColor = isOn ? .green : .white
         }
+    }
+    
+    private func updateCardTop(isOn: Bool) {
+        if isOn {
+            closedCardTopConstraint?.deactivate()
+            openCardTopConstraint?.activate()
+        } else {
+            openCardTopConstraint?.deactivate()
+            closedCardTopConstraint?.activate()
+        }
+    }
+    
+    func bindAutoOpenCloseGuide(isVisible: Bool) {
+        autoOpenCloseGuideStackView.isHidden = !isVisible
     }
     
     func bindTimer(startDate: Date) {

@@ -1,10 +1,8 @@
 import UIKit
 
 struct BossStoreImage: Codable, Equatable, Hashable {
-    /// ImageResponse, ImageRequest - 디코딩,인코딩용 필드
     var imageUrl: String?
-    
-    /// 업로드 전 로컬에서 사용하는 이미지 필드
+
     var image: UIImage?
     
     enum CodingKeys: String, CodingKey {

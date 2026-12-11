@@ -114,7 +114,6 @@ final class PhotoDetailViewController: BaseViewController {
     }
     
     private func bind() {
-        // Input
         closeButton.tapPublisher
             .throttleClick()
             .withUnretained(self)
@@ -140,8 +139,7 @@ final class PhotoDetailViewController: BaseViewController {
                 owner.viewModel.input.didScroll.send(index)
             }
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.currentIndex
             .main
             .withUnretained(self)

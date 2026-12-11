@@ -111,9 +111,12 @@ extension ReviewDetailCommentView {
         
         override func draw(_ rect: CGRect) {
             let path = UIBezierPath()
-            path.move(to: CGPoint(x: rect.minX, y: rect.minY)) // 좌측 상단
-            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY)) // 우측 하단
-            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY)) // 중앙 삼각형 꼭짓점
+            let topLeft = CGPoint(x: rect.minX, y: rect.minY)
+            let bottomRight = CGPoint(x: rect.maxX, y: rect.maxY)
+            let bottomLeft = CGPoint(x: rect.minX, y: rect.maxY)
+            path.move(to: topLeft)
+            path.addLine(to: bottomRight)
+            path.addLine(to: bottomLeft)
             path.close()
             
             UIColor.gray5.setFill()

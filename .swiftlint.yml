@@ -182,4 +182,18 @@ custom_rules:
     message: "R9: print 대신 LogManager(이벤트) 또는 OSLog Logger(디버그)를 사용한다."
     severity: error
 
+  no_comment:
+    name: "주석 금지"
+    excluded:
+      - "3dollar-in-my-pocket-manager/utils/NetworkActivityLogger\\.swift"
+    regex: "(?<![:/])//+(?![/\\s]*swiftlint:)|/\\*+(?!\\s*swiftlint:)"
+    match_kinds:
+      - comment
+      - comment.mark
+      - comment.url
+      - doccomment
+      - doccomment.field
+    message: "주석 대신 이름·함수 분리·타입으로 코드가 스스로 설명되게 바꾸세요. 린트 지시(// swiftlint:disable 등)만 허용됩니다."
+    severity: error
+
 reporter: "xcode"

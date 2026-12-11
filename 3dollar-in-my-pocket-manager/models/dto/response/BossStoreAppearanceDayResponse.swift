@@ -2,8 +2,7 @@ struct BossStoreAppearanceDayResponse: Decodable, Hashable {
     let dayOfTheWeek: DayOfTheWeek
     var locationDescription: String
     var openingHours: OperatingHours
-    
-    /// UI 에서만 사용하는 필드
+
     var isClosedDay: Bool
     
     enum CodingKeys: String, CodingKey {
@@ -40,5 +39,11 @@ struct BossStoreAppearanceDayResponse: Decodable, Hashable {
             forKey: .openingHours
         ) ?? OperatingHours()
         isClosedDay = false
+    }
+}
+
+extension Array where Element == BossStoreAppearanceDayResponse {
+    func sortedByDayOfTheWeek() -> [BossStoreAppearanceDayResponse] {
+        return sorted { $0.dayOfTheWeek.index < $1.dayOfTheWeek.index }
     }
 }

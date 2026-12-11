@@ -42,6 +42,12 @@ final class EditMenuView: BaseView {
     
     let buttonBackground = UIView()
     
+    lazy var menuReorderController = MenuReorderController(
+        containerView: self,
+        scrollView: scrollView,
+        stackView: stackView
+    )
+    
     deinit {
         NotificationCenter.default.removeObserver(self)
     }
@@ -128,6 +134,7 @@ final class EditMenuView: BaseView {
         }
         
         stackView.addArrangedSubview(addMenuButton)
+        menuReorderController.attach(to: menuItemViews)
     }
     
     func setSaveButtonEnable(_ isEnable: Bool) {
@@ -151,17 +158,7 @@ final class EditMenuView: BaseView {
             $0.removeFromSuperview()
         }
     }
-    
-//    func setPhotoInCell(index: Int, photo: UIImage) {
-//        guard let cell = menuTableView.cellForRow(
-//            at: IndexPath(row: index, section: 0)
-//        ) as? EditMenuTableViewCell else { return }
-//        
-//        cell.cameraButton.setImage(photo, for: .normal)
-//    }
-    
-    
-    
+
     private func setupKeyboardEvent() {
         NotificationCenter.default.addObserver(
             self,
