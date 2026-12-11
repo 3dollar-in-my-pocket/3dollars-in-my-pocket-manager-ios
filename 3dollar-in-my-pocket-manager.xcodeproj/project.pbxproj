@@ -2550,7 +2550,8 @@
 				MARKETING_VERSION = 1.16.0;
 				PRIVACY_URL = "https://massive-iguana-121.notion.site/3e97ad52990e807496f6d50d66b97c14";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.macgongmon.-dollar-in-my-pocket-manager";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_MODULE_NAME = _dollar_in_my_pocket_manager;
+				PRODUCT_NAME = "dollar-in-my-pocket-manager";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "match AppStore com.macgongmon.-dollar-in-my-pocket-manager";
 				SWIFT_EMIT_LOC_STRINGS = YES;
