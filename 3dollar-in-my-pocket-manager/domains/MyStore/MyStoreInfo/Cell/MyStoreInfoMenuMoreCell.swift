@@ -76,9 +76,7 @@ final class MyStoreInfoMenuMoreCell: BaseCollectionViewCell {
         
         photoView.layer.cornerRadius = 14
         photoView.layer.masksToBounds = true
-        if let image = menu.image {
-            photoView.setImage(image)
-        }
+        photoView.setImage(menu.image, placeholder: Assets.imgEmptyMenu.image)
         photoView.snp.makeConstraints { make in
             make.width.equalTo(28)
             make.height.equalTo(28)
