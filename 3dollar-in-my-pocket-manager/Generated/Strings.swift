@@ -43,8 +43,8 @@ internal enum Strings {
   internal static let editMenuSaveAlertOk = Strings.tr("Localizations", "edit_menu_save_alert_ok", fallback: "나가기")
   /// 메뉴 관리
   internal static let editMenuTitle = Strings.tr("Localizations", "edit_menu_title", fallback: "메뉴 관리")
-  /// * 메뉴명, 가격, 사진을 모두 등록해주세요.
-  internal static let editMenuWarning = Strings.tr("Localizations", "edit_menu_warning", fallback: "* 메뉴명, 가격, 사진을 모두 등록해주세요.")
+  /// * 메뉴명, 가격을 모두 등록해주세요.
+  internal static let editMenuWarning = Strings.tr("Localizations", "edit_menu_warning", fallback: "* 메뉴명, 가격을 모두 등록해주세요.")
   /// 출몰 지역
   internal static let editScheduleLocation = Strings.tr("Localizations", "edit_schedule_location", fallback: "출몰 지역")
   /// 영업 요일을 선택해주세요!
