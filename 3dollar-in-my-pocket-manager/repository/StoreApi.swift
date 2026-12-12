@@ -7,7 +7,7 @@ enum StoreApi {
     case openStore(storeId: String, location: CLLocation)
     case closeStore(storeId: String)
     case renewStore(storeId: String, location: CLLocation)
-    case fetchAroundStores(location: CLLocation, distance: Int)
+    case fetchAroundStores(location: CLLocation, deviceLocation: CLLocation?, distance: Int)
     case editStore(storeId: String, request: BossStorePatchRequest)
 }
 
@@ -59,7 +59,7 @@ extension StoreApi: ApiRequest {
                 "mapLatitude": location.coordinate.latitude,
                 "mapLongitude": location.coordinate.longitude
             ]
-        case .fetchAroundStores(let location, let distance):
+        case .fetchAroundStores(let location, _, let distance):
             return [
                 "mapLatitude": location.coordinate.latitude,
                 "mapLongitude": location.coordinate.longitude,
@@ -67,6 +67,18 @@ extension StoreApi: ApiRequest {
             ]
         case .editStore(_, let request):
             return request.toDictionary
+        }
+    }
+    
+    var headers: HTTPHeaders {
+        switch self {
+        case .fetchAroundStores(_, let deviceLocation?, _):
+            var headers = HTTPUtils.defaultHeader()
+            headers.add(name: "X-Device-Latitude", value: String(deviceLocation.coordinate.latitude))
+            headers.add(name: "X-Device-Longitude", value: String(deviceLocation.coordinate.longitude))
+            return headers
+        default:
+            return HTTPUtils.defaultHeader()
         }
     }
 }
