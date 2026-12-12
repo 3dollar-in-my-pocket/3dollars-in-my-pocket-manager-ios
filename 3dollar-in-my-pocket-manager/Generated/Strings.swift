@@ -21,8 +21,8 @@ internal enum Strings {
   internal static let commonOk = Strings.tr("Localizations", "common_ok", fallback: "확인")
   /// 메뉴 추가하기
   internal static let editMenuAdd = Strings.tr("Localizations", "edit_menu_add", fallback: "메뉴 추가하기")
-  /// 개수를 입력해 주세요. (선택)
-  internal static let editMenuCountPlaceholder = Strings.tr("Localizations", "edit_menu_count_placeholder", fallback: "개수를 입력해 주세요. (선택)")
+  /// 개수
+  internal static let editMenuCountPlaceholder = Strings.tr("Localizations", "edit_menu_count_placeholder", fallback: "개수")
   /// 삭제
   internal static let editMenuDelete = Strings.tr("Localizations", "edit_menu_delete", fallback: "삭제")
   /// 전체 삭제
@@ -33,8 +33,8 @@ internal enum Strings {
   internal static let editMenuFinishDelete = Strings.tr("Localizations", "edit_menu_finish_delete", fallback: "삭제 완료")
   /// 메뉴를 입력해주세요.
   internal static let editMenuNamePlaceholder = Strings.tr("Localizations", "edit_menu_name_placeholder", fallback: "메뉴를 입력해주세요.")
-  /// 가격을 입력해 주세요.
-  internal static let editMenuPricePlaceholder = Strings.tr("Localizations", "edit_menu_price_placeholder", fallback: "가격을 입력해 주세요.")
+  /// 가격
+  internal static let editMenuPricePlaceholder = Strings.tr("Localizations", "edit_menu_price_placeholder", fallback: "가격")
   /// 저장하기
   internal static let editMenuSave = Strings.tr("Localizations", "edit_menu_save", fallback: "저장하기")
   /// 수정된 내용을 저장하지 않고 나갈까요?
