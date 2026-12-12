@@ -178,6 +178,66 @@ final class EditMenuViewModelTests: XCTestCase {
         XCTAssertEqual(MenuPriceText.make(price: 2000, count: nil), "2,000")
     }
 
+    @MainActor
+    func test_TH1728_TC1_사진없이이름과가격만넣은메뉴를저장하면_경고없이imageUrl없는메뉴로저장한다() async throws {
+        let storeRepository = MockStoreRepository()
+        storeRepository.editStoreResult = .success("OK")
+        let imageRepository = MockImageRepository()
+        let viewModel = EditMenuViewModel(
+            config: .init(store: try makeStore()),
+            dependency: makeDependency(storeRepository: storeRepository, imageRepository: imageRepository)
+        )
+        var warningIndices: [Int] = []
+        let cancellable = viewModel.output.showWarning.sink { warningIndices.append($0) }
+
+        viewModel.input.didTapAddMenu.send(())
+        viewModel.input.inputMenuName.send((index: 2, name: "어묵"))
+        viewModel.input.inputMenuPrice.send((index: 2, price: 1000))
+        viewModel.input.didTapSave.send(())
+
+        try await waitUntil(timeout: 5) { storeRepository.editStoreRequests.count == 1 }
+        let menus = try XCTUnwrap(storeRepository.editStoreRequests.first?.menus)
+        XCTAssertEqual(menus.map(\.name), ["팥붕어빵", "슈크림붕어빵", "어묵"])
+        XCTAssertNil(menus[2].image?.imageUrl)
+        XCTAssertTrue(warningIndices.isEmpty)
+        XCTAssertTrue(imageRepository.uploadedImages.isEmpty)
+        cancellable.cancel()
+    }
+
+    func test_TH1728_TC2_이름이나가격이비면_그메뉴에경고를띄우고저장하지않는다() throws {
+        let storeRepository = MockStoreRepository()
+        let viewModel = EditMenuViewModel(
+            config: .init(store: try makeStore()),
+            dependency: makeDependency(storeRepository: storeRepository)
+        )
+        var warningIndices: [Int] = []
+        let cancellable = viewModel.output.showWarning.sink { warningIndices.append($0) }
+
+        viewModel.input.didTapAddMenu.send(())
+        viewModel.input.inputMenuName.send((index: 2, name: "어묵"))
+        viewModel.input.didTapSave.send(())
+
+        viewModel.input.inputMenuName.send((index: 2, name: ""))
+        viewModel.input.inputMenuPrice.send((index: 2, price: 1000))
+        viewModel.input.didTapSave.send(())
+
+        XCTAssertEqual(warningIndices, [2, 2])
+        XCTAssertTrue(storeRepository.editStoreRequests.isEmpty)
+        cancellable.cancel()
+    }
+
+    func test_TH1728_TC2_사진이없어도이름과가격이있으면_유효한메뉴다() {
+        var menu = Menu()
+        menu.name = "어묵"
+        menu.price = 1000
+
+        XCTAssertTrue(menu.isValid)
+
+        menu.price = 0
+
+        XCTAssertFalse(menu.isValid)
+    }
+
     private func makeStore() throws -> BossStoreResponse {
         try FixtureLoader.decode(BossStoreResponse.self, from: "BossStoreResponse")
     }
