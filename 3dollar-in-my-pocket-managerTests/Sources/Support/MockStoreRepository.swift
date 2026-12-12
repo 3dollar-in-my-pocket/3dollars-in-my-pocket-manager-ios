@@ -12,17 +12,21 @@ final class MockStoreRepository: StoreRepository {
     var editStoreResult: ApiResult<String> = .failure(MockError.notStubbed())
 
     private(set) var editStoreRequests: [BossStorePatchRequest] = []
+    private(set) var openStoreCallCount = 0
+    private(set) var closeStoreCallCount = 0
 
     func fetchMyStore() async -> ApiResult<BossStoreResponse> {
         fetchMyStoreResult
     }
 
     func openStore(storeId: String, location: CLLocation) async -> ApiResult<String> {
-        openStoreResult
+        openStoreCallCount += 1
+        return openStoreResult
     }
 
     func closeStore(storeId: String) async -> ApiResult<String> {
-        closeStoreResult
+        closeStoreCallCount += 1
+        return closeStoreResult
     }
 
     func renewStore(storeId: String, location: CLLocation) async -> ApiResult<String> {
