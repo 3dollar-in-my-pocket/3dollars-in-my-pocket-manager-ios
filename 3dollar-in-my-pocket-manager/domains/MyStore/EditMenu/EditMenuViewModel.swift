@@ -263,14 +263,7 @@ final class EditMenuViewModel: BaseViewModel {
     }
     
     private func getInvalidStoreIndex() -> Int? {
-        for (index, menu) in state.store.menus.enumerated() {
-            let isImageEmpty = menu.image?.imageUrl == nil && menu.image?.image == nil
-            
-            if isImageEmpty || menu.name.isEmpty || menu.price == 0 {
-                return index
-            }
-        }
-        return nil
+        return state.store.menus.firstIndex { $0.name.isEmpty || $0.price == 0 }
     }
     
     private func deleteMenu(index: Int) {
