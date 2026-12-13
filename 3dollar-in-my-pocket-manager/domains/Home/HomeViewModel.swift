@@ -133,20 +133,18 @@ final class HomeViewModel: BaseViewModel {
         input.didTapSalesToggle
             .withUnretained(self)
             .sink { (owner: HomeViewModel, _) in
+                if owner.state.isAutoOpen {
+                    owner.output.route.send(.presentAutoAlert)
+                    return
+                }
+                
                 if let store = owner.output.store.value,
                    store.openStatus.status == .open {
-                    
-                    if owner.state.isAutoOpen {
-                        owner.output.route.send(.presentAutoAlert)
-                    } else {
-                        owner.closeStore()
-                    }
+                    owner.closeStore()
+                } else if owner.isInRightPosition() {
+                    owner.openStore()
                 } else {
-                    if owner.isInRightPosition() {
-                        owner.openStore()
-                    } else {
-                        owner.output.route.send(.showInvalidPositionAlert)
-                    }
+                    owner.output.route.send(.showInvalidPositionAlert)
                 }
             }
             .store(in: &cancellables)
@@ -299,7 +297,11 @@ final class HomeViewModel: BaseViewModel {
     
     private func fetchAroundStores(location: CLLocation) {
         Task { @MainActor in
-            let result = await dependency.storeRepository.fetchAroundStores(location: location, distance: Constant.aroundDistance)
+            let result = await dependency.storeRepository.fetchAroundStores(
+                location: location,
+                deviceLocation: output.myLocation.value,
+                distance: Constant.aroundDistance
+            )
             
             switch result {
             case .success(let stores):

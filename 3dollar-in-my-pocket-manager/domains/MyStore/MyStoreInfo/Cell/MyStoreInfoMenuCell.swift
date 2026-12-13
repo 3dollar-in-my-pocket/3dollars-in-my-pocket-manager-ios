@@ -76,9 +76,7 @@ final class MyStoreInfoMenuCell: BaseCollectionViewCell {
     func bind(menu: BossStoreMenu) {
         nameLabel.text = menu.name
         priceLabel.text = MenuPriceText.make(price: menu.price, count: menu.count)
-        if let image = menu.image {
-            photoView.setImage(image)
-        }
+        photoView.setImage(menu.image, placeholder: Assets.imgEmptyMenu.image)
     }
 }
 

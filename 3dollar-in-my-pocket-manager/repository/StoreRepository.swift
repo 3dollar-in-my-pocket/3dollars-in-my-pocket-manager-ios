@@ -11,7 +11,7 @@ protocol StoreRepository {
     
     func renewStore(storeId: String, location: CLLocation) async -> ApiResult<String>
     
-    func fetchAroundStores(location: CLLocation, distance: Int) async -> ApiResult<[BossStoreSimpleResponse]>
+    func fetchAroundStores(location: CLLocation, deviceLocation: CLLocation?, distance: Int) async -> ApiResult<[BossStoreSimpleResponse]>
     
     func editStore(storeId: String, request: BossStorePatchRequest) async -> ApiResult<String>
 }
@@ -33,8 +33,8 @@ final class StoreRepositoryImpl: StoreRepository {
         return await StoreApi.renewStore(storeId: storeId, location: location).asyncRequest()
     }
     
-    func fetchAroundStores(location: CLLocation, distance: Int) async -> ApiResult<[BossStoreSimpleResponse]> {
-        return await StoreApi.fetchAroundStores(location: location, distance: distance).asyncRequest()
+    func fetchAroundStores(location: CLLocation, deviceLocation: CLLocation?, distance: Int) async -> ApiResult<[BossStoreSimpleResponse]> {
+        return await StoreApi.fetchAroundStores(location: location, deviceLocation: deviceLocation, distance: distance).asyncRequest()
     }
     
     func editStore(storeId: String, request: BossStorePatchRequest) async -> ApiResult<String> {

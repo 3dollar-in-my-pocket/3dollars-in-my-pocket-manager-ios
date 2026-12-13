@@ -18,6 +18,16 @@ final class BossStoreMenuTests: XCTestCase {
         XCTAssertEqual(withCount["count"] as? Int, 5)
     }
 
+    func test_TH1728_TC3_사진없는메뉴는요청에imageUrl을보내지않고_null응답도디코딩한다() throws {
+        let encoded = try encodedObject(BossStoreMenu(name: "어묵", price: 1000))
+        let json = #"[{"name":"어묵","price":1000,"imageUrl":null},{"name":"떡볶이","price":3000}]"#
+        let menus = try JSONDecoder().decode([BossStoreMenu].self, from: Data(json.utf8))
+
+        XCTAssertNil(encoded["imageUrl"])
+        XCTAssertEqual(encoded["name"] as? String, "어묵")
+        XCTAssertEqual(menus.map { $0.image?.imageUrl }, [nil, nil])
+    }
+
     private func encodedObject(_ menu: BossStoreMenu) throws -> [String: Any] {
         let data = try JSONEncoder().encode(menu)
         return try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])

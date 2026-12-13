@@ -42,6 +42,7 @@ final class MyPageSubTabView: BaseView {
         stackView.alignment = .bottom
         stackView.isLayoutMarginsRelativeArrangement = true
         stackView.layoutMargins = UIEdgeInsets(top: 0, left: 24, bottom: 0, right: 24)
+        stackView.insetsLayoutMarginsFromSafeArea = false
         return stackView
     }()
     
