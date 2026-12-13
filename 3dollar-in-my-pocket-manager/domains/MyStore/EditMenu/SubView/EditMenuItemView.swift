@@ -1,6 +1,11 @@
 import UIKit
 
 final class EditMenuItemView: BaseView {
+    private enum Layout {
+        static let countToPriceWidthRatio: CGFloat = 2.0 / 3.0
+        static let halfFieldHorizontalInset: CGFloat = 8
+    }
+    
     private let containerView: UIView = {
         let view = UIView()
         view.layer.cornerRadius = 16
@@ -52,7 +57,7 @@ final class EditMenuItemView: BaseView {
     let menuPriceTextField: UITextField = {
         let textField = UITextField()
         textField.attributedPlaceholder = NSAttributedString(
-            string: "edit_menu_price_placeholder".localized,
+            string: Strings.editMenuPricePlaceholder,
             attributes: [.foregroundColor: UIColor.gray30]
         )
         textField.font = .medium(size: 14)
@@ -114,10 +119,10 @@ final class EditMenuItemView: BaseView {
             cameraButton,
             menuNameBackground,
             menuNameTextField,
-            menuPriceBackground,
-            menuPriceTextField,
             menuCountBackground,
             menuCountTextField,
+            menuPriceBackground,
+            menuPriceTextField,
             reorderHandleView,
             warningLabel
         ])
@@ -143,7 +148,7 @@ final class EditMenuItemView: BaseView {
         
         reorderHandleView.snp.makeConstraints { make in
             make.trailing.equalToSuperview().offset(-4)
-            make.centerY.equalTo(menuPriceBackground)
+            make.centerY.equalTo(cameraButton)
             make.width.equalTo(36)
             make.height.equalTo(48)
         }
@@ -162,32 +167,32 @@ final class EditMenuItemView: BaseView {
             make.trailing.equalTo(menuNameBackground).offset(-12)
         }
         
-        menuPriceBackground.snp.makeConstraints { make in
+        menuCountBackground.snp.makeConstraints { make in
             make.leading.equalTo(menuNameBackground)
-            make.trailing.equalTo(menuNameBackground)
             make.top.equalTo(menuNameBackground.snp.bottom).offset(8)
+            make.height.equalTo(menuNameBackground)
+            make.width.equalTo(menuPriceBackground).multipliedBy(Layout.countToPriceWidthRatio)
+        }
+        
+        menuCountTextField.snp.makeConstraints { make in
+            make.leading.equalTo(menuCountBackground).offset(Layout.halfFieldHorizontalInset)
+            make.top.equalTo(menuCountBackground).offset(15)
+            make.bottom.equalTo(menuCountBackground).offset(-15)
+            make.trailing.equalTo(menuCountBackground).offset(-Layout.halfFieldHorizontalInset)
+        }
+        
+        menuPriceBackground.snp.makeConstraints { make in
+            make.leading.equalTo(menuCountBackground.snp.trailing).offset(8)
+            make.trailing.equalTo(menuNameBackground)
+            make.top.equalTo(menuCountBackground)
             make.height.equalTo(menuNameBackground)
         }
         
         menuPriceTextField.snp.makeConstraints { make in
-            make.leading.equalTo(menuPriceBackground).offset(12)
+            make.leading.equalTo(menuPriceBackground).offset(Layout.halfFieldHorizontalInset)
             make.top.equalTo(menuPriceBackground).offset(15)
             make.bottom.equalTo(menuPriceBackground).offset(-15)
-            make.trailing.equalTo(menuPriceBackground).offset(-12)
-        }
-        
-        menuCountBackground.snp.makeConstraints { make in
-            make.leading.equalTo(menuNameBackground)
-            make.trailing.equalTo(menuNameBackground)
-            make.top.equalTo(menuPriceBackground.snp.bottom).offset(8)
-            make.height.equalTo(menuNameBackground)
-        }
-        
-        menuCountTextField.snp.makeConstraints { make in
-            make.leading.equalTo(menuCountBackground).offset(12)
-            make.top.equalTo(menuCountBackground).offset(15)
-            make.bottom.equalTo(menuCountBackground).offset(-15)
-            make.trailing.equalTo(menuCountBackground).offset(-12)
+            make.trailing.equalTo(menuPriceBackground).offset(-Layout.halfFieldHorizontalInset)
         }
         
         warningLabel.snp.makeConstraints { make in
