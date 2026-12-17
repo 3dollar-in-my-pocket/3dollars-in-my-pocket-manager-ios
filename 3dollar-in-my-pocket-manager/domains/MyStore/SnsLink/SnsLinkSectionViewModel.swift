@@ -1,0 +1,281 @@
+import Combine
+import Foundation
+import Observation
+
+extension SnsLinkSectionViewModel {
+    struct Input {
+        let onAppear = PassthroughSubject<Void, Never>()
+        let didTapConnect = PassthroughSubject<SnsPlatform, Never>()
+        let didTapDisconnect = PassthroughSubject<SnsLinkItem, Never>()
+        let didConfirmDisconnect = PassthroughSubject<SnsLinkItem, Never>()
+        let didReceiveAuthorizationCallback = PassthroughSubject<URL, Never>()
+        let didCancelAuthorization = PassthroughSubject<Void, Never>()
+        let didTapAddressInputToggle = PassthroughSubject<Void, Never>()
+    }
+
+    struct Output {
+        let route = PassthroughSubject<Route, Never>()
+        let toast = PassthroughSubject<String, Never>()
+        let addressInputVisibility = PassthroughSubject<Bool, Never>()
+    }
+
+    struct State {
+        var items: [SnsLinkItem] = []
+        var isLoaded = false
+        var isAddressInputExpanded = false
+        var isProcessing = false
+    }
+
+    enum Route {
+        case openAuthorization(url: URL, callbackScheme: String)
+        case presentDisconnectConfirm(SnsLinkItem)
+        case showErrorAlert(Error)
+    }
+
+    struct Config {
+        let storeId: String
+        let callbackScheme: String
+        let allowsAddingAnotherAccount: Bool
+
+        init(storeId: String, callbackScheme: String, allowsAddingAnotherAccount: Bool = false) {
+            self.storeId = storeId
+            self.callbackScheme = callbackScheme
+            self.allowsAddingAnotherAccount = allowsAddingAnotherAccount
+        }
+
+        var returnUrl: String {
+            "\(callbackScheme)://snsLink"
+        }
+    }
+
+    struct Dependency {
+        let snsLinkRepository: SnsLinkRepository
+
+        init(snsLinkRepository: SnsLinkRepository = SnsLinkRepositoryImpl()) {
+            self.snsLinkRepository = snsLinkRepository
+        }
+    }
+}
+
+@Observable
+final class SnsLinkSectionViewModel: BaseViewModel {
+    let input = Input()
+    let output = Output()
+    private(set) var state = State()
+    private let config: Config
+    private let dependency: Dependency
+    private var authorizingPlatform: SnsPlatform?
+
+    init(config: Config, dependency: Dependency = Dependency()) {
+        self.config = config
+        self.dependency = dependency
+
+        super.init()
+
+        bind()
+    }
+
+    var platformGroups: [SnsLinkPlatformGroup] {
+        SnsPlatform.allCases.map { platform in
+            SnsLinkPlatformGroup(platform: platform, items: state.items.filter { $0.platform == platform })
+        }
+    }
+
+    var expiredPlatforms: [SnsPlatform] {
+        SnsPlatform.allCases.filter { platform in
+            state.items.contains { $0.platform == platform && $0.status == .expired }
+        }
+    }
+
+    var isAddressInputToggleVisible: Bool {
+        state.isLoaded && state.items.isEmpty
+    }
+
+    var isAddressInputVisible: Bool {
+        isAddressInputToggleVisible && state.isAddressInputExpanded
+    }
+
+    func isAddAccountButtonVisible(for group: SnsLinkPlatformGroup) -> Bool {
+        config.allowsAddingAnotherAccount && group.items.isNotEmpty
+    }
+
+    private func bind() {
+        input.onAppear
+            .withUnretained(self)
+            .sink { (owner: SnsLinkSectionViewModel, _) in
+                Task { await owner.fetchLinks() }
+            }
+            .store(in: &cancellables)
+
+        input.didTapConnect
+            .withUnretained(self)
+            .sink { (owner: SnsLinkSectionViewModel, platform: SnsPlatform) in
+                Task { await owner.startAuthorization(platform: platform) }
+            }
+            .store(in: &cancellables)
+
+        input.didTapDisconnect
+            .withUnretained(self)
+            .sink { (owner: SnsLinkSectionViewModel, item: SnsLinkItem) in
+                owner.output.route.send(.presentDisconnectConfirm(item))
+            }
+            .store(in: &cancellables)
+
+        input.didConfirmDisconnect
+            .withUnretained(self)
+            .sink { (owner: SnsLinkSectionViewModel, item: SnsLinkItem) in
+                Task { await owner.disconnect(item: item) }
+            }
+            .store(in: &cancellables)
+
+        input.didReceiveAuthorizationCallback
+            .withUnretained(self)
+            .sink { (owner: SnsLinkSectionViewModel, url: URL) in
+                Task { await owner.handleAuthorizationCallback(url: url) }
+            }
+            .store(in: &cancellables)
+
+        input.didCancelAuthorization
+            .withUnretained(self)
+            .sink { (owner: SnsLinkSectionViewModel, _) in
+                Task { await owner.cancelAuthorization() }
+            }
+            .store(in: &cancellables)
+
+        input.didTapAddressInputToggle
+            .withUnretained(self)
+            .sink { (owner: SnsLinkSectionViewModel, _) in
+                Task { await owner.toggleAddressInput() }
+            }
+            .store(in: &cancellables)
+    }
+
+    @MainActor
+    private func fetchLinks() async {
+        let result = await dependency.snsLinkRepository.fetchSnsLinks(storeId: config.storeId)
+
+        switch result {
+        case .success(let response):
+            state.items = response.contents.compactMap(SnsLinkItem.init(response:))
+            state.isLoaded = true
+            output.addressInputVisibility.send(isAddressInputVisible)
+        case .failure(let error):
+            output.route.send(.showErrorAlert(error))
+        }
+    }
+
+    @MainActor
+    private func startAuthorization(platform: SnsPlatform) async {
+        guard state.isProcessing.isNot else { return }
+        state.isProcessing = true
+
+        let result = await dependency.snsLinkRepository.startSnsLinkAuthorization(
+            storeId: config.storeId,
+            snsPlatform: platform.rawValue,
+            input: SnsLinkAuthorizationRequest(returnUrl: config.returnUrl)
+        )
+
+        switch result {
+        case .success(let response):
+            guard let url = URL(string: response.authorizeUrl) else {
+                state.isProcessing = false
+                output.route.send(.showErrorAlert(ApiError.decodingError))
+                return
+            }
+            authorizingPlatform = platform
+            output.route.send(.openAuthorization(url: url, callbackScheme: config.callbackScheme))
+        case .failure(let error):
+            state.isProcessing = false
+            output.route.send(.showErrorAlert(error))
+        }
+    }
+
+    @MainActor
+    private func handleAuthorizationCallback(url: URL) async {
+        guard let platform = authorizingPlatform else { return }
+        authorizingPlatform = nil
+
+        switch SnsLinkCallbackResult(url: url) {
+        case .authorized(let callbackPlatform, let request):
+            guard callbackPlatform == nil || callbackPlatform == platform.rawValue else {
+                state.isProcessing = false
+                output.toast.send(Strings.SnsLink.Toast.failed)
+                return
+            }
+            await connect(platform: platform, request: request)
+        case .failed(let reason):
+            state.isProcessing = false
+            output.toast.send(reason.toastMessage)
+        }
+    }
+
+    @MainActor
+    private func connect(platform: SnsPlatform, request: SnsLinkConnectRequest) async {
+        let result = await dependency.snsLinkRepository.connectSnsLink(
+            storeId: config.storeId,
+            snsPlatform: platform.rawValue,
+            input: request
+        )
+        state.isProcessing = false
+
+        switch result {
+        case .success(let response):
+            upsert(response)
+        case .failure(let error):
+            output.route.send(.showErrorAlert(error))
+            await fetchLinks()
+        }
+    }
+
+    @MainActor
+    private func cancelAuthorization() async {
+        authorizingPlatform = nil
+        state.isProcessing = false
+        await fetchLinks()
+    }
+
+    @MainActor
+    private func disconnect(item: SnsLinkItem) async {
+        guard state.isProcessing.isNot else { return }
+        state.isProcessing = true
+
+        let result = await dependency.snsLinkRepository.deleteSnsLink(storeId: config.storeId, snsLinkId: item.id)
+        state.isProcessing = false
+
+        if case .failure(let error) = result {
+            output.route.send(.showErrorAlert(error))
+        }
+        await fetchLinks()
+    }
+
+    @MainActor
+    private func toggleAddressInput() async {
+        state.isAddressInputExpanded.toggle()
+        output.addressInputVisibility.send(isAddressInputVisible)
+    }
+
+    @MainActor
+    private func upsert(_ response: SnsLinkResponse) {
+        guard let item = SnsLinkItem(response: response) else { return }
+
+        if let index = state.items.firstIndex(where: { $0.id == item.id }) {
+            state.items[index] = item
+        } else {
+            state.items.append(item)
+        }
+        output.addressInputVisibility.send(isAddressInputVisible)
+    }
+}
+
+private extension SnsLinkFailureReason {
+    var toastMessage: String {
+        switch self {
+        case .denied:
+            return Strings.SnsLink.Toast.denied
+        case .expiredRequest:
+            return Strings.SnsLink.Toast.expiredRequest
+        case .failed:
+            return Strings.SnsLink.Toast.failed
+        }
+    }
+}
