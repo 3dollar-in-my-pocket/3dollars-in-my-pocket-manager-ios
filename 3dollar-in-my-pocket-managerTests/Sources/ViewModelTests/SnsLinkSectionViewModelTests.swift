@@ -6,6 +6,7 @@ import XCTest
 @MainActor
 final class SnsLinkSectionViewModelTests: XCTestCase {
     private var repository: MockSnsLinkRepository!
+    private var precheckStorage: MockSnsLinkPrecheckStorage!
     private var cancellables: Set<AnyCancellable>!
     private var routes: [SnsLinkSectionViewModel.Route]!
     private var toasts: [String]!
@@ -14,6 +15,7 @@ final class SnsLinkSectionViewModelTests: XCTestCase {
     override func setUp() {
         super.setUp()
         repository = MockSnsLinkRepository()
+        precheckStorage = MockSnsLinkPrecheckStorage()
         cancellables = []
         routes = []
         toasts = []
@@ -22,6 +24,7 @@ final class SnsLinkSectionViewModelTests: XCTestCase {
 
     override func tearDown() {
         repository = nil
+        precheckStorage = nil
         cancellables = nil
         routes = nil
         toasts = nil
@@ -274,7 +277,7 @@ final class SnsLinkSectionViewModelTests: XCTestCase {
         repository.startSnsLinkAuthorizationResult = .failure(MockError.notStubbed("not_allowed_sns_link_return_url"))
         let viewModel = makeViewModel()
 
-        viewModel.input.didTapConnect.send(.instagram)
+        viewModel.input.didTapConnect.send(.threads)
         try await waitUntil { self.routes.isEmpty == false }
 
         guard case .showErrorAlert = routes.first else {
@@ -323,16 +326,15 @@ final class SnsLinkSectionViewModelTests: XCTestCase {
         XCTAssertTrue(viewModel.state.items.isEmpty)
     }
 
-    func test_TH1653_TC11_인스타연동결과가FAILED면_토스트대신프로페셔널계정안내시트를띄운다() async throws {
+    func test_TH1653_TC11_인스타연동결과가FAILED면_토스트대신연결실패시트를띄운다() async throws {
         let viewModel = try await makeAuthorizingViewModel(platform: .instagram)
         routes.removeAll()
 
         viewModel.input.didReceiveAuthorizationCallback.send(try callbackURL("snsPlatform=INSTAGRAM&result=FAILED"))
-        try await waitUntil { self.routes.isEmpty == false }
+        try await waitUntil { viewModel.state.isProfessionalAccountSheetPresented }
 
-        guard case .presentProfessionalAccountGuide = routes.first else {
-            return XCTFail("presentProfessionalAccountGuide route expected, got \(String(describing: routes.first))")
-        }
+        XCTAssertEqual(viewModel.state.professionalAccountSheetMode, .failed)
+        XCTAssertTrue(routes.isEmpty)
         XCTAssertTrue(toasts.isEmpty)
         XCTAssertTrue(repository.connectCalls.isEmpty)
         XCTAssertFalse(viewModel.state.isProcessing)
@@ -375,7 +377,7 @@ final class SnsLinkSectionViewModelTests: XCTestCase {
     private func makeViewModel(hasSavedAddress: Bool = false) -> SnsLinkSectionViewModel {
         let viewModel = SnsLinkSectionViewModel(
             config: .init(storeId: "store-1", callbackScheme: "dollars-manager-dev", hasSavedAddress: hasSavedAddress),
-            dependency: .init(snsLinkRepository: repository)
+            dependency: .init(snsLinkRepository: repository, precheckStorage: precheckStorage)
         )
         viewModel.output.route
             .sink { [weak self] in self?.routes.append($0) }
@@ -399,6 +401,10 @@ final class SnsLinkSectionViewModelTests: XCTestCase {
         repository.startSnsLinkAuthorizationResult = .success(SnsLinkAuthorizationResponse(authorizeUrl: "https://example.com/authorize"))
         let routeCount = routes.count
         viewModel.input.didTapConnect.send(platform)
+        if platform == .instagram {
+            try await waitUntil { viewModel.state.isProfessionalAccountSheetPresented }
+            viewModel.input.didTapProfessionalAccountConnect.send(())
+        }
         try await waitUntil { self.routes.count > routeCount }
     }
 

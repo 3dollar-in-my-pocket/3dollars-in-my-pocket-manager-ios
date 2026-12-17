@@ -9,15 +9,6 @@ extension SnsPlatform {
             return Strings.SnsLink.Platform.instagram
         }
     }
-
-    var disconnectedDescription: String {
-        switch self {
-        case .threads:
-            return Strings.SnsLink.Disconnected.threads
-        case .instagram:
-            return Strings.SnsLink.Disconnected.instagram
-        }
-    }
 }
 
 struct SnsPlatformLogo: View {
@@ -86,6 +77,7 @@ struct SnsLinkRowContainer<Content: View>: View {
 struct SnsLinkDisconnectedRow: View {
     let platform: SnsPlatform
     let onTapConnect: () -> Void
+    let onTapProfessionalAccountInfo: () -> Void
 
     var body: some View {
         SnsLinkRowContainer(isWarning: false) {
@@ -95,9 +87,7 @@ struct SnsLinkDisconnectedRow: View {
                     Text(platform.displayName)
                         .font(.bold(size: 15))
                         .foregroundStyle(Color.gray100)
-                    Text(platform.disconnectedDescription)
-                        .font(.regular(size: 12))
-                        .foregroundStyle(Color.gray50)
+                    subtitle
                 }
                 .lineLimit(1)
                 Spacer(minLength: 0)
@@ -115,6 +105,44 @@ struct SnsLinkDisconnectedRow: View {
                 .buttonStyle(.plain)
             }
         }
+    }
+}
+
+extension SnsLinkDisconnectedRow {
+    @ViewBuilder
+    private var subtitle: some View {
+        switch platform {
+        case .threads:
+            Text(Strings.SnsLink.Disconnected.threads)
+                .font(.regular(size: 12))
+                .foregroundStyle(Color.gray50)
+        case .instagram:
+            HStack(spacing: 2) {
+                SnsLinkProfessionalAccountBadge()
+                Button(action: onTapProfessionalAccountInfo) {
+                    Image(systemName: "info.circle")
+                        .resizable()
+                        .frame(width: 14, height: 14)
+                        .foregroundStyle(Color.gray40)
+                        .padding(4)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Strings.SnsLink.ProfessionalGuide.title)
+            }
+        }
+    }
+}
+
+struct SnsLinkProfessionalAccountBadge: View {
+    var body: some View {
+        Text(Strings.SnsLink.professionalBadge)
+            .font(.bold(size: 11))
+            .foregroundStyle(Color.pink500)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(Color.pink100)
+            .clipShape(RoundedRectangle(cornerRadius: 4))
     }
 }
 
@@ -225,8 +253,8 @@ struct SnsLinkDisconnectButton: View {
 
 #Preview {
     VStack(spacing: 12) {
-        SnsLinkDisconnectedRow(platform: .threads, onTapConnect: {})
-        SnsLinkDisconnectedRow(platform: .instagram, onTapConnect: {})
+        SnsLinkDisconnectedRow(platform: .threads, onTapConnect: {}, onTapProfessionalAccountInfo: {})
+        SnsLinkDisconnectedRow(platform: .instagram, onTapConnect: {}, onTapProfessionalAccountInfo: {})
         SnsLinkConnectedRow(item: .preview(platform: .threads, status: .connected), onTapDisconnect: {})
         SnsLinkExpiredRow(item: .preview(platform: .instagram, status: .expired), onTapReconnect: {}, onTapDisconnect: {})
     }

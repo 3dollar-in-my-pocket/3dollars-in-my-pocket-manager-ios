@@ -665,6 +665,8 @@ internal enum Strings {
     internal static func expiredGuideFormat(_ p1: Any) -> String {
       return Strings.tr("Localizations", "sns_link.expired_guide_format", String(describing: p1), fallback: "%@ 비밀번호를 바꾸거나 권한이 풀리면 연결이 끊겨요. 기존 글은 그대로 보이고, 다시 연결하면 새 글이 다시 올라와요.")
     }
+    /// 프로페셔널 계정 필요
+    internal static let professionalBadge = Strings.tr("Localizations", "sns_link.professional_badge", fallback: "프로페셔널 계정 필요")
     /// 다시 연결
     internal static let reconnect = Strings.tr("Localizations", "sns_link.reconnect", fallback: "다시 연결")
     /// SNS 계정
@@ -690,8 +692,6 @@ internal enum Strings {
       }
     }
     internal enum Disconnected {
-      /// 프로페셔널 계정만 연결돼요
-      internal static let instagram = Strings.tr("Localizations", "sns_link.disconnected.instagram", fallback: "프로페셔널 계정만 연결돼요")
       /// 최근 게시물이 손님 앱에 보여요
       internal static let threads = Strings.tr("Localizations", "sns_link.disconnected.threads", fallback: "최근 게시물이 손님 앱에 보여요")
     }
@@ -701,9 +701,35 @@ internal enum Strings {
       /// 쓰레드
       internal static let threads = Strings.tr("Localizations", "sns_link.platform.threads", fallback: "쓰레드")
     }
+    internal enum Precheck {
+      /// 프로페셔널 계정이에요, 연결하기
+      internal static let connect = Strings.tr("Localizations", "sns_link.precheck.connect", fallback: "프로페셔널 계정이에요, 연결하기")
+      /// 비즈니스·크리에이터 계정만 연결할 수 있어요. 개인 계정이라면 먼저 바꿔 주세요. 무료고, 1분이면 바꿀 수 있어요.
+      internal static let description = Strings.tr("Localizations", "sns_link.precheck.description", fallback: "비즈니스·크리에이터 계정만 연결할 수 있어요. 개인 계정이라면 먼저 바꿔 주세요. 무료고, 1분이면 바꿀 수 있어요.")
+      /// 다시 보지 않기
+      internal static let dontShowAgain = Strings.tr("Localizations", "sns_link.precheck.dont_show_again", fallback: "다시 보지 않기")
+      /// 내 프로필에 '프로페셔널 대시보드'가 보이면 이미 프로페셔널 계정이에요.
+      internal static let hint = Strings.tr("Localizations", "sns_link.precheck.hint", fallback: "내 프로필에 '프로페셔널 대시보드'가 보이면 이미 프로페셔널 계정이에요.")
+      /// 개인 계정
+      internal static let noDescription = Strings.tr("Localizations", "sns_link.precheck.no_description", fallback: "개인 계정")
+      /// 안 돼요
+      internal static let noTitle = Strings.tr("Localizations", "sns_link.precheck.no_title", fallback: "안 돼요")
+      /// 비즈니스 · 크리에이터 계정
+      internal static let okDescription = Strings.tr("Localizations", "sns_link.precheck.ok_description", fallback: "비즈니스 · 크리에이터 계정")
+      /// 연결돼요
+      internal static let okTitle = Strings.tr("Localizations", "sns_link.precheck.ok_title", fallback: "연결돼요")
+      /// 아직이에요, 바꾸는 방법 보기
+      internal static let showGuide = Strings.tr("Localizations", "sns_link.precheck.show_guide", fallback: "아직이에요, 바꾸는 방법 보기")
+      /// 인스타그램은 프로페셔널 계정만 연결돼요
+      internal static let title = Strings.tr("Localizations", "sns_link.precheck.title", fallback: "인스타그램은 프로페셔널 계정만 연결돼요")
+    }
     internal enum ProfessionalGuide {
-      /// 지금 계정은 개인 계정이에요. 인스타그램에서 무료로 프로페셔널 계정(크리에이터·비즈니스)으로 바꾼 뒤 다시 연결해 주세요.
-      internal static let description = Strings.tr("Localizations", "sns_link.professional_guide.description", fallback: "지금 계정은 개인 계정이에요. 인스타그램에서 무료로 프로페셔널 계정(크리에이터·비즈니스)으로 바꾼 뒤 다시 연결해 주세요.")
+      /// 인스타그램 앱에서 무료로 바꿀 수 있어요. 바꾼 뒤 이 화면으로 돌아와 다시 연결해 주세요.
+      internal static let description = Strings.tr("Localizations", "sns_link.professional_guide.description", fallback: "인스타그램 앱에서 무료로 바꿀 수 있어요. 바꾼 뒤 이 화면으로 돌아와 다시 연결해 주세요.")
+      /// 가장 흔한 원인은 개인 계정이에요. 프로페셔널 계정(비즈니스·크리에이터)으로 바꾼 뒤 다시 연결해 주세요.
+      internal static let failedDescription = Strings.tr("Localizations", "sns_link.professional_guide.failed_description", fallback: "가장 흔한 원인은 개인 계정이에요. 프로페셔널 계정(비즈니스·크리에이터)으로 바꾼 뒤 다시 연결해 주세요.")
+      /// 인스타그램을 연결하지 못했어요
+      internal static let failedTitle = Strings.tr("Localizations", "sns_link.professional_guide.failed_title", fallback: "인스타그램을 연결하지 못했어요")
       /// 팔로워·게시물은 그대로고, 언제든 개인 계정으로 돌아갈 수 있어요.
       internal static let note = Strings.tr("Localizations", "sns_link.professional_guide.note", fallback: "팔로워·게시물은 그대로고, 언제든 개인 계정으로 돌아갈 수 있어요.")
       /// 인스타그램 앱에서 바꾸기
@@ -716,8 +742,8 @@ internal enum Strings {
       internal static let step2 = Strings.tr("Localizations", "sns_link.professional_guide.step2", fallback: "설정 → 계정 유형 및 도구")
       /// 프로페셔널 계정으로 전환 → 크리에이터 또는 비즈니스 선택
       internal static let step3 = Strings.tr("Localizations", "sns_link.professional_guide.step3", fallback: "프로페셔널 계정으로 전환 → 크리에이터 또는 비즈니스 선택")
-      /// 프로페셔널 계정만 연결할 수 있어요
-      internal static let title = Strings.tr("Localizations", "sns_link.professional_guide.title", fallback: "프로페셔널 계정만 연결할 수 있어요")
+      /// 1분이면 프로페셔널 계정으로 바꿀 수 있어요
+      internal static let title = Strings.tr("Localizations", "sns_link.professional_guide.title", fallback: "1분이면 프로페셔널 계정으로 바꿀 수 있어요")
     }
     internal enum Toast {
       /// 연동이 취소되었어요

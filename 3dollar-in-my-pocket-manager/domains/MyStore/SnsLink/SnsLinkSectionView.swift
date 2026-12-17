@@ -7,7 +7,6 @@ struct SnsLinkSectionView: View {
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
     @Environment(\.openURL) private var openURL
     @State private var disconnectTarget: SnsLinkItem?
-    @State private var isProfessionalAccountGuidePresented = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -46,17 +45,15 @@ struct SnsLinkSectionView: View {
         } message: { item in
             Text(Strings.SnsLink.DisconnectAlert.messageFormat(item.platform.displayName))
         }
-        .sheet(isPresented: $isProfessionalAccountGuidePresented) {
+        .sheet(isPresented: isProfessionalAccountSheetPresented) {
             SnsLinkProfessionalAccountGuideSheet(
-                onTapOpenInstagramApp: {
-                    viewModel.input.didTapOpenInstagramApp.send(())
-                },
-                onTapReconnect: {
-                    isProfessionalAccountGuidePresented = false
-                    viewModel.input.didTapConnect.send(.instagram)
-                }
+                mode: viewModel.state.professionalAccountSheetMode,
+                isDontShowAgainChecked: viewModel.state.isPrecheckDontShowAgainChecked,
+                onTapDontShowAgain: { viewModel.input.didTapPrecheckDontShowAgain.send(()) },
+                onTapConnect: { viewModel.input.didTapProfessionalAccountConnect.send(()) },
+                onTapShowGuide: { viewModel.input.didTapPrecheckShowGuide.send(()) },
+                onTapOpenInstagramApp: { viewModel.input.didTapOpenInstagramApp.send(()) }
             )
-            .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
             .presentationBackground(Color.white)
         }
@@ -76,9 +73,11 @@ struct SnsLinkSectionView: View {
     @ViewBuilder
     private func platformRows(_ group: SnsLinkPlatformGroup) -> some View {
         if group.items.isEmpty {
-            SnsLinkDisconnectedRow(platform: group.platform) {
-                viewModel.input.didTapConnect.send(group.platform)
-            }
+            SnsLinkDisconnectedRow(
+                platform: group.platform,
+                onTapConnect: { viewModel.input.didTapConnect.send(group.platform) },
+                onTapProfessionalAccountInfo: { viewModel.input.didTapProfessionalAccountInfo.send(()) }
+            )
         } else {
             ForEach(group.items) { item in
                 linkedRow(item)
@@ -106,6 +105,17 @@ struct SnsLinkSectionView: View {
         disconnectTarget.map { Strings.SnsLink.DisconnectAlert.titleFormat($0.platform.displayName) } ?? ""
     }
 
+    private var isProfessionalAccountSheetPresented: Binding<Bool> {
+        Binding(
+            get: { viewModel.state.isProfessionalAccountSheetPresented },
+            set: { isPresented in
+                if isPresented.isNot {
+                    viewModel.input.didDismissProfessionalAccountSheet.send(())
+                }
+            }
+        )
+    }
+
     private var isDisconnectAlertPresented: Binding<Bool> {
         Binding(
             get: { disconnectTarget != nil },
@@ -123,8 +133,6 @@ struct SnsLinkSectionView: View {
             authorize(url: url, callbackScheme: callbackScheme)
         case .presentDisconnectConfirm(let item):
             disconnectTarget = item
-        case .presentProfessionalAccountGuide:
-            isProfessionalAccountGuidePresented = true
         case .openURL(let url, let fallbackURL):
             openURL(url) { accepted in
                 if accepted.isNot, let fallbackURL {

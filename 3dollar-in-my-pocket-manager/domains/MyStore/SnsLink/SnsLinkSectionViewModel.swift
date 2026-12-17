@@ -12,6 +12,11 @@ extension SnsLinkSectionViewModel {
         let didCancelAuthorization = PassthroughSubject<Void, Never>()
         let didTapAddressInputToggle = PassthroughSubject<Void, Never>()
         let didTapOpenInstagramApp = PassthroughSubject<Void, Never>()
+        let didTapProfessionalAccountInfo = PassthroughSubject<Void, Never>()
+        let didTapPrecheckDontShowAgain = PassthroughSubject<Void, Never>()
+        let didTapPrecheckShowGuide = PassthroughSubject<Void, Never>()
+        let didTapProfessionalAccountConnect = PassthroughSubject<Void, Never>()
+        let didDismissProfessionalAccountSheet = PassthroughSubject<Void, Never>()
     }
 
     struct Output {
@@ -25,12 +30,14 @@ extension SnsLinkSectionViewModel {
         var isLoaded = false
         var isAddressInputExpanded = false
         var isProcessing = false
+        var isProfessionalAccountSheetPresented = false
+        var professionalAccountSheetMode: SnsLinkProfessionalAccountSheetMode = .precheck
+        var isPrecheckDontShowAgainChecked = false
     }
 
     enum Route {
         case openAuthorization(url: URL, callbackScheme: String)
         case presentDisconnectConfirm(SnsLinkItem)
-        case presentProfessionalAccountGuide
         case openURL(URL, fallbackURL: URL?)
         case showErrorAlert(Error)
     }
@@ -58,9 +65,14 @@ extension SnsLinkSectionViewModel {
 
     struct Dependency {
         let snsLinkRepository: SnsLinkRepository
+        let precheckStorage: SnsLinkPrecheckStorage
 
-        init(snsLinkRepository: SnsLinkRepository = SnsLinkRepositoryImpl()) {
+        init(
+            snsLinkRepository: SnsLinkRepository = SnsLinkRepositoryImpl(),
+            precheckStorage: SnsLinkPrecheckStorage = SnsLinkPrecheckUserDefaultsStorage()
+        ) {
             self.snsLinkRepository = snsLinkRepository
+            self.precheckStorage = precheckStorage
         }
     }
 }
@@ -104,6 +116,13 @@ final class SnsLinkSectionViewModel: BaseViewModel {
         isAddressInputToggleVisible && state.isAddressInputExpanded
     }
 
+    private func shouldShowPrecheck(platform: SnsPlatform) -> Bool {
+        guard platform == .instagram else { return false }
+        let hasInstagramLink = state.items.contains { $0.platform == .instagram }
+        let storage = dependency.precheckStorage
+        return hasInstagramLink.isNot && storage.isInstagramPrecheckHidden.isNot && storage.hasConnectedInstagram.isNot
+    }
+
     private func bind() {
         input.onAppear
             .withUnretained(self)
@@ -115,9 +134,11 @@ final class SnsLinkSectionViewModel: BaseViewModel {
         input.didTapConnect
             .withUnretained(self)
             .sink { (owner: SnsLinkSectionViewModel, platform: SnsPlatform) in
-                Task { await owner.startAuthorization(platform: platform) }
+                Task { await owner.handleConnectTap(platform: platform) }
             }
             .store(in: &cancellables)
+
+        bindProfessionalAccountSheet()
 
         input.didTapDisconnect
             .withUnretained(self)
@@ -161,6 +182,77 @@ final class SnsLinkSectionViewModel: BaseViewModel {
                 Task { await owner.toggleAddressInput() }
             }
             .store(in: &cancellables)
+    }
+
+    private func bindProfessionalAccountSheet() {
+        input.didTapProfessionalAccountInfo
+            .withUnretained(self)
+            .sink { (owner: SnsLinkSectionViewModel, _) in
+                Task { await owner.presentProfessionalAccountSheet(mode: .guide) }
+            }
+            .store(in: &cancellables)
+
+        input.didTapPrecheckShowGuide
+            .withUnretained(self)
+            .sink { (owner: SnsLinkSectionViewModel, _) in
+                Task { await owner.presentProfessionalAccountSheet(mode: .guide) }
+            }
+            .store(in: &cancellables)
+
+        input.didTapPrecheckDontShowAgain
+            .withUnretained(self)
+            .sink { (owner: SnsLinkSectionViewModel, _) in
+                Task { await owner.togglePrecheckDontShowAgain() }
+            }
+            .store(in: &cancellables)
+
+        input.didTapProfessionalAccountConnect
+            .withUnretained(self)
+            .sink { (owner: SnsLinkSectionViewModel, _) in
+                Task {
+                    await owner.dismissProfessionalAccountSheet()
+                    await owner.startAuthorization(platform: .instagram)
+                }
+            }
+            .store(in: &cancellables)
+
+        input.didDismissProfessionalAccountSheet
+            .withUnretained(self)
+            .sink { (owner: SnsLinkSectionViewModel, _) in
+                Task { await owner.dismissProfessionalAccountSheet() }
+            }
+            .store(in: &cancellables)
+    }
+
+    @MainActor
+    private func handleConnectTap(platform: SnsPlatform) async {
+        guard state.isProcessing.isNot else { return }
+
+        if shouldShowPrecheck(platform: platform) {
+            presentProfessionalAccountSheet(mode: .precheck)
+        } else {
+            await startAuthorization(platform: platform)
+        }
+    }
+
+    @MainActor
+    private func presentProfessionalAccountSheet(mode: SnsLinkProfessionalAccountSheetMode) {
+        if mode == .precheck {
+            state.isPrecheckDontShowAgainChecked = dependency.precheckStorage.isInstagramPrecheckHidden
+        }
+        state.professionalAccountSheetMode = mode
+        state.isProfessionalAccountSheetPresented = true
+    }
+
+    @MainActor
+    private func dismissProfessionalAccountSheet() {
+        state.isProfessionalAccountSheetPresented = false
+    }
+
+    @MainActor
+    private func togglePrecheckDontShowAgain() {
+        state.isPrecheckDontShowAgainChecked.toggle()
+        dependency.precheckStorage.isInstagramPrecheckHidden = state.isPrecheckDontShowAgainChecked
     }
 
     @MainActor
@@ -219,7 +311,7 @@ final class SnsLinkSectionViewModel: BaseViewModel {
         case .failed(let reason):
             state.isProcessing = false
             if platform == .instagram && reason == .failed {
-                output.route.send(.presentProfessionalAccountGuide)
+                presentProfessionalAccountSheet(mode: .failed)
             } else {
                 output.toast.send(reason.toastMessage)
             }
@@ -237,6 +329,9 @@ final class SnsLinkSectionViewModel: BaseViewModel {
 
         switch result {
         case .success(let response):
+            if platform == .instagram {
+                dependency.precheckStorage.hasConnectedInstagram = true
+            }
             upsert(response)
         case .failure(let error):
             output.route.send(.showErrorAlert(error))
