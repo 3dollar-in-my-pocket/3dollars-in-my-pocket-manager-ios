@@ -644,6 +644,74 @@ internal enum Strings {
       internal static let colored = Strings.tr("Localizations", "sending_message.description.colored", fallback: "취소가 불가능")
     }
   }
+  internal enum SnsLink {
+    /// 다른 계정 연결
+    internal static let addAccount = Strings.tr("Localizations", "sns_link.add_account", fallback: "다른 계정 연결")
+    /// 연결하기
+    internal static let connect = Strings.tr("Localizations", "sns_link.connect", fallback: "연결하기")
+    /// %@ 연결됨
+    internal static func connectedFormat(_ p1: Any) -> String {
+      return Strings.tr("Localizations", "sns_link.connected_format", String(describing: p1), fallback: "%@ 연결됨")
+    }
+    /// 연결하면 최근 게시물이 손님 앱 가게 상세에 자동으로 보여요.
+    internal static let description = Strings.tr("Localizations", "sns_link.description", fallback: "연결하면 최근 게시물이 손님 앱 가게 상세에 자동으로 보여요.")
+    /// 해제
+    internal static let disconnect = Strings.tr("Localizations", "sns_link.disconnect", fallback: "해제")
+    /// 연결이 만료됐어요
+    internal static let expired = Strings.tr("Localizations", "sns_link.expired", fallback: "연결이 만료됐어요")
+    /// %@ 연결이 만료돼 새 글이 손님 앱에 올라오지 않아요. 기존 글은 그대로 보여요.
+    internal static func expiredBannerFormat(_ p1: Any) -> String {
+      return Strings.tr("Localizations", "sns_link.expired_banner_format", String(describing: p1), fallback: "%@ 연결이 만료돼 새 글이 손님 앱에 올라오지 않아요. 기존 글은 그대로 보여요.")
+    }
+    /// %@ 비밀번호를 바꾸거나 권한이 풀리면 연결이 끊겨요. 기존 글은 그대로 보이고, 다시 연결하면 새 글이 다시 올라와요.
+    internal static func expiredGuideFormat(_ p1: Any) -> String {
+      return Strings.tr("Localizations", "sns_link.expired_guide_format", String(describing: p1), fallback: "%@ 비밀번호를 바꾸거나 권한이 풀리면 연결이 끊겨요. 기존 글은 그대로 보이고, 다시 연결하면 새 글이 다시 올라와요.")
+    }
+    /// 다시 연결
+    internal static let reconnect = Strings.tr("Localizations", "sns_link.reconnect", fallback: "다시 연결")
+    /// SNS 계정
+    internal static let title = Strings.tr("Localizations", "sns_link.title", fallback: "SNS 계정")
+    internal enum AddressInput {
+      /// 주소만 넣으면 손님 앱엔 바로가기 버튼만 보여요. 게시물까지 보여 주려면 위에서 연결해 주세요.
+      internal static let guide = Strings.tr("Localizations", "sns_link.address_input.guide", fallback: "주소만 넣으면 손님 앱엔 바로가기 버튼만 보여요. 게시물까지 보여 주려면 위에서 연결해 주세요.")
+      /// 연결 없이 주소만 입력할게요
+      internal static let toggle = Strings.tr("Localizations", "sns_link.address_input.toggle", fallback: "연결 없이 주소만 입력할게요")
+    }
+    internal enum DisconnectAlert {
+      /// 취소
+      internal static let cancel = Strings.tr("Localizations", "sns_link.disconnect_alert.cancel", fallback: "취소")
+      /// 해제
+      internal static let confirm = Strings.tr("Localizations", "sns_link.disconnect_alert.confirm", fallback: "해제")
+      /// 해제하면 손님 앱 가게 상세에서 %@ 게시물이 더 이상 보이지 않아요. 언제든 다시 연결할 수 있어요.
+      internal static func messageFormat(_ p1: Any) -> String {
+        return Strings.tr("Localizations", "sns_link.disconnect_alert.message_format", String(describing: p1), fallback: "해제하면 손님 앱 가게 상세에서 %@ 게시물이 더 이상 보이지 않아요. 언제든 다시 연결할 수 있어요.")
+      }
+      /// %@ 연결을 해제할까요?
+      internal static func titleFormat(_ p1: Any) -> String {
+        return Strings.tr("Localizations", "sns_link.disconnect_alert.title_format", String(describing: p1), fallback: "%@ 연결을 해제할까요?")
+      }
+    }
+    internal enum Disconnected {
+      /// 프로페셔널 계정만 연결돼요
+      internal static let instagram = Strings.tr("Localizations", "sns_link.disconnected.instagram", fallback: "프로페셔널 계정만 연결돼요")
+      /// 최근 게시물이 손님 앱에 보여요
+      internal static let threads = Strings.tr("Localizations", "sns_link.disconnected.threads", fallback: "최근 게시물이 손님 앱에 보여요")
+    }
+    internal enum Platform {
+      /// 인스타그램
+      internal static let instagram = Strings.tr("Localizations", "sns_link.platform.instagram", fallback: "인스타그램")
+      /// 쓰레드
+      internal static let threads = Strings.tr("Localizations", "sns_link.platform.threads", fallback: "쓰레드")
+    }
+    internal enum Toast {
+      /// 연동이 취소되었어요
+      internal static let denied = Strings.tr("Localizations", "sns_link.toast.denied", fallback: "연동이 취소되었어요")
+      /// 연동 요청이 만료되었어요. 다시 시도해주세요
+      internal static let expiredRequest = Strings.tr("Localizations", "sns_link.toast.expired_request", fallback: "연동 요청이 만료되었어요. 다시 시도해주세요")
+      /// 연동에 실패했어요. 다시 시도해주세요
+      internal static let failed = Strings.tr("Localizations", "sns_link.toast.failed", fallback: "연동에 실패했어요. 다시 시도해주세요")
+    }
+  }
   internal enum Splash {
     internal enum ForceUpdate {
       /// 새로운 버전이 출시되었습니다.

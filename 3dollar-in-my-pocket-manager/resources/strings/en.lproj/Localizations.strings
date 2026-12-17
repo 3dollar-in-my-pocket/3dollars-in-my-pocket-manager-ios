@@ -145,6 +145,29 @@
 "edit_store_info.contact_number" = "연락처";
 "edit_store_info.not_exist" = "없음";
 "edit_store_info.contact_number.placeholder" = "고객들에게 알리고 싶은 연락처를 적어주세요!";
+"sns_link.title" = "SNS 계정";
+"sns_link.description" = "연결하면 최근 게시물이 손님 앱 가게 상세에 자동으로 보여요.";
+"sns_link.platform.threads" = "쓰레드";
+"sns_link.platform.instagram" = "인스타그램";
+"sns_link.disconnected.threads" = "최근 게시물이 손님 앱에 보여요";
+"sns_link.disconnected.instagram" = "프로페셔널 계정만 연결돼요";
+"sns_link.connect" = "연결하기";
+"sns_link.connected_format" = "%@ 연결됨";
+"sns_link.disconnect" = "해제";
+"sns_link.expired" = "연결이 만료됐어요";
+"sns_link.reconnect" = "다시 연결";
+"sns_link.expired_guide_format" = "%@ 비밀번호를 바꾸거나 권한이 풀리면 연결이 끊겨요. 기존 글은 그대로 보이고, 다시 연결하면 새 글이 다시 올라와요.";
+"sns_link.expired_banner_format" = "%@ 연결이 만료돼 새 글이 손님 앱에 올라오지 않아요. 기존 글은 그대로 보여요.";
+"sns_link.add_account" = "다른 계정 연결";
+"sns_link.address_input.toggle" = "연결 없이 주소만 입력할게요";
+"sns_link.address_input.guide" = "주소만 넣으면 손님 앱엔 바로가기 버튼만 보여요. 게시물까지 보여 주려면 위에서 연결해 주세요.";
+"sns_link.disconnect_alert.title_format" = "%@ 연결을 해제할까요?";
+"sns_link.disconnect_alert.message_format" = "해제하면 손님 앱 가게 상세에서 %@ 게시물이 더 이상 보이지 않아요. 언제든 다시 연결할 수 있어요.";
+"sns_link.disconnect_alert.cancel" = "취소";
+"sns_link.disconnect_alert.confirm" = "해제";
+"sns_link.toast.denied" = "연동이 취소되었어요";
+"sns_link.toast.expired_request" = "연동 요청이 만료되었어요. 다시 시도해주세요";
+"sns_link.toast.failed" = "연동에 실패했어요. 다시 시도해주세요";
 
 // Edit Schedule
 "edit_schedule_title" = "일정 관리";

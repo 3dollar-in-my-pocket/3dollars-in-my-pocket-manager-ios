@@ -57,6 +57,38 @@ extension Color {
         Color(uiColor: .pink)
     }
     
+    static var pink100: Color {
+        Color(uiColor: .pink100)
+    }
+    
+    static var pink300: Color {
+        Color(uiColor: .pink300)
+    }
+    
+    static var pink500: Color {
+        Color(uiColor: .pink500)
+    }
+    
+    static var pinkMain: Color {
+        Color(uiColor: .pinkMain)
+    }
+    
+    static var instagramYellow: Color {
+        Color(uiColor: .instagramYellow)
+    }
+    
+    static var instagramOrange: Color {
+        Color(uiColor: .instagramOrange)
+    }
+    
+    static var instagramMagenta: Color {
+        Color(uiColor: .instagramMagenta)
+    }
+    
+    static var instagramPurple: Color {
+        Color(uiColor: .instagramPurple)
+    }
+    
     static var dollorGreen: Color {
         Color(uiColor: .green)
     }
