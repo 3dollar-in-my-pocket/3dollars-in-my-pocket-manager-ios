@@ -74,6 +74,7 @@ extension EditStoreInfoViewModel {
 final class EditStoreInfoViewModel: BaseViewModel {
     let input = Input()
     let output: Output
+    let snsLinkSectionViewModel: SnsLinkSectionViewModel
     private let config: Config
     private let originalStore: BossStoreResponse
     private var state: State
@@ -86,6 +87,13 @@ final class EditStoreInfoViewModel: BaseViewModel {
         self.originalStore = originalStore
         self.state = State(store: originalStore)
         self.output = Output(store: .init(originalStore))
+        self.snsLinkSectionViewModel = SnsLinkSectionViewModel(
+            config: .init(
+                storeId: config.store.bossStoreId,
+                callbackScheme: Bundle.deeplinkScheme,
+                hasSavedAddress: (config.store.snsUrl ?? "").isEmpty.isNot
+            )
+        )
         super.init()
         
         bind()

@@ -41,6 +41,8 @@ final class EditStoreInfoView: BaseView {
     let categoryCollectionView = CategorySelectView()
     
     let photoView = EditStoreInfoPhotoView()
+
+    let snsLinkContainerView = UIView()
     
     let snsField: InputField = {
         let field = InputField(
@@ -51,6 +53,7 @@ final class EditStoreInfoView: BaseView {
         field.keyboardType = .URL
         field.textField.textField.autocapitalizationType = .none
         field.textField.textField.autocorrectionType = .no
+        field.isHidden = true
         return field
     }()
     
@@ -121,6 +124,8 @@ final class EditStoreInfoView: BaseView {
         stackView.setCustomSpacing(32, after: categoryCollectionView)
         stackView.addArrangedSubview(photoView)
         stackView.setCustomSpacing(32, after: photoView)
+        stackView.addArrangedSubview(snsLinkContainerView)
+        stackView.setCustomSpacing(32, after: snsLinkContainerView)
         stackView.addArrangedSubview(snsField)
         stackView.setCustomSpacing(32, after: snsField)
         stackView.addArrangedSubview(contactNumberField)
@@ -167,6 +172,11 @@ final class EditStoreInfoView: BaseView {
         contactNumberField.setText(text: store.contactsNumbers.first?.number)
     }
     
+    func setSnsAddressInputVisible(_ isVisible: Bool) {
+        snsField.isHidden = isVisible.isNot
+        stackView.setCustomSpacing(isVisible ? 16 : 32, after: snsLinkContainerView)
+    }
+
     func setSaveButtonEnable(_ isEnable: Bool) {
         saveButton.isEnabled = isEnable
         let backgroundColor: UIColor = isEnable ? .green : .gray30

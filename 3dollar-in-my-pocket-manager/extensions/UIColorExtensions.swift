@@ -35,6 +35,20 @@ extension UIColor {
 
     static let pink200 = UIColor(r: 255, g: 218, b: 221)
 
+    static let pink300 = UIColor(r: 255, g: 177, b: 173)
+
+    static let pink500 = UIColor(r: 233, g: 96, b: 96)
+
+    static let pinkMain = UIColor(r: 255, g: 129, b: 129)
+
+    static let instagramYellow = UIColor(r: 254, g: 218, b: 117)
+
+    static let instagramOrange = UIColor(r: 250, g: 126, b: 30)
+
+    static let instagramMagenta = UIColor(r: 214, g: 41, b: 118)
+
+    static let instagramPurple = UIColor(r: 150, g: 47, b: 191)
+
     static let green = UIColor(r: 0, g: 198, b: 103)
 
     static let green100 = UIColor(r: 241, g: 255, b: 248)

@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "data": {
+    "contents": [
+      { "snsLinkId": "1789234501234567890", "snsPlatform": "THREADS", "status": "CONNECTED", "username": "my_store", "connectedAt": "2026-12-13T14:05:00" },
+      { "snsLinkId": "1789234509876543210", "snsPlatform": "THREADS", "status": "EXPIRED", "username": "my_store_event", "connectedAt": "2026-12-14T09:30:00" },
+      { "snsLinkId": "1789234512345678901", "snsPlatform": "INSTAGRAM", "status": "CONNECTED", "username": "my_store_ig", "connectedAt": "2026-12-15T18:20:00" },
+      { "snsLinkId": "1789234519999999999", "snsPlatform": "TIKTOK", "status": "CONNECTED", "username": "my_store_tt", "connectedAt": "2026-12-16T10:00:00" }
+    ]
+  }
+}

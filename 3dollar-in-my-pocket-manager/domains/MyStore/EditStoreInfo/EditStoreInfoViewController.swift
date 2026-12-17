@@ -1,5 +1,6 @@
 import UIKit
 import PhotosUI
+import SwiftUI
 
 import CombineCocoa
 import PermissionsKit
@@ -35,6 +36,7 @@ final class EditStoreInfoViewController: BaseViewController {
         super.viewDidLoad()
         
         bind()
+        embedSnsLinkSection()
         editStoreInfoView.categoryCollectionView.collectionView.delegate = self
         editStoreInfoView.photoView.collectionView.delegate = self
         viewModel.input.load.send(())
@@ -121,6 +123,33 @@ final class EditStoreInfoViewController: BaseViewController {
             .store(in: &cancellables)
     }
     
+    private func embedSnsLinkSection() {
+        let sectionView = SnsLinkSectionView(
+            viewModel: viewModel.snsLinkSectionViewModel,
+            showErrorAlert: { [weak self] error in
+                self?.showErrorAlert(error: error)
+            }
+        )
+        let hostingController = UIHostingController(rootView: sectionView)
+        hostingController.sizingOptions = .intrinsicContentSize
+        hostingController.view.backgroundColor = .clear
+
+        addChild(hostingController)
+        editStoreInfoView.snsLinkContainerView.addSubview(hostingController.view)
+        hostingController.view.snp.makeConstraints {
+            $0.edges.equalToSuperview()
+        }
+        hostingController.didMove(toParent: self)
+
+        viewModel.snsLinkSectionViewModel.output.addressInputVisibility
+            .main
+            .withUnretained(self)
+            .sink { (owner: EditStoreInfoViewController, isVisible: Bool) in
+                owner.editStoreInfoView.setSnsAddressInputVisible(isVisible)
+            }
+            .store(in: &cancellables)
+    }
+
     private func handleRoute(_ route: EditStoreInfoViewModel.Route) {
         switch route {
         case .showErrorAlert(let error):

@@ -26,7 +26,7 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
     
     func handle(_ urlString: String) {
         guard let destination = DeepLinkDestination(urlString: urlString, scheme: Bundle.deeplinkScheme) else {
-            os_log(.debug, "🔴알 수 없는 형태의 딥링크입니다. %{PUBLIC}@", urlString)
+            os_log(.debug, "🔴알 수 없는 형태의 딥링크입니다. %{PUBLIC}@", urlStringWithoutQuery(urlString))
             return
         }
         
@@ -38,6 +38,13 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
         move(to: destination)
     }
     
+    private func urlStringWithoutQuery(_ urlString: String) -> String {
+        guard var components = URLComponents(string: urlString) else { return "" }
+        components.query = nil
+        components.fragment = nil
+        return components.string ?? ""
+    }
+
     func handleReservedDeepLink() {
         guard let reservedDestination, canHandleDeepLink else { return }
         
