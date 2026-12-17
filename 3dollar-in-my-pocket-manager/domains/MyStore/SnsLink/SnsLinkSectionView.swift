@@ -58,6 +58,7 @@ struct SnsLinkSectionView: View {
             )
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
+            .presentationBackground(Color.white)
         }
     }
 

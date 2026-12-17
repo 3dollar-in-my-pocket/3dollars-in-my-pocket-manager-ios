@@ -104,6 +104,8 @@ struct SnsLinkDisconnectedRow: View {
                 Button(action: onTapConnect) {
                     Text(Strings.SnsLink.connect)
                         .font(.bold(size: 13))
+                        .lineLimit(1)
+                        .fixedSize()
                         .foregroundStyle(Color.white)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
@@ -165,6 +167,8 @@ struct SnsLinkExpiredRow: View {
                     Button(action: onTapReconnect) {
                         Text(Strings.SnsLink.reconnect)
                             .font(.bold(size: 13))
+                            .lineLimit(1)
+                            .fixedSize()
                             .foregroundStyle(Color.white)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 8)
@@ -205,6 +209,8 @@ struct SnsLinkDisconnectButton: View {
         Button(action: action) {
             Text(Strings.SnsLink.disconnect)
                 .font(.medium(size: 13))
+                .lineLimit(1)
+                .fixedSize()
                 .foregroundStyle(Color.gray70)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
