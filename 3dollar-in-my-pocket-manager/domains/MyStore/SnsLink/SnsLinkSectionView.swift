@@ -5,7 +5,9 @@ struct SnsLinkSectionView: View {
     let viewModel: SnsLinkSectionViewModel
     let showErrorAlert: (Error) -> Void
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
+    @Environment(\.openURL) private var openURL
     @State private var disconnectTarget: SnsLinkItem?
+    @State private var isProfessionalAccountGuidePresented = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -16,6 +18,7 @@ struct SnsLinkSectionView: View {
             ForEach(viewModel.platformGroups) { group in
                 platformRows(group)
             }
+            .disabled(viewModel.state.isProcessing)
             if viewModel.isAddressInputToggleVisible {
                 SnsLinkAddressInputToggle(isExpanded: viewModel.state.isAddressInputExpanded) {
                     viewModel.input.didTapAddressInputToggle.send(())
@@ -43,6 +46,19 @@ struct SnsLinkSectionView: View {
         } message: { item in
             Text(Strings.SnsLink.DisconnectAlert.messageFormat(item.platform.displayName))
         }
+        .sheet(isPresented: $isProfessionalAccountGuidePresented) {
+            SnsLinkProfessionalAccountGuideSheet(
+                onTapOpenInstagramApp: {
+                    viewModel.input.didTapOpenInstagramApp.send(())
+                },
+                onTapReconnect: {
+                    isProfessionalAccountGuidePresented = false
+                    viewModel.input.didTapConnect.send(.instagram)
+                }
+            )
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+        }
     }
 
     private var header: some View {
@@ -65,11 +81,6 @@ struct SnsLinkSectionView: View {
         } else {
             ForEach(group.items) { item in
                 linkedRow(item)
-            }
-            if viewModel.isAddAccountButtonVisible(for: group) {
-                SnsLinkAddAccountButton(platform: group.platform) {
-                    viewModel.input.didTapConnect.send(group.platform)
-                }
             }
         }
     }
@@ -111,6 +122,14 @@ struct SnsLinkSectionView: View {
             authorize(url: url, callbackScheme: callbackScheme)
         case .presentDisconnectConfirm(let item):
             disconnectTarget = item
+        case .presentProfessionalAccountGuide:
+            isProfessionalAccountGuidePresented = true
+        case .openURL(let url, let fallbackURL):
+            openURL(url) { accepted in
+                if accepted.isNot, let fallbackURL {
+                    openURL(fallbackURL)
+                }
+            }
         case .showErrorAlert(let error):
             showErrorAlert(error)
         }

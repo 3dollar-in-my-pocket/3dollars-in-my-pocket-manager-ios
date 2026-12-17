@@ -88,7 +88,11 @@ final class EditStoreInfoViewModel: BaseViewModel {
         self.state = State(store: originalStore)
         self.output = Output(store: .init(originalStore))
         self.snsLinkSectionViewModel = SnsLinkSectionViewModel(
-            config: .init(storeId: config.store.bossStoreId, callbackScheme: Bundle.deeplinkScheme)
+            config: .init(
+                storeId: config.store.bossStoreId,
+                callbackScheme: Bundle.deeplinkScheme,
+                hasSavedAddress: (config.store.snsUrl ?? "").isEmpty.isNot
+            )
         )
         super.init()
         

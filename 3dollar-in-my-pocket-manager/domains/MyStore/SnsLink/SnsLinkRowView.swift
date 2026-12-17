@@ -217,37 +217,12 @@ struct SnsLinkDisconnectButton: View {
     }
 }
 
-struct SnsLinkAddAccountButton: View {
-    let platform: SnsPlatform
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 4) {
-                Image(systemName: "plus")
-                    .font(.system(size: 12, weight: .bold))
-                Text(Strings.SnsLink.addAccount)
-                    .font(.medium(size: 13))
-            }
-            .foregroundStyle(Color.gray70)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 12)
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color.gray10, lineWidth: 1)
-            )
-        }
-        .buttonStyle(.plain)
-    }
-}
-
 #Preview {
     VStack(spacing: 12) {
         SnsLinkDisconnectedRow(platform: .threads, onTapConnect: {})
         SnsLinkDisconnectedRow(platform: .instagram, onTapConnect: {})
         SnsLinkConnectedRow(item: .preview(platform: .threads, status: .connected), onTapDisconnect: {})
         SnsLinkExpiredRow(item: .preview(platform: .instagram, status: .expired), onTapReconnect: {}, onTapDisconnect: {})
-        SnsLinkAddAccountButton(platform: .threads, action: {})
     }
     .padding(20)
 }

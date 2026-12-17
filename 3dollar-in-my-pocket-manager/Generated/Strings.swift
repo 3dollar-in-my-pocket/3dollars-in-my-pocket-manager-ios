@@ -645,8 +645,6 @@ internal enum Strings {
     }
   }
   internal enum SnsLink {
-    /// 다른 계정 연결
-    internal static let addAccount = Strings.tr("Localizations", "sns_link.add_account", fallback: "다른 계정 연결")
     /// 연결하기
     internal static let connect = Strings.tr("Localizations", "sns_link.connect", fallback: "연결하기")
     /// %@ 연결됨
@@ -702,6 +700,24 @@ internal enum Strings {
       internal static let instagram = Strings.tr("Localizations", "sns_link.platform.instagram", fallback: "인스타그램")
       /// 쓰레드
       internal static let threads = Strings.tr("Localizations", "sns_link.platform.threads", fallback: "쓰레드")
+    }
+    internal enum ProfessionalGuide {
+      /// 지금 계정은 개인 계정이에요. 인스타그램에서 무료로 프로페셔널 계정(크리에이터·비즈니스)으로 바꾼 뒤 다시 연결해 주세요.
+      internal static let description = Strings.tr("Localizations", "sns_link.professional_guide.description", fallback: "지금 계정은 개인 계정이에요. 인스타그램에서 무료로 프로페셔널 계정(크리에이터·비즈니스)으로 바꾼 뒤 다시 연결해 주세요.")
+      /// 팔로워·게시물은 그대로고, 언제든 개인 계정으로 돌아갈 수 있어요.
+      internal static let note = Strings.tr("Localizations", "sns_link.professional_guide.note", fallback: "팔로워·게시물은 그대로고, 언제든 개인 계정으로 돌아갈 수 있어요.")
+      /// 인스타그램 앱에서 바꾸기
+      internal static let openInstagram = Strings.tr("Localizations", "sns_link.professional_guide.open_instagram", fallback: "인스타그램 앱에서 바꾸기")
+      /// 바꿨어요, 다시 연결하기
+      internal static let reconnect = Strings.tr("Localizations", "sns_link.professional_guide.reconnect", fallback: "바꿨어요, 다시 연결하기")
+      /// 인스타그램 앱 → 내 프로필 → 오른쪽 위 ≡ 메뉴
+      internal static let step1 = Strings.tr("Localizations", "sns_link.professional_guide.step1", fallback: "인스타그램 앱 → 내 프로필 → 오른쪽 위 ≡ 메뉴")
+      /// 설정 → 계정 유형 및 도구
+      internal static let step2 = Strings.tr("Localizations", "sns_link.professional_guide.step2", fallback: "설정 → 계정 유형 및 도구")
+      /// 프로페셔널 계정으로 전환 → 크리에이터 또는 비즈니스 선택
+      internal static let step3 = Strings.tr("Localizations", "sns_link.professional_guide.step3", fallback: "프로페셔널 계정으로 전환 → 크리에이터 또는 비즈니스 선택")
+      /// 프로페셔널 계정만 연결할 수 있어요
+      internal static let title = Strings.tr("Localizations", "sns_link.professional_guide.title", fallback: "프로페셔널 계정만 연결할 수 있어요")
     }
     internal enum Toast {
       /// 연동이 취소되었어요

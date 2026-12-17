@@ -230,7 +230,7 @@ final class SnsLinkSectionViewModelTests: XCTestCase {
         XCTAssertEqual(addressInputVisibilities, [false, true, false])
     }
 
-    func test_TH1653_TC10_주소칸을편뒤계정을연결하면_주소칸을숨긴다() async throws {
+    func test_TH1653_TC10_주소칸을편뒤계정을연결해도_주소칸은그대로보인다() async throws {
         repository.fetchSnsLinksResults = [.success(SnsLinkListResponse(contents: []))]
         repository.connectSnsLinkResult = .success(link(id: "new", platform: "THREADS", status: "CONNECTED"))
         let viewModel = makeViewModel()
@@ -243,30 +243,138 @@ final class SnsLinkSectionViewModelTests: XCTestCase {
         viewModel.input.didReceiveAuthorizationCallback.send(try callbackURL("snsPlatform=THREADS&state=s1&handoff=h1"))
         try await waitUntil { viewModel.state.items.isEmpty == false }
 
-        XCTAssertFalse(viewModel.isAddressInputToggleVisible)
-        XCTAssertEqual(addressInputVisibilities.last, false)
+        XCTAssertTrue(viewModel.isAddressInputToggleVisible)
+        XCTAssertEqual(addressInputVisibilities.last, true)
     }
 
-    func test_TH1653_TC11_다른계정연결설정이켜지면_연결이있는플랫폼에만계정추가버튼을보인다() async throws {
+    func test_TH1653_TC10_저장된주소가있으면_연결이있어도주소입력토글이보인다() async throws {
         repository.fetchSnsLinksResults = [.success(SnsLinkListResponse(contents: [link(id: "t1", platform: "THREADS", status: "CONNECTED")]))]
-        let enabled = makeViewModel(allowsAddingAnotherAccount: true)
-        let disabled = makeViewModel(allowsAddingAnotherAccount: false)
+        let viewModel = makeViewModel(hasSavedAddress: true)
 
-        enabled.input.onAppear.send(())
-        disabled.input.onAppear.send(())
-        try await waitUntil { enabled.state.isLoaded && disabled.state.isLoaded }
+        viewModel.input.onAppear.send(())
+        try await waitUntil { viewModel.state.isLoaded }
 
-        XCTAssertEqual(enabled.platformGroups.map { enabled.isAddAccountButtonVisible(for: $0) }, [true, false])
-        XCTAssertEqual(disabled.platformGroups.map { disabled.isAddAccountButtonVisible(for: $0) }, [false, false])
+        XCTAssertTrue(viewModel.isAddressInputToggleVisible)
+        XCTAssertFalse(viewModel.isAddressInputVisible)
     }
 
-    private func makeViewModel(allowsAddingAnotherAccount: Bool = false) -> SnsLinkSectionViewModel {
+    func test_TH1653_TC12_목록조회가실패하면_알럿없이주소입력토글을보인다() async throws {
+        repository.fetchSnsLinksResults = [.failure(MockError.notStubbed("network"))]
+        let viewModel = makeViewModel()
+
+        viewModel.input.onAppear.send(())
+        try await waitUntil { viewModel.state.isLoaded }
+
+        XCTAssertTrue(routes.isEmpty)
+        XCTAssertTrue(viewModel.isAddressInputToggleVisible)
+        XCTAssertTrue(viewModel.platformGroups.allSatisfy { $0.items.isEmpty })
+    }
+
+    func test_TH1653_TC3_연동시작API가실패하면_에러알럿을띄우고다시누를수있다() async throws {
+        repository.startSnsLinkAuthorizationResult = .failure(MockError.notStubbed("not_allowed_sns_link_return_url"))
+        let viewModel = makeViewModel()
+
+        viewModel.input.didTapConnect.send(.instagram)
+        try await waitUntil { self.routes.isEmpty == false }
+
+        guard case .showErrorAlert = routes.first else {
+            return XCTFail("showErrorAlert route expected, got \(String(describing: routes.first))")
+        }
+        XCTAssertFalse(viewModel.state.isProcessing)
+    }
+
+    func test_TH1653_TC3_연결하기를연달아누르면_연동시작은한번만호출한다() async throws {
+        repository.startSnsLinkAuthorizationResult = .success(SnsLinkAuthorizationResponse(authorizeUrl: "https://example.com/authorize"))
+        let viewModel = makeViewModel()
+
+        viewModel.input.didTapConnect.send(.threads)
+        viewModel.input.didTapConnect.send(.threads)
+        try await waitUntil { self.routes.isEmpty == false }
+        try await Task.sleep(nanoseconds: 50_000_000)
+
+        XCTAssertEqual(repository.startAuthorizationCalls.count, 1)
+    }
+
+    func test_TH1653_TC6_콜백플랫폼이시작한플랫폼과다르면_연결하지않고실패토스트를보인다() async throws {
+        let viewModel = try await makeAuthorizingViewModel(platform: .threads)
+
+        viewModel.input.didReceiveAuthorizationCallback.send(try callbackURL("snsPlatform=INSTAGRAM&state=s1&handoff=h1"))
+        try await waitUntil { self.toasts.isEmpty == false }
+
+        XCTAssertEqual(toasts, [Strings.SnsLink.Toast.failed])
+        XCTAssertTrue(repository.connectCalls.isEmpty)
+        XCTAssertFalse(viewModel.state.isProcessing)
+    }
+
+    func test_TH1653_TC9_해제후목록재조회가실패해도_해제한항목은화면에서빠진다() async throws {
+        repository.fetchSnsLinksResults = [
+            .success(SnsLinkListResponse(contents: [link(id: "t1", platform: "THREADS", status: "CONNECTED")])),
+            .failure(MockError.notStubbed("network"))
+        ]
+        repository.deleteSnsLinkResult = .success("OK")
+        let viewModel = makeViewModel()
+        viewModel.input.onAppear.send(())
+        try await waitUntil { viewModel.state.isLoaded }
+        let item = try XCTUnwrap(viewModel.state.items.first)
+
+        viewModel.input.didConfirmDisconnect.send(item)
+        try await waitUntil { self.repository.fetchSnsLinksCallCount == 2 }
+
+        XCTAssertTrue(viewModel.state.items.isEmpty)
+    }
+
+    func test_TH1653_TC11_인스타연동결과가FAILED면_토스트대신프로페셔널계정안내시트를띄운다() async throws {
+        let viewModel = try await makeAuthorizingViewModel(platform: .instagram)
+        routes.removeAll()
+
+        viewModel.input.didReceiveAuthorizationCallback.send(try callbackURL("snsPlatform=INSTAGRAM&result=FAILED"))
+        try await waitUntil { self.routes.isEmpty == false }
+
+        guard case .presentProfessionalAccountGuide = routes.first else {
+            return XCTFail("presentProfessionalAccountGuide route expected, got \(String(describing: routes.first))")
+        }
+        XCTAssertTrue(toasts.isEmpty)
+        XCTAssertTrue(repository.connectCalls.isEmpty)
+        XCTAssertFalse(viewModel.state.isProcessing)
+    }
+
+    func test_TH1653_TC11_쓰레드연동결과가FAILED면_시트없이실패토스트를보인다() async throws {
+        let viewModel = try await makeAuthorizingViewModel(platform: .threads)
+        routes.removeAll()
+
+        viewModel.input.didReceiveAuthorizationCallback.send(try callbackURL("snsPlatform=THREADS&result=FAILED"))
+        try await waitUntil { self.toasts.isEmpty == false }
+
+        XCTAssertEqual(toasts, [Strings.SnsLink.Toast.failed])
+        XCTAssertTrue(routes.isEmpty)
+    }
+
+    func test_TH1653_TC11_인스타취소결과면_시트없이취소토스트를보인다() async throws {
+        let viewModel = try await makeAuthorizingViewModel(platform: .instagram)
+        routes.removeAll()
+
+        viewModel.input.didReceiveAuthorizationCallback.send(try callbackURL("snsPlatform=INSTAGRAM&result=DENIED"))
+        try await waitUntil { self.toasts.isEmpty == false }
+
+        XCTAssertTrue(routes.isEmpty)
+        XCTAssertEqual(toasts, [Strings.SnsLink.Toast.denied])
+    }
+
+    func test_TH1653_TC11_인스타그램앱에서바꾸기를누르면_앱URL과도움말URL로연다() {
+        let viewModel = makeViewModel()
+
+        viewModel.input.didTapOpenInstagramApp.send(())
+
+        guard case .openURL(let url, let fallbackURL) = routes.first else {
+            return XCTFail("openURL route expected, got \(String(describing: routes.first))")
+        }
+        XCTAssertEqual(url.absoluteString, "instagram://app")
+        XCTAssertEqual(fallbackURL?.absoluteString, "https://help.instagram.com/502981923235522")
+    }
+
+    private func makeViewModel(hasSavedAddress: Bool = false) -> SnsLinkSectionViewModel {
         let viewModel = SnsLinkSectionViewModel(
-            config: .init(
-                storeId: "store-1",
-                callbackScheme: "dollars-manager-dev",
-                allowsAddingAnotherAccount: allowsAddingAnotherAccount
-            ),
+            config: .init(storeId: "store-1", callbackScheme: "dollars-manager-dev", hasSavedAddress: hasSavedAddress),
             dependency: .init(snsLinkRepository: repository)
         )
         viewModel.output.route

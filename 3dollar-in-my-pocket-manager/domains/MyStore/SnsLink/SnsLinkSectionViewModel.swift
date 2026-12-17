@@ -11,6 +11,7 @@ extension SnsLinkSectionViewModel {
         let didReceiveAuthorizationCallback = PassthroughSubject<URL, Never>()
         let didCancelAuthorization = PassthroughSubject<Void, Never>()
         let didTapAddressInputToggle = PassthroughSubject<Void, Never>()
+        let didTapOpenInstagramApp = PassthroughSubject<Void, Never>()
     }
 
     struct Output {
@@ -29,18 +30,25 @@ extension SnsLinkSectionViewModel {
     enum Route {
         case openAuthorization(url: URL, callbackScheme: String)
         case presentDisconnectConfirm(SnsLinkItem)
+        case presentProfessionalAccountGuide
+        case openURL(URL, fallbackURL: URL?)
         case showErrorAlert(Error)
+    }
+
+    enum Constant {
+        static let instagramAppURL = URL(string: "instagram://app")
+        static let instagramProfessionalAccountHelpURL = URL(string: "https://help.instagram.com/502981923235522")
     }
 
     struct Config {
         let storeId: String
         let callbackScheme: String
-        let allowsAddingAnotherAccount: Bool
+        let hasSavedAddress: Bool
 
-        init(storeId: String, callbackScheme: String, allowsAddingAnotherAccount: Bool = false) {
+        init(storeId: String, callbackScheme: String, hasSavedAddress: Bool = false) {
             self.storeId = storeId
             self.callbackScheme = callbackScheme
-            self.allowsAddingAnotherAccount = allowsAddingAnotherAccount
+            self.hasSavedAddress = hasSavedAddress
         }
 
         var returnUrl: String {
@@ -88,15 +96,12 @@ final class SnsLinkSectionViewModel: BaseViewModel {
     }
 
     var isAddressInputToggleVisible: Bool {
-        state.isLoaded && state.items.isEmpty
+        guard state.isLoaded else { return false }
+        return state.items.isEmpty || config.hasSavedAddress || state.isAddressInputExpanded
     }
 
     var isAddressInputVisible: Bool {
         isAddressInputToggleVisible && state.isAddressInputExpanded
-    }
-
-    func isAddAccountButtonVisible(for group: SnsLinkPlatformGroup) -> Bool {
-        config.allowsAddingAnotherAccount && group.items.isNotEmpty
     }
 
     private func bind() {
@@ -142,6 +147,14 @@ final class SnsLinkSectionViewModel: BaseViewModel {
             }
             .store(in: &cancellables)
 
+        input.didTapOpenInstagramApp
+            .withUnretained(self)
+            .sink { (owner: SnsLinkSectionViewModel, _) in
+                guard let appURL = Constant.instagramAppURL else { return }
+                owner.output.route.send(.openURL(appURL, fallbackURL: Constant.instagramProfessionalAccountHelpURL))
+            }
+            .store(in: &cancellables)
+
         input.didTapAddressInputToggle
             .withUnretained(self)
             .sink { (owner: SnsLinkSectionViewModel, _) in
@@ -157,11 +170,11 @@ final class SnsLinkSectionViewModel: BaseViewModel {
         switch result {
         case .success(let response):
             state.items = response.contents.compactMap(SnsLinkItem.init(response:))
-            state.isLoaded = true
-            output.addressInputVisibility.send(isAddressInputVisible)
-        case .failure(let error):
-            output.route.send(.showErrorAlert(error))
+        case .failure:
+            break
         }
+        state.isLoaded = true
+        output.addressInputVisibility.send(isAddressInputVisible)
     }
 
     @MainActor
@@ -205,7 +218,11 @@ final class SnsLinkSectionViewModel: BaseViewModel {
             await connect(platform: platform, request: request)
         case .failed(let reason):
             state.isProcessing = false
-            output.toast.send(reason.toastMessage)
+            if platform == .instagram && reason == .failed {
+                output.route.send(.presentProfessionalAccountGuide)
+            } else {
+                output.toast.send(reason.toastMessage)
+            }
         }
     }
 
@@ -242,7 +259,10 @@ final class SnsLinkSectionViewModel: BaseViewModel {
         let result = await dependency.snsLinkRepository.deleteSnsLink(storeId: config.storeId, snsLinkId: item.id)
         state.isProcessing = false
 
-        if case .failure(let error) = result {
+        switch result {
+        case .success:
+            state.items.removeAll { $0.id == item.id }
+        case .failure(let error):
             output.route.send(.showErrorAlert(error))
         }
         await fetchLinks()
