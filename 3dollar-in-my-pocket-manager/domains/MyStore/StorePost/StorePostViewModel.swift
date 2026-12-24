@@ -3,6 +3,7 @@ import Combine
 extension StorePostViewModel {
     struct Input {
         let firstLoad = PassthroughSubject<Void, Never>()
+        let refresh = PassthroughSubject<Void, Never>()
         let cellWillDisplay = PassthroughSubject<Int, Never>()
         let didTapEdit = PassthroughSubject<String, Never>()
         let didTapDelete = PassthroughSubject<String, Never>()
@@ -12,6 +13,7 @@ extension StorePostViewModel {
     struct Output {
         let screenName: ScreenName = .storePost
         let postCellViewModelList = CurrentValueSubject<[StorePostCellViewModel], Never>([])
+        let isRefreshing = CurrentValueSubject<Bool, Never>(false)
         let route = PassthroughSubject<Route, Never>()
     }
     
@@ -49,6 +51,7 @@ final class StorePostViewModel {
     private var state = State()
     private let dependency: Dependency
     private var cancellables = Set<AnyCancellable>()
+    private var fetchTask: Task<Void, Never>?
     
     init(dependency: Dependency = Dependency()) {
         self.dependency = dependency
@@ -63,6 +66,14 @@ final class StorePostViewModel {
                 owner.state.nextCursor = nil
                 owner.state.hasMore = true
                 owner.fetchPostList(cursor: owner.state.nextCursor)
+            }
+            .store(in: &cancellables)
+        
+        input.refresh
+            .withUnretained(self)
+            .sink { (owner: StorePostViewModel, _) in
+                owner.output.isRefreshing.send(true)
+                owner.fetchPostList(cursor: nil)
             }
             .store(in: &cancellables)
         
@@ -114,10 +125,12 @@ final class StorePostViewModel {
     }
     
     private func fetchPostList(cursor: String?) {
-        Task { [weak self] in
+        fetchTask?.cancel()
+        fetchTask = Task { [weak self] in
             guard let self else { return }
             let storeId = dependency.preference.storeId
             let result = await dependency.storePostRepository.fetchPostList(storeId: storeId, cursor: cursor)
+            guard !Task.isCancelled else { return }
             
             switch result {
             case .success(let response):
@@ -138,6 +151,10 @@ final class StorePostViewModel {
                 state.hasMore = response.cursor.hasMore
             case .failure(let error):
                 output.route.send(.showErrorAlert(error: error))
+            }
+            
+            if cursor.isNil {
+                output.isRefreshing.send(false)
             }
         }
     }
@@ -164,7 +181,7 @@ final class StorePostViewModel {
     }
     
     private func canLoadMore(index: Int) -> Bool {
-        return state.hasMore && state.nextCursor.isNotNil && index >= output.postCellViewModelList.value.count - 1
+        return output.isRefreshing.value.isNot && state.hasMore && state.nextCursor.isNotNil && index >= output.postCellViewModelList.value.count - 1
     }
     
     private func deletePost(index: Int) {
@@ -177,7 +194,7 @@ final class StorePostViewModel {
             switch result {
             case .success:
                 var postList = output.postCellViewModelList.value
-                postList.remove(at: index)
+                postList.removeAll { $0.output.storePost.postId == post.postId }
                 output.postCellViewModelList.send(postList)
             case .failure(let error):
                 output.route.send(.showErrorAlert(error: error))
