@@ -104,12 +104,10 @@ class BaseViewController: UIViewController {
     private func handleApiError(_ error: ApiError) {
         var message: String
         switch error {
-        case .decodingError:
-            message = "error.unknown".localized
+        case .decodingError, .emptyData:
+            message = Strings.httpErrorBadGateway
         case .serverError(let errorMessage):
             message = errorMessage
-        case .emptyData:
-            message = "error.unknown".localized
         case .errorContainer(let container):
             handleErrorContainer(container)
             return
