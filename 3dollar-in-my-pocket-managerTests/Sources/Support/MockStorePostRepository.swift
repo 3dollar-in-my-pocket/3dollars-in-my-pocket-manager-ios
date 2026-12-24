@@ -4,6 +4,8 @@ import Foundation
 
 final class MockStorePostRepository: StorePostRepository {
     var fetchPostListResult: ApiResult<StorePostListApiResponse> = .failure(MockError.notStubbed())
+    var fetchPostListDelayNanoseconds: UInt64 = 0
+    private(set) var fetchPostListCursors: [String?] = []
     var replaceNewsPostStickersResult: ApiResult<String> = .failure(MockError.notStubbed())
     var replaceNewsPostStickersDelayNanoseconds: UInt64 = 0
 
@@ -16,7 +18,12 @@ final class MockStorePostRepository: StorePostRepository {
     private(set) var replaceNewsPostStickersCalls: [ReplaceNewsPostStickersCall] = []
 
     func fetchPostList(storeId: String, cursor: String?) async -> ApiResult<StorePostListApiResponse> {
-        fetchPostListResult
+        fetchPostListCursors.append(cursor)
+        let result = fetchPostListResult
+        if fetchPostListDelayNanoseconds > 0 {
+            try? await Task.sleep(nanoseconds: fetchPostListDelayNanoseconds)
+        }
+        return result
     }
 
     func uploadPost(storeId: String, input: PostCreateApiRequest) async -> ApiResult<PostCreateApiResponse> {

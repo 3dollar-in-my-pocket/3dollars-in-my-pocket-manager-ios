@@ -15,12 +15,16 @@ final class StorePostViewController: BaseViewController {
         collectionView.backgroundColor = .clear
         collectionView.delegate = self
         collectionView.dataSource = self
+        collectionView.alwaysBounceVertical = true
+        collectionView.refreshControl = refreshControl
         collectionView.register([
             BaseCollectionViewCell.self,
             StorePostCell.self
         ])
         return collectionView
     }()
+    
+    private let refreshControl = UIRefreshControl()
     
     private let uploadButton: UIButton = {
         let button = UIButton()
@@ -101,6 +105,12 @@ final class StorePostViewController: BaseViewController {
     }
     
     private func bind() {
+        refreshControl.isRefreshingPublisher
+            .filter { $0 }
+            .mapVoid
+            .subscribe(viewModel.input.refresh)
+            .store(in: &cancellables)
+        
         uploadButton.tapPublisher
             .mapVoid
             .subscribe(viewModel.input.didTapWrite)
@@ -113,6 +123,15 @@ final class StorePostViewController: BaseViewController {
                 owner.emptyView.isHidden = dataSource.isNotEmpty
                 owner.dataSource = dataSource
                 owner.collectionView.reloadData()
+            }
+            .store(in: &cancellables)
+        
+        viewModel.output.isRefreshing
+            .filter { $0.isNot }
+            .main
+            .withUnretained(self)
+            .sink { (owner: StorePostViewController, _) in
+                owner.refreshControl.endRefreshing()
             }
             .store(in: &cancellables)
         
